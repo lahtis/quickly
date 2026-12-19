@@ -1,0 +1,76 @@
+import os
+import py_compile
+import tempfile
+import unittest
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+from quickly.cli import main
+from quickly.commands.add import add_piece, make_item_variables
+from quickly.commands.new import create_project
+from quickly.errors import QuicklyError
+from quickly.project import load_project
+
+
+class MakeItemVariablesTest(unittest.TestCase):
+    def test_names(self):
+        v = make_item_variables("settings-dialog")
+        self.assertEqual(v["item"], "settings_dialog")
+        self.assertEqual(v["item_class"], "SettingsDialog")
+        self.assertEqual(v["item_title"], "Settings Dialog")
+
+
+class AddTest(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp = Path(self._tmp.name).resolve()
+        self.root = create_project("ubuntu-application", "my-app", self.tmp, use_git=False)
+        self.project = load_project(self.root)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_adds_window_files(self):
+        files, _ = add_piece(self.root, self.project, "window", "settings")
+        self.assertEqual(len(files), 2)
+        py = self.root / "my_app" / "settings_window.py"
+        ui = self.root / "my_app" / "ui" / "settings.ui"
+        self.assertTrue(py.is_file())
+        self.assertTrue(ui.is_file())
+
+    def test_generated_files_are_valid_and_filled_in(self):
+        add_piece(self.root, self.project, "window", "settings-dialog")
+        py = self.root / "my_app" / "settings_dialog_window.py"
+        ui = self.root / "my_app" / "ui" / "settings_dialog.ui"
+        py_compile.compile(str(py), doraise=True, cfile=str(self.tmp / "x.pyc"))
+        ET.parse(ui)
+        text = py.read_text()
+        self.assertIn("class SettingsDialogWindow(Gtk.Window)", text)
+        self.assertIn('"settings_dialog.ui"', text)
+        for f in (py, ui):
+            self.assertNotIn("$", f.read_text(), f)
+
+    def test_refuses_to_overwrite(self):
+        add_piece(self.root, self.project, "window", "settings")
+        with self.assertRaises(QuicklyError):
+            add_piece(self.root, self.project, "window", "settings")
+
+    def test_unknown_kind_and_bad_name(self):
+        with self.assertRaises(QuicklyError):
+            add_piece(self.root, self.project, "banana", "settings")
+        with self.assertRaises(QuicklyError):
+            add_piece(self.root, self.project, "window", "Bad Name")
+
+    def test_add_via_cli_from_subdirectory(self):
+        cwd = os.getcwd()
+        os.chdir(self.root / "my_app" / "ui")
+        try:
+            code = main(["add", "window", "about"])
+        finally:
+            os.chdir(cwd)
+        self.assertEqual(code, 0)
+        self.assertTrue((self.root / "my_app" / "about_window.py").is_file())
+
+
+if __name__ == "__main__":
+    unittest.main()

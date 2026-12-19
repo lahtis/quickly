@@ -1,0 +1,81 @@
+"""Copying template directories with placeholders filled in.
+
+Used by 'quickly new' (whole project) and 'quickly add' (single pieces).
+"""
+
+import re
+import shutil
+from pathlib import Path
+from string import Template
+
+from .errors import QuicklyError
+
+# Names: lowercase letters, digits, "-" and "_", starting with a letter.
+NAME_PATTERN = re.compile(r"^[a-z][a-z0-9_-]*$")
+
+
+def check_name(name, what="name"):
+    if not NAME_PATTERN.match(name):
+        raise QuicklyError(
+            f"invalid {what} '{name}': use lowercase letters, digits, '-' and '_', "
+            "starting with a letter"
+        )
+
+
+def make_variables(name):
+    """Turn the project name into the values the template files can use.
+
+    my-app -> name: my-app, pkg: my_app, title: My App, class_name: MyApp
+    """
+    words = re.split(r"[-_]+", name)
+    return {
+        "name": name,
+        "pkg": "_".join(words),
+        "title": " ".join(w.capitalize() for w in words),
+        "class_name": "".join(w.capitalize() for w in words),
+        "app_id": "org.example." + "".join(w.capitalize() for w in words),
+    }
+
+
+def substitute_path(path, variables):
+    """Replace {{key}} in file and directory names, e.g. {{pkg}}/ -> my_app/."""
+    text = str(path)
+    for key, value in variables.items():
+        text = text.replace("{{" + key + "}}", value)
+    return Path(text)
+
+
+def render_file(source, target, variables):
+    """Copy one file, replacing $name-style placeholders in text files."""
+    try:
+        text = source.read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        shutil.copyfile(source, target)  # binary file (e.g. an icon): copy as is
+        return
+    # safe_substitute leaves unknown $words alone instead of failing.
+    target.write_text(Template(text).safe_substitute(variables), encoding="utf-8")
+    shutil.copymode(source, target)
+
+
+def copy_tree(source_dir, target_dir, variables):
+    """Copy all files from source_dir into target_dir, filling in placeholders.
+
+    Refuses to overwrite: if any target file already exists, nothing is written.
+    Returns the list of files created.
+    """
+    pairs = []
+    for source in sorted(source_dir.rglob("*")):
+        if source.is_file() and "__pycache__" not in source.parts:
+            relative = substitute_path(source.relative_to(source_dir), variables)
+            pairs.append((source, target_dir / relative))
+
+    existing = [target for _, target in pairs if target.exists()]
+    if existing:
+        names = ", ".join(str(t) for t in existing)
+        raise QuicklyError(f"would overwrite existing files: {names}")
+
+    for source, target in pairs:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        render_file(source, target, variables)
+
+    return [target for _, target in pairs]

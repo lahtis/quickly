@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <requires lib="gtk" version="4.0"/>
+  <object class="GtkBox" id="content">
+    <property name="orientation">vertical</property>
+    <property name="spacing">12</property>
+    <property name="halign">center</property>
+    <property name="valign">center</property>
+    <child>
+      <object class="GtkLabel" id="hello_label">
+        <property name="label">Hello from $title!</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkButton" id="hello_button">
+        <property name="label">Click me</property>
+      </object>
+    </child>
+  </object>
+</interface>

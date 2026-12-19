@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=$title
+Exec=$name
+Icon=application-x-executable
+Categories=Utility;
+Terminal=false

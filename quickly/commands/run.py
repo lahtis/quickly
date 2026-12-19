@@ -1,0 +1,30 @@
+"""quickly run: start the project's app."""
+
+import argparse
+import subprocess
+import sys
+
+from ..project import find_project_root, load_project
+
+
+def register(subparsers):
+    parser = subparsers.add_parser("run", help="run the app in the current project")
+    parser.add_argument(
+        "app_args",
+        nargs=argparse.REMAINDER,
+        help="arguments passed on to the app (put them after '--')",
+    )
+    parser.set_defaults(func=run)
+
+
+def build_command(project, extra_args=()):
+    """The command that starts the app: python3 -m <package> [args...]"""
+    return [sys.executable, "-m", project["pkg"], *extra_args]
+
+
+def run(args):
+    root = find_project_root()
+    project = load_project(root)
+    extra = [a for a in args.app_args if a != "--"]
+    # Run from the project root so that 'python -m <pkg>' finds the package.
+    return subprocess.call(build_command(project, extra), cwd=root)

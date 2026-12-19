@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "quickly"
+version = "0.1.0"
+description = "Create GTK 4 Python apps quickly from templates (a modern rewrite of Ubuntu Quickly)"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+quickly = "quickly.cli:main"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.setuptools]
+packages = ["quickly", "quickly.commands"]
+
+[tool.setuptools.package-data]
+quickly = ["templates/**/*", "snippets/**/*"]

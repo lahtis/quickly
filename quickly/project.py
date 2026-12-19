@@ -1,0 +1,32 @@
+"""Finding and reading the project the user is working in."""
+
+import json
+from pathlib import Path
+
+from .errors import QuicklyError
+
+PROJECT_FILE = "quickly.json"
+
+
+def find_project_root(start=None):
+    """Walk up from `start` (default: current directory) until quickly.json is found."""
+    start = Path(start or Path.cwd()).resolve()
+    for directory in [start, *start.parents]:
+        if (directory / PROJECT_FILE).is_file():
+            return directory
+    raise QuicklyError(
+        f"no {PROJECT_FILE} found here or in a parent directory. "
+        "Run this inside a project created with 'quickly new'."
+    )
+
+
+def load_project(root):
+    """Return the project's settings (name, pkg, template) as a dict."""
+    try:
+        data = json.loads((root / PROJECT_FILE).read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        raise QuicklyError(f"cannot read {root / PROJECT_FILE}: {error}") from error
+    for key in ("name", "pkg"):
+        if key not in data:
+            raise QuicklyError(f"{root / PROJECT_FILE} is missing '{key}'")
+    return data
