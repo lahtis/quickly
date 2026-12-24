@@ -346,10 +346,15 @@ Completion criteria
 
 **Status: Planned**
 
-Run the test suite on commits and pull requests using the repository's
-Codeberg hosting context. Evaluate Woodpecker CI first and document onboarding
-or a self-hosted runner. Codeberg describes its options in its
-[CI guide](https://docs.codeberg.org/ci/).
+Plan to run CI on GitHub Actions through a GitHub mirror of the Codeberg
+repository. Codeberg remains the primary repository. The maintainer plans to
+create the mirror; document the synchronization direction and ownership once
+it is available. Evaluate Woodpecker as a fallback if needed, using the
+[Codeberg CI guide](https://docs.codeberg.org/ci/).
+
+Run checks on mirrored commits and on pull requests opened on GitHub. Verify
+that the mirror updates trigger the intended workflows. Document how results
+are surfaced to contributors working on Codeberg.
 
 Cover supported Python versions, a Debian environment for package builds, and
 installation from the built wheel. Use simulated upload and signing tools for

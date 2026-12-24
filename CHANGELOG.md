@@ -48,6 +48,7 @@ All notable changes to Quickly are recorded here.
 
 ### Changed
 
+- Updated the CI roadmap to prefer GitHub Actions on a planned Codeberg mirror.
 - Include commit and stash examples in dirty-working-tree errors for releases
   and PPA publishing.
 - Show changed paths when a release or PPA upload requires a clean working
