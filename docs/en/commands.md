@@ -40,6 +40,9 @@ Run these commands from inside a Quickly project or one of its subdirectories:
   Visual Studio Code is installed. Quoted arguments are supported. The command
   runs without a shell and returns the editor's exit code. Hidden directories,
   build outputs, and Python cache directories are skipped.
+- `quickly save "MESSAGE"` stages project changes and creates a Git commit.
+  It requires an existing repository and never pushes. See the [Git guide](git.md)
+  for staging behavior and error recovery.
 - `quickly design` opens the project in Cambalache. It searches the project
   directory and its subdirectories for `.cmb` files, preferring the closest
   file and then alphabetical path order. If none exists, Quickly prints

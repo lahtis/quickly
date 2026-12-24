@@ -262,7 +262,7 @@ simulated signing and upload tools.
 
 ## Phase 7: Git save convenience
 
-**Status: Next**
+**Status: Complete**
 
 Bring the familiar `quickly save "commit message"` workflow to Git. Implement
 it as a small wrapper around `git add -A` followed by
@@ -302,6 +302,11 @@ Completion criteria
   failure handling, and JSON output.
 - The command reference explains staging behavior and the changelog records
   the feature when implemented.
+
+`quickly save` stages and commits changes from the project root using shared
+Git repository checks. It reports the commit ID, handles clean trees, and
+provides Git identity guidance when committing fails without an identity.
+See the [Git guide](../git.md) for staging behavior and recovery.
 
 ## Out of scope for the initial plan
 

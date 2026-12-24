@@ -2,12 +2,12 @@
 """Prepare a local release from a clean Git commit."""
 
 import shutil
-import subprocess
 import tarfile
 import tempfile
 from pathlib import Path
 
 from ..errors import QuicklyError
+from ..git import git, repository_root
 from ..project import find_project_root, load_project
 from ..results import complete, json_enabled
 from .package import build_deb, build_source_archive, package_config, release_notes
@@ -22,25 +22,9 @@ def register(subparsers):
     parser.set_defaults(func=run)
 
 
-def git(root, *arguments, check=True):
-    if not shutil.which("git"):
-        raise QuicklyError("git is required for releases")
-    try:
-        result = subprocess.run(
-            ["git", *arguments], cwd=root, capture_output=True, text=True, check=False
-        )
-    except OSError as error:
-        raise QuicklyError(f"cannot run git: {error}") from error
-    if check and result.returncode:
-        raise QuicklyError(f"git {arguments[0]} failed: {result.stderr.strip()}")
-    return result
-
-
 def clean_commit(root):
     """Require the project to be the clean repository root and return its commit."""
-    top = git(root, "rev-parse", "--show-toplevel").stdout.strip()
-    if Path(top).resolve() != root.resolve():
-        raise QuicklyError("release requires the project to be the Git repository root")
+    repository_root(root)
     status = git(root, "status", "--porcelain", "--untracked-files=all").stdout
     if status.strip():
         raise QuicklyError(

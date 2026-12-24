@@ -46,6 +46,8 @@ JSON mode. It is not part of the JSON result.
 
 - `--version` and `--about` return `version` and, for `--about`, `developer`.
 - `license` returns the selected `license`.
+- `save` returns `saved` and `commit`. When there is nothing to commit,
+  `saved` is false and `commit` is null.
 - `run` and `edit` return `application_exit_code` or `editor_exit_code`.
   `edit` also returns `files`.
 - `design` returns `project_file` (possibly null) and `process_id`.
