@@ -1,0 +1,13 @@
+Quickly template output permission
+
+The copyright holders of Quickly grant the following additional permission for
+project-owned files in quickly/templates/ and quickly/snippets/.
+
+You may copy, modify, and distribute the portions of these files emitted into a
+project by Quickly, and may license those portions under terms of your choice,
+including proprietary terms. This permission also applies when you modify the
+emitted files. It does not grant rights to third-party material added to a
+template; preserve and follow the licenses of such material.
+
+Quickly's own source code remains licensed under GPL-3.0-or-later. This
+permission does not apply to the Quickly implementation itself.

@@ -4,7 +4,10 @@ A GTK 4 application created with Quickly.
 
 ## License
 
-$license_description. See `LICENSE` for the full license text.
+<!-- quickly:license:start -->
+No project license has been selected. Choose terms for your project before
+distributing it.
+<!-- quickly:license:end -->
 
 ## Requirements
 

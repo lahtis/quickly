@@ -6,6 +6,8 @@ All notable changes to Quickly are recorded here.
 
 ### Added
 
+- Added a template output permission and Debian copyright metadata distinguishing Quickly from generated projects.
+- Added selected SPDX notices to newly generated source and UI files.
 - Added a prioritized development plan in `docs/en/plans/readme.md` and linked it from repository workflow instructions.
 - Refined the plan with temporary or user-selected tutorial projects, configurable package metadata, historical template references for `add`, and `EDITOR`-based editing.
 - Added English user documentation under `docs/en/` and made the root README a short overview and index.
@@ -13,11 +15,11 @@ All notable changes to Quickly are recorded here.
 - Added a `quickly new --license` option for selecting any supported project license.
 - Added configurable license metadata and descriptions to the Ubuntu application template.
 - Added `quickly license <SPDX identifier>` to set the current generated project's license text and metadata.
-- Added GPL-3.0-or-later as the default license for newly generated projects.
 - Added project-specific instructions in `AGENTS.md`.
 
 ### Changed
 
+- Generated projects now have no license selected by default; `--license` or `quickly license` selects project terms explicitly.
 - Configure the package version from `quickly/_versio.py` so it has one source of truth.
 - Reference the GPL license file using metadata syntax supported by the declared setuptools minimum.
 - Added Quickly's own GPL-3.0-or-later license and package metadata.

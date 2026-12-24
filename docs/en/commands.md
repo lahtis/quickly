@@ -17,8 +17,8 @@ quickly new ubuntu-application my-app [--dir PATH] [--no-git] [--license SPDX]
 The project name must start with a lowercase letter and contain lowercase
 letters, digits, hyphens, or underscores. `--dir` selects the parent directory
 and defaults to the current directory. Git is initialized by default; pass
-`--no-git` to skip that step. `--license` selects a supported SPDX license ID;
-the default is `GPL-3.0-or-later`.
+`--no-git` to skip that step. `--license` selects a supported SPDX license ID.
+Without it, the project has no license selected.
 
 ## Work with a project
 
@@ -31,8 +31,8 @@ Run these commands from inside a Quickly project or one of its subdirectories:
   the template snippet. The new window must be connected to the application in
   code by the developer.
 - `quickly license SPDX` changes the project's `LICENSE` file and updates its
-  `quickly.json` license identifier. It also updates a quoted `license` value
-  in `pyproject.toml` when that field is present.
+  `quickly.json` license identifier, managed README notice, and package
+  metadata. It updates source notices previously inserted by Quickly.
 - `quickly package [--maintainer 'Name <email>']` builds a `.deb` file under
   `dist/`. Without `--maintainer`, Quickly uses the local Git name and email
   when available.

@@ -6,6 +6,7 @@ from pathlib import Path
 from ..errors import QuicklyError
 from ..project import find_project_root, load_project
 from ..render import check_name, copy_tree, make_variables
+from .license import LICENSE_FILES, mark_generated_files
 
 SNIPPETS_DIR = Path(__file__).resolve().parent.parent / "snippets"
 
@@ -47,6 +48,8 @@ def add_piece(root, project, kind, item):
 
     variables = {**make_variables(project["name"]), **make_item_variables(item)}
     files = copy_tree(SNIPPETS_DIR / template / kind, root, variables)
+    if project.get("license") in LICENSE_FILES:
+        mark_generated_files(files, project["license"])
     return files, variables
 
 

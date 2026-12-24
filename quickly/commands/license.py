@@ -23,7 +23,6 @@ LICENSE_FILES = {
     "BSD-2-Clause": ("BSD-2-Clause", "BSD 2-Clause License"),
     "ISC": ("ISC", "ISC License"),
 }
-DEFAULT_LICENSE = "GPL-3.0-or-later"
 
 BUILTIN_LICENSE_NAMES = {"MIT", "ISC", "BSD-2-Clause"}
 LICENSE_FILES = {
@@ -55,6 +54,36 @@ def license_text(identifier):
         return path.read_text(encoding="utf-8")
     except OSError as error:
         raise QuicklyError(f"license text '{filename}' is not installed at {path}") from error
+
+
+def mark_generated_files(files, identifier):
+    """Add the selected license notice to newly generated source and UI files."""
+    for path in files:
+        if path.suffix not in {".py", ".ui"}:
+            continue
+        content = path.read_text(encoding="utf-8")
+        if path.suffix == ".ui":
+            notice = f"<!-- Quickly license notice -->\n<!-- SPDX-License-Identifier: {identifier} -->\n"
+            end = content.find("\n") if content.startswith("<?xml") else -1
+            offset = end + 1 if end >= 0 else 0
+        else:
+            notice = f"# Quickly license notice\n# SPDX-License-Identifier: {identifier}\n"
+            offset = 0
+        path.write_text(content[:offset] + notice + content[offset:], encoding="utf-8")
+
+
+def refresh_license_notices(root, project, identifier):
+    """Update only notices previously inserted by Quickly."""
+    package = root / project["pkg"]
+    if not package.is_dir():
+        return
+    pattern = r'(?m)(^# Quickly license notice\n# SPDX-License-Identifier: |^<!-- Quickly license notice -->\n<!-- SPDX-License-Identifier: )[^\n]*?(?= -->|\n)'
+    for path in package.rglob("*"):
+        if path.is_file() and path.suffix in {".py", ".ui"}:
+            content = path.read_text(encoding="utf-8")
+            updated = re.sub(pattern, lambda match: match.group(1) + identifier, content)
+            if updated != content:
+                path.write_text(updated, encoding="utf-8")
 
 
 BUILTIN_LICENSE_TEXT = {
@@ -125,13 +154,13 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 }
 
 
-def run(args):
-    root = find_project_root()
+def set_project_license(root, identifier):
+    """Apply a license to a generated project and its managed metadata."""
     project = load_project(root)
-    identifier = args.identifier
     text = license_text(identifier)
 
     (root / "LICENSE").write_text(text, encoding="utf-8")
+    refresh_license_notices(root, project, identifier)
     project["license"] = identifier
     (root / PROJECT_FILE).write_text(
         json.dumps(project, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
@@ -140,15 +169,36 @@ def run(args):
     pyproject = root / "pyproject.toml"
     if pyproject.is_file():
         content = pyproject.read_text(encoding="utf-8")
-        if re.search(r'^license\s*=\s*"[^"]*"', content, re.M):
-            content = re.sub(
-                r'^(license\s*=\s*)"[^"]*"', rf'\g<1>"{identifier}"', content, flags=re.M
-            )
-        else:
-            match = re.search(r'^\[project\]\s*$', content, re.M)
-            if match:
-                content = content[: match.end()] + f'\nlicense = "{identifier}"' + content[match.end() :]
-        pyproject.write_text(content, encoding="utf-8")
+        section = re.search(r'(^\[project\][^\S\n]*\n)(.*?)(?=^\[|\Z)', content, re.M | re.S)
+        if section:
+            body = section.group(2)
+            license_line = 'license = {file = "LICENSE"}'
+            if re.search(r'^license\s*=', body, re.M):
+                body = re.sub(r'^license\s*=.*$', license_line, body, count=1, flags=re.M)
+            else:
+                body = license_line + "\n" + body
+            content = content[: section.start(2)] + body + content[section.end(2) :]
+            pyproject.write_text(content, encoding="utf-8")
+
+    readme = root / "README.md"
+    if readme.is_file():
+        content = readme.read_text(encoding="utf-8")
+        notice = (
+            f"Licensed under {LICENSE_DESCRIPTIONS[identifier]}. "
+            "See `LICENSE` for the full license text."
+        )
+        content = re.sub(
+            r'(?s)(<!-- quickly:license:start -->).*?(<!-- quickly:license:end -->)',
+            lambda match: f"{match.group(1)}\n{notice}\n{match.group(2)}",
+            content,
+        )
+        readme.write_text(content, encoding="utf-8")
+
+
+def run(args):
+    root = find_project_root()
+    identifier = args.identifier
+    set_project_license(root, identifier)
 
     print(f"Set project license to {identifier}")
     return 0

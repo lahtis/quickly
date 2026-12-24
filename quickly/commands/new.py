@@ -2,12 +2,11 @@
 
 import shutil
 import subprocess
-import json
 from pathlib import Path
 
 from ..errors import QuicklyError
 from ..render import NAME_PATTERN, check_name, copy_tree, make_variables  # noqa: F401
-from .license import DEFAULT_LICENSE, LICENSE_DESCRIPTIONS, LICENSE_FILES, license_text
+from .license import LICENSE_FILES, license_text, mark_generated_files, set_project_license
 
 TEMPLATES_DIR = Path(__file__).resolve().parent.parent / "templates"
 
@@ -25,8 +24,7 @@ def register(subparsers):
     parser.add_argument(
         "--license",
         choices=LICENSE_FILES,
-        default=DEFAULT_LICENSE,
-        help=f"project license (default: {DEFAULT_LICENSE})",
+        help="select a license for the generated project (default: none)",
     )
     parser.set_defaults(func=run)
 
@@ -37,11 +35,11 @@ def available_templates():
     return sorted(p.name for p in TEMPLATES_DIR.iterdir() if p.is_dir())
 
 
-def create_project(
-    template, name, parent_dir, use_git=True, license_identifier=DEFAULT_LICENSE
-):
+def create_project(template, name, parent_dir, use_git=True, license_identifier=None):
     """Create the project and return its path."""
     check_name(name, "project name")
+    if license_identifier is not None:
+        license_text(license_identifier)  # Validate before creating any files.
 
     template_dir = TEMPLATES_DIR / template
     if not template_dir.is_dir():
@@ -54,14 +52,10 @@ def create_project(
 
     project_dir.mkdir(parents=True)
     variables = make_variables(name)
-    variables["license"] = license_identifier
-    variables["license_description"] = LICENSE_DESCRIPTIONS[license_identifier]
-    copy_tree(template_dir, project_dir, variables)
-    (project_dir / "LICENSE").write_text(license_text(license_identifier), encoding="utf-8")
-    project_file = project_dir / "quickly.json"
-    project = json.loads(project_file.read_text(encoding="utf-8"))
-    project["license"] = license_identifier
-    project_file.write_text(json.dumps(project, indent=2) + "\n", encoding="utf-8")
+    files = copy_tree(template_dir, project_dir, variables)
+    if license_identifier is not None:
+        set_project_license(project_dir, license_identifier)
+        mark_generated_files(files, license_identifier)
     (project_dir / ".gitignore").write_text(GITIGNORE, encoding="utf-8")
 
     if use_git and shutil.which("git"):

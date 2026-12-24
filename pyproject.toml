@@ -25,4 +25,10 @@ packages = ["quickly", "quickly.commands"]
 version = {attr = "quickly._versio.__version__"}
 
 [tool.setuptools.package-data]
-quickly = ["templates/**/*", "snippets/**/*"]
+quickly = [
+    "TEMPLATE-LICENSE",
+    "templates/README.md",
+    "templates/**/*",
+    "snippets/README.md",
+    "snippets/**/*",
+]

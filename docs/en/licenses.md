@@ -1,24 +1,40 @@
-# Project licenses
+# Licensing
 
-New projects use `GPL-3.0-or-later` by default. Choose another available
-license when creating a project:
+## Quickly and generated projects
+
+Quickly itself is licensed under GPL-3.0-or-later. Running Quickly does not
+automatically place the generated project under the GPL. GPLv3 section 2
+covers output only when its content constitutes a covered work.
+
+Quickly grants a separate [template output permission](../../quickly/TEMPLATE-LICENSE)
+for project-owned template and snippet material. It allows that material to be
+used, modified, and distributed under the terms you choose for your project,
+including proprietary terms. Third-party material retains its own terms.
+
+## Choose a project license
+
+New projects have no license selected by default. Choose terms for your own
+project before distributing it. To select a supported SPDX identifier at
+creation time:
 
 ```sh
 quickly new ubuntu-application my-app --license MIT
 ```
 
-Quickly writes the license text to `LICENSE`, records the SPDX identifier in
-`quickly.json`, and includes a short license description in the generated
-README. Use `quickly new --help` to see license IDs available on the current
-system.
-
-To change an existing generated project's license, run this inside the project:
+Quickly writes `LICENSE`, records the identifier in `quickly.json`, and updates
+the project metadata and managed license section of the README. Source and UI
+files generated with a selected license receive an SPDX notice. To select a
+license later, run this inside the project:
 
 ```sh
 quickly license MIT
 ```
 
-License texts are read from `/usr/share/common-licenses` on Debian-based
-systems. MIT, ISC, and BSD-2-Clause texts are included in Quickly. A license is
-available only when its text is present. Review the generated copyright holder
+Changing the license updates notices previously inserted by Quickly. Review
+existing files and third-party notices when choosing terms for an existing
+project.
+
+Use `quickly new --help` to see IDs available on the current system. License
+texts are read from `/usr/share/common-licenses` on Debian-based systems; MIT,
+ISC, and BSD-2-Clause texts are included in Quickly. Review copyright holder
 and year placeholders before distributing a project.

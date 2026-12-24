@@ -1,0 +1,15 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: Quickly
+
+Files: *
+Copyright: Quickly contributors
+License: GPL-3+
+ The complete license text is in LICENSE in the source distribution.
+
+Files: quickly/templates/* quickly/snippets/*
+Copyright: Quickly contributors
+License: GPL-3+ with Quickly template output permission
+ The project-owned portions emitted by Quickly may be used, modified, and
+ distributed under the terms chosen for the generated project. See
+ quickly/TEMPLATE-LICENSE for the permission and its scope. Third-party
+ material remains subject to its own terms.
