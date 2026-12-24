@@ -13,6 +13,8 @@
 
 ## Changes and commits
 
+- Before starting planned feature work, read `docs/en/plans/readme.md` and continue with the phase marked **Next**.
+- After completing a phase, update its status and criteria in `docs/en/plans/readme.md` so the next phase is clear.
 - Keep user-facing program documentation in English under `docs/en/`.
 - Keep the root `README.md` as a short overview and documentation index; link detailed guides from it.
 - Update the relevant `docs/en/` pages and the root README whenever user-visible commands or behavior change.
