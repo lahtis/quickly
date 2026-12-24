@@ -6,6 +6,7 @@ All notable changes to Quickly are recorded here.
 
 ### Added
 
+- Added a plan for Git-based `quickly save "commit message"` as Phase 7.
 - Added the Phase 6 plan for Launchpad PPA publishing through an extensible
   `quickly share` command.
 - Added opt-in `--json` results with structured paths, next steps, errors,

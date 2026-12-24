@@ -247,10 +247,38 @@ Completion criteria
   missing tools, and failed uploads using a simulated uploader.
 - No automated test uploads a package to Launchpad.
 
+## Phase 7: Git save convenience
+
+**Status: Planned**
+
+Bring the familiar `quickly save "commit message"` workflow to Git. Implement
+it as a small wrapper around `git add -A` followed by
+`git commit -m "commit message"` from the project root.
+
+Require a nonempty message and an existing Git repository. Respect the user's
+Git identity and ignore rules. Stage additions, modifications, and deletions
+through Git's normal behavior. Explain that previously staged changes are also
+included in the commit. Do not initialize a repository or push to a remote.
+
+Stop if staging fails. If there are no changes, report that there is nothing
+to commit. If committing fails, report Git's error and explain that staged
+changes may remain. Return the new commit ID on success and preserve the
+existing `--json` result format and exit-code conventions.
+
+Completion criteria
+
+- The example command creates a commit containing the project's changes.
+- The command works from project subdirectories and preserves the message.
+- Missing Git identity, staging failures, and commit failures are reported.
+- Tests use temporary repositories and cover additions, deletions, clean trees,
+  failure handling, and JSON output.
+- The command reference explains staging behavior and the changelog records
+  the feature when implemented.
+
 ## Out of scope for the initial plan
 
-- Recreating Bazaar-based `quickly save` when Git already provides commit and
-  status commands.
+- Restoring the historical Bazaar integration. Phase 7 covers the Git-based
+  `quickly save` command.
 - Restoring the historical Ubuntu Software Center upload workflow.
 - Publishing targets beyond Launchpad PPA in Phase 6.
 - Adding every optional window and localization file to every generated app.
