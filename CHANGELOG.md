@@ -6,6 +6,8 @@ All notable changes to Quickly are recorded here.
 
 ### Added
 
+- Record generator, schema, and template versions in new projects and document
+  compatibility with older project metadata.
 - Added GitHub Actions CI for Python tests, Debian integration tests, and
   installed wheel verification.
 - Added a follow-up roadmap for distribution, CI, compatibility, templates,

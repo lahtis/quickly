@@ -6,6 +6,7 @@ import subprocess
 from pathlib import Path
 
 from ..errors import QuicklyError
+from ..project import write_creation_metadata
 from ..render import NAME_PATTERN, check_name, copy_tree, make_variables  # noqa: F401
 from ..results import complete
 from .license import LICENSE_FILES, license_text, mark_generated_files, set_project_license
@@ -61,6 +62,7 @@ def create_project(template, name, parent_dir, use_git=True, license_identifier=
     project_dir.mkdir(parents=True)
     variables = make_variables(name)
     files = copy_tree(template_dir, project_dir, variables)
+    write_creation_metadata(project_dir)
     if license_identifier is not None:
         set_project_license(project_dir, license_identifier)
         mark_generated_files(files, license_identifier)

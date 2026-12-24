@@ -1,0 +1,6 @@
+{
+  "template": "ubuntu-application",
+  "name": "legacy-app",
+  "pkg": "legacy_app",
+  "license": "MIT"
+}

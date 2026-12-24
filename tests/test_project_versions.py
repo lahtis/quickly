@@ -1,0 +1,89 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+import contextlib
+import io
+import json
+import os
+import tempfile
+import unittest
+from pathlib import Path
+
+from quickly._versio import __version__
+from quickly.cli import main
+from quickly.commands.new import create_project
+from quickly.errors import QuicklyError
+from quickly.project import PROJECT_SCHEMA_VERSION, load_project, template_revision
+
+
+class ProjectVersionTest(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = create_project("ubuntu-application", "my-app", self.temp.name, use_git=False)
+        self.metadata = self.root / "quickly.json"
+
+    def write_metadata(self, data):
+        self.metadata.write_text(json.dumps(data), encoding="utf-8")
+
+    def test_new_project_records_independent_versions(self):
+        data = load_project(self.root)
+        self.assertEqual(data["schema_version"], PROJECT_SCHEMA_VERSION)
+        self.assertEqual(data["generator_version"], __version__)
+        self.assertEqual(data["template_version"], template_revision(data["template"]))
+        self.assertNotIn("developer", data)
+
+    def test_legacy_project_remains_unchanged(self):
+        fixture = Path(__file__).parent / "fixtures/legacy-project/quickly.json"
+        self.metadata.write_bytes(fixture.read_bytes())
+        before = self.metadata.read_bytes()
+        data = load_project(self.root)
+        self.assertEqual(data["name"], "legacy-app")
+        self.assertNotIn("schema_version", data)
+        self.assertEqual(self.metadata.read_bytes(), before)
+
+    def test_legacy_project_can_add_a_feature_without_migration(self):
+        fixture = Path(__file__).parent / "fixtures/legacy-project/quickly.json"
+        self.metadata.write_bytes(fixture.read_bytes())
+        (self.root / "my_app").rename(self.root / "legacy_app")
+        previous = Path.cwd()
+        os.chdir(self.root)
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                status = main(["add", "about", "--json"])
+        finally:
+            os.chdir(previous)
+        self.assertEqual(status, 0)
+        self.assertTrue((self.root / "legacy_app/about.py").is_file())
+        self.assertEqual(self.metadata.read_bytes(), fixture.read_bytes())
+
+    def test_newer_schema_is_rejected_with_json_error(self):
+        data = load_project(self.root)
+        data["schema_version"] = PROJECT_SCHEMA_VERSION + 1
+        self.write_metadata(data)
+        previous = Path.cwd()
+        os.chdir(self.root)
+        try:
+            with contextlib.redirect_stdout(io.StringIO()) as output:
+                status = main(["add", "about", "--json"])
+        finally:
+            os.chdir(previous)
+        self.assertEqual(status, 1)
+        self.assertIn("newer project schema", json.loads(output.getvalue())["message"])
+        self.assertFalse((self.root / "my_app/about.py").exists())
+
+    def test_newer_template_and_invalid_versions_are_rejected(self):
+        data = load_project(self.root)
+        data["template_version"] += 1
+        self.write_metadata(data)
+        with self.assertRaisesRegex(QuicklyError, "newer template revision"):
+            load_project(self.root)
+        for field, value in (("schema_version", True), ("template_version", 0),
+                             ("generator_version", "")):
+            with self.subTest(field=field):
+                data = dict(data, template_version=template_revision(data["template"]))
+                data.pop("schema_version", None)
+                data["schema_version"] = PROJECT_SCHEMA_VERSION
+                data["generator_version"] = __version__
+                data[field] = value
+                self.write_metadata(data)
+                with self.assertRaisesRegex(QuicklyError, field):
+                    load_project(self.root)

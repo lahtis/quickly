@@ -60,6 +60,8 @@ files and collisions when introducing a feature.
 ## Project metadata
 
 `quickly.json` stores the selected template, project name, Python package name,
-and, when selected, the license identifier. The project's Python package version is defined in its
+and, when selected, the license identifier. New projects also record the
+generator, schema, and template versions. See [Versions and project compatibility](compatibility.md).
+The project's Python package version is defined in its
 `pyproject.toml`; generated projects do not inherit Quickly's own developer
 metadata.

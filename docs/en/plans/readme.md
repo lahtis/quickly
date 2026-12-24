@@ -357,7 +357,7 @@ Completion criteria
 
 ## Phase 10: versions and project compatibility
 
-**Status: Next**
+**Status: Complete**
 
 Define separate versions for Quickly, the project metadata schema, and
 template revisions. Record enough information in newly generated projects to
@@ -368,9 +368,16 @@ Evaluate a future `quickly upgrade` command after defining migration rules.
 Any migration must preview changes and preserve user edits and license choices.
 Document compatibility limits and recovery before claiming a guarantee.
 
+New projects record the generator, schema, and template versions independently.
+Legacy metadata remains readable without being rewritten. Newer known schema
+and template revisions are rejected by metadata readers with update guidance.
+Tests cover legacy metadata and unsupported revisions. The
+[compatibility guide](../compatibility.md) documents the limits. An upgrade
+command is deferred until migration rules are defined.
+
 ## Phase 11: template extensibility
 
-**Status: Planned**
+**Status: Next**
 
 Document the bundled `ubuntu-application` template and its snippet layout.
 Decide whether user-supplied templates are a supported interface. The current
