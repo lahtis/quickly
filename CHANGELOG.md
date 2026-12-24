@@ -7,6 +7,7 @@ All notable changes to Quickly are recorded here.
 ### Added
 
 - Added a prioritized development plan in `docs/en/plans/readme.md` and linked it from repository workflow instructions.
+- Refined the plan with temporary or user-selected tutorial projects, configurable package metadata, historical template references for `add`, and `EDITOR`-based editing.
 - Added English user documentation under `docs/en/` and made the root README a short overview and index.
 - Added `quickly --about` to display the application version and developer.
 - Added a `quickly new --license` option for selecting any supported project license.

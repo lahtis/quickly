@@ -1,78 +1,106 @@
 # Quickly development plan
 
-This plan identifies the next practical improvements for Quickly, a GTK 4 and
-Python project generator. Work through the phases in order unless the project
-owner changes the priority.
+This plan prioritizes improvements to Quickly, a GTK 4 and Python project
+generator. Start with the phase marked **Next** and update its status when the
+work is completed or reprioritized.
 
-## Next phase: guided tutorial
+## Phase 1: guided tutorial
 
 **Status: Next**
 
-Add a `quickly tutorial` command that guides a new user through creating,
-opening, changing, and running a generated application. Keep the tutorial
-aligned with the existing `ubuntu-application` template and command names.
+Add a `quickly tutorial` command for users who may not have an existing Quickly
+project. The tutorial must create a project either in a temporary location or
+in a location chosen by the user.
+
+Proposed behavior:
+
+- By default, create a clearly named tutorial project in a temporary directory.
+- Allow the user to choose a destination directory and project name.
+- Explain each step and guide the user through exploring the project, editing
+  code or the UI, and running the application.
+- Never silently delete tutorial work. Before removing a temporary project,
+  offer the user a way to keep it or copy it to a chosen location.
 
 Completion criteria:
 
-- The tutorial is available from the CLI and has a clear way to continue, go
-  back, or exit.
-- It guides the user through `new`, `design` or the UI file, a small code
-  change, and `run`.
-- It does not overwrite project files or make external changes without the
-  user's explicit action.
-- The command help and English documentation describe the tutorial.
+- The tutorial works when the user has no existing project.
+- The user can choose where a project is created, or use the temporary default.
+- Existing files are never overwritten and tutorial changes are not silently
+  discarded.
+- CLI help and English documentation explain both location options.
 
-## Phase 2: improve Debian packaging
+## Phase 2: configurable Debian packaging
 
 **Status: Planned**
 
-Make generated application packages more reliable and easier to release before
-adding upload or publishing integrations.
+Make generated application package metadata configurable in the generated
+project. Avoid fixed package values in Quickly's implementation, especially
+runtime dependencies, because fixed values make the generator age as templates
+and applications change.
+
+Use the generated project's configuration, such as `pyproject.toml`, as the
+source of truth for package name, version, description, license, runtime
+requirements, and other package fields. Validate missing or invalid values with
+clear messages.
 
 Scope to consider:
 
-- Read package metadata and dependencies from project configuration instead of
-  relying on fixed values.
-- Add a clear project version and changelog workflow.
-- Support building a source archive alongside the `.deb` package.
-- Check that the generated package contains the application files, desktop
-  entry, license, and required runtime metadata.
+- Read package metadata and dependencies from project configuration.
+- Add a clear version and changelog workflow.
+- Support a source archive alongside the `.deb` package.
+- Confirm package contents and runtime metadata against the generated app.
 
 Completion criteria:
 
 - A generated project can configure its package metadata without editing
   Quickly's implementation.
+- Changing the project's dependencies changes the generated package's
+  dependency metadata.
 - Package output includes an identifiable version and license.
-- Local package creation remains usable without an account on a hosting
-  service.
+- Local package creation works without a hosting-service account.
 
-## Phase 3: optional application features
+## Phase 3: template-based `quickly add` features
 
 **Status: Planned**
 
-Add common application pieces only when requested, rather than adding every
-feature to every generated project.
+Expand `quickly add` with useful optional application pieces, starting with an
+About dialog or page. Consider preferences and localization scaffolding after
+the first feature has a clear integration pattern. Do not add these features
+to every generated application by default.
 
-Potential `quickly add` pieces:
+Before implementation, inspect the historical Quickly 12.08.1 source and
+Ubuntu application template as structural references:
 
-- About dialog or page.
-- Preferences window or page.
-- Translation and localization starter files.
+- [Quickly 12.08.1 source archive](https://archive.ubuntu.com/ubuntu/pool/universe/q/quickly/quickly_12.08.1.orig.tar.gz)
+- [Quickly Ubuntu template package](https://archive.ubuntu.com/ubuntu/pool/universe/q/quickly/quickly-ubuntu-template_12.08.1-0ubuntu2_all.deb)
+- [Historical `quickly add dialog` example](https://askubuntu.com/questions/155581/how-can-i-add-new-window-to-my-project-in-using-quickly/195455)
+
+Review how the old template associates a command with generated source and UI
+files. Reuse useful template structure while keeping the current GTK 4,
+Python, and template-rendering conventions.
 
 Completion criteria:
 
-- Each piece can be added independently to a compatible generated project.
-- Generated files follow the existing template naming and rendering rules.
-- The command reports created files and gives a short integration example.
+- `quickly add about` creates all required source and UI files for the current
+  template.
+- The command gives a concise integration example and lists created files.
+- Repeated additions do not overwrite existing user files.
+- The feature and its generated files are documented in English.
 
 ## Phase 4: editor convenience
 
 **Status: Planned**
 
-Consider a `quickly edit` command that opens the project in the user's selected
-editor. It should respect the `EDITOR` environment variable and provide a clear
-error if no usable editor is configured. Keep this phase small and optional;
-users can already use any editor directly.
+Add `quickly edit` as a small convenience command that opens the current
+project's source files in the user's editor. Respect the `EDITOR`
+environment variable. Parse it safely, report a clear error if it is missing
+or unusable, and avoid silently falling back to a hard-coded editor.
+
+Completion criteria:
+
+- The command works from a project directory or its subdirectories.
+- It opens the project source files with the configured editor.
+- Missing or invalid editor configuration produces actionable help.
 
 ## Phase 5: release workflow
 
@@ -82,9 +110,9 @@ After package metadata and version handling are reliable, consider a local
 `quickly release` command that prepares a release package and source archive
 and creates a Git tag after the user reviews the release details.
 
-The first release workflow should not depend on a specific hosting service.
-Add publishing integrations only after choosing and documenting a current
-release target and its authentication flow.
+Keep the first release workflow independent of a hosting service. Add
+publishing integration only after selecting and documenting a current release
+target and its authentication flow.
 
 ## Out of scope for the initial plan
 
@@ -92,4 +120,4 @@ release target and its authentication flow.
   status commands.
 - Restoring the historical Launchpad, PPA, or Ubuntu Software Center upload
   workflow without a current supported publishing target.
-- Adding all optional windows and localization files to every generated app.
+- Adding every optional window and localization file to every generated app.
