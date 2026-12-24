@@ -13,7 +13,8 @@ sudo apt install build-essential debhelper dh-python pybuild-plugin-pyproject \
 ```
 
 Set the upstream version in `quickly/_versio.py`, update
-`debian/changelog` and the release notes, and commit the changes. The upstream
+`debian/changelog` and the release notes, move completed entries from
+`CHANGELOG.md` into a dated version section, and commit the changes. The upstream
 part of the Debian version must match the Python version. Then run
 
 ```bash

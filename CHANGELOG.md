@@ -4,10 +4,13 @@ All notable changes to Quickly are recorded here.
 
 ## Unreleased
 
+## 0.1.0 - 2026-12-24
+
 ### Added
 
 - Add Debian source and binary packaging for Quickly, a reproducible release
   build script and initial Codeberg release notes.
+- Include the versioned upstream changelog in Debian packages.
 
 - Add the `quickly(1)` manual page and include it in Python package installs.
 
