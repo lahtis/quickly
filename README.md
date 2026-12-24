@@ -5,7 +5,34 @@ application, open its UI in Cambalache, edit source files, add template-based
 windows and About dialogs, save Git commits, select a project license, build Debian packages,
 prepare local releases, and publish source packages to Launchpad PPAs.
 
+## Install from a Debian package
+
+Download the `quickly_0.1.0-1_all.deb` asset from
+[Codeberg Releases](https://codeberg.org/lahtis/quickly/releases). On Debian
+or Ubuntu, open a terminal in the download directory and run
+
+```bash
+sudo apt install ./quickly_0.1.0-1_all.deb
+quickly --version
+man quickly
+```
+
+GTK application execution requires PyGObject and GTK 4. Cambalache is
+optional for UI editing. A Launchpad PPA is planned.
+
 ## Quick start
+
+After installation, create and run a project
+
+```bash
+quickly new ubuntu-application my-app
+cd my-app
+quickly run
+```
+
+## Install from source
+
+For development, or while a release package is unavailable
 
 ```bash
 git clone https://codeberg.org/lahtis/quickly.git
@@ -13,17 +40,11 @@ cd quickly
 python3 -m venv --system-site-packages .venv
 source .venv/bin/activate
 python -m pip install .
-cd ..
-quickly new ubuntu-application my-app
-cd my-app
-quickly run
 ```
 
 The [PyPI package named quickly](https://pypi.org/project/quickly/) is a
-different project. Install this tool from the Codeberg checkout. See the
+different project. See the
 [installation guide](docs/en/installation.md) for development and GTK requirements.
-Quickly's planned distribution is a Codeberg `.deb` release followed by a
-Launchpad PPA.
 
 Use `quickly --help` to list commands, `quickly --version` for the version, and
 `quickly --about` for the version and developer.

@@ -4,6 +4,10 @@ All notable changes to Quickly are recorded here.
 
 ## Unreleased
 
+### Changed
+
+- Add Debian package installation instructions to the README.
+
 ## 0.1.0 - 2026-12-24
 
 ### Added
