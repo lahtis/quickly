@@ -111,6 +111,11 @@ Add an optional `--json` flag to Quickly commands so scripts and other tools
 can read their results from stdout. Without the flag, keep the current human
 readable terminal output.
 
+The longer term goal is to let AI tools invoke Quickly and consume command
+results reliably. Use documented, predictable fields so an integration can
+identify created files, project settings, and errors without parsing terminal
+messages. Keep the CLI usable by people in a terminal.
+
 Adding `--json` must preserve the command's existing arguments and behavior.
 For example, `quickly add window about` keeps its current syntax and
 `quickly add window about --json` requests the same operation with JSON output.
