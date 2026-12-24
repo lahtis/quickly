@@ -50,6 +50,8 @@ All notable changes to Quickly are recorded here.
 
 ### Changed
 
+- Moved Quickly's own Codeberg Debian release and subsequent Launchpad PPA
+  distribution to the final roadmap phase.
 - Use the familiar Bash `source` command for virtual environment activation
   in installation and CI guides.
 - Clarified that Quickly's planned distribution is a Codeberg `.deb` first

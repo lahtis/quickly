@@ -314,40 +314,17 @@ The initial workflow phases are complete, including `quickly save` in Phase 7.
 The following phases are proposals for the next development cycle. Confirm
 distribution choices before publishing anything externally.
 
-## Phase 8: distribute Quickly itself
+## Phase 8: distribution decisions
 
-**Status: Next**
+**Status: Complete**
 
-Distribute Quickly's own `.deb` package through Codeberg releases first.
-Complete the Debian packaging metadata, declare runtime dependencies, and
-install the CLI, bundled templates, snippets, and license notices in the
-package. Keep the version sourced from `quickly/_versio.py`.
+The final distribution phase is Phase 13. Quickly's own `.deb` will be
+released through Codeberg first, followed by a Launchpad PPA. Keep standard
+and editable source installations available during development.
 
-The checkout documents standard and editable pip installs. The tracked
-`debian/` directory contains copyright metadata only. Publication to PyPI or a
-package archive has not been verified.
-
-Document building and installing the `.deb` locally and downloading release
-assets from Codeberg. Verify installation in a clean Debian or Ubuntu
-environment. Keep the editable pip installation available for development.
-
-Launchpad PPA distribution for Quickly itself comes later, after the Codeberg
-release workflow is established. Evaluate its source package and supported
-Ubuntu series at that point. PyPI and Flatpak remain optional future choices.
-The source install remains available for development and before packaged
-releases are published.
-See the [Python packaging guide](https://packaging.python.org/en/latest/flow/)
-for Python distribution formats.
-
-Completion criteria
-
-- Build and install the `.deb` in a clean environment and run the CLI outside
-  the checkout, including project generation and optional snippets.
-- Document a repeatable Codeberg release process with the `.deb` artifact.
-- Record PPA distribution as a later step.
-- Document supported installation methods and distinguish local builds from
-  published releases.
-- Record the chosen distribution targets and a repeatable release procedure.
+The tracked `debian/` directory currently contains copyright metadata only.
+PyPI and Flatpak remain optional future choices. No packaged release has been
+verified.
 
 ## Phase 9: continuous integration
 
@@ -380,7 +357,7 @@ Completion criteria
 
 ## Phase 10: versions and project compatibility
 
-**Status: Planned**
+**Status: Next**
 
 Define separate versions for Quickly, the project metadata schema, and
 template revisions. Record enough information in newly generated projects to
@@ -415,6 +392,31 @@ an explicit feedback route without automatically sending diagnostics.
 Evaluate localization of CLI messages and generated application strings as
 separate work. Define translation extraction and fallback behavior before
 committing to supported languages. English remains the default.
+
+## Phase 13: distribute Quickly itself
+
+**Status: Planned, final distribution phase**
+
+### 13.1: Codeberg Debian release
+
+Complete Debian packaging metadata, declare runtime dependencies, and install
+the CLI, bundled templates, snippets, and license notices. Keep the version
+sourced from `quickly/_versio.py`.
+
+Build and install the `.deb` in a clean Debian or Ubuntu environment. Run the
+CLI outside the checkout, including project generation and optional snippets.
+Document a repeatable Codeberg release process and installation from the
+release asset.
+
+### 13.2: Launchpad PPA
+
+After the Codeberg `.deb` release workflow is established, prepare Quickly's
+own Debian source package for Launchpad. Select supported Ubuntu series and
+document versioning, signing, upload confirmation, and installation.
+
+Verify the source package locally before any authorized upload. Document the
+PPA release procedure and distinguish uploaded packages from published builds.
+Keep publishing outside ordinary CI jobs.
 
 ## Out of scope for the initial plan
 
