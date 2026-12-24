@@ -28,6 +28,7 @@ If initialization fails after generation, the project files remain on disk.
 Use `git init` in the project directory to retry. `--license` selects a supported SPDX license ID.
 Without it, the project has no license selected. Use `--license none` to make
 that choice explicit.
+See the [Git guide](git.md) for initialization errors and the first commit.
 
 ## Work with a project
 

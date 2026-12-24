@@ -15,6 +15,12 @@ quickly --version
 quickly --help
 ```
 
+## Git
+
+`quickly new` uses Git by default. Install Git through your distribution's
+package manager or pass `--no-git` to skip initialization. See the
+[Git guide](git.md) for details.
+
 ## Generated application requirements
 
 The `ubuntu-application` template creates a GTK 4 application. On Ubuntu, its

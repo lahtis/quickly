@@ -6,6 +6,8 @@ All notable changes to Quickly are recorded here.
 
 ### Added
 
+- Expanded Git initialization and first-commit documentation, including
+  `--no-git` and recovery instructions.
 - Verify Git initialization for `quickly new` and document the existing
   `--no-git` opt-out in the development plan.
 - Added a plan for Git-based `quickly save "commit message"` as Phase 7.
