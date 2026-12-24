@@ -44,6 +44,9 @@ def create_project(template, name, parent_dir, use_git=True):
 
     project_dir.mkdir(parents=True)
     copy_tree(template_dir, project_dir, make_variables(name))
+    shutil.copyfile(
+        Path(__file__).resolve().parent.parent.parent / "LICENSE", project_dir / "LICENSE"
+    )
     (project_dir / ".gitignore").write_text(GITIGNORE, encoding="utf-8")
 
     if use_git and shutil.which("git"):

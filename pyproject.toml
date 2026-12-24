@@ -8,6 +8,8 @@ version = "0.1.0"
 description = "Create GTK 4 Python apps quickly from templates (a modern rewrite of Ubuntu Quickly)"
 readme = "README.md"
 requires-python = ">=3.10"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
 dependencies = []
 
 [project.scripts]
