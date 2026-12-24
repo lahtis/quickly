@@ -2,8 +2,9 @@
 
 ## Distribution plan
 
-Quickly's own `.deb` package is planned for Codeberg releases first. A
-Launchpad PPA for Quickly will follow. Until those releases are available,
+Quickly's own `.deb` package is built for Codeberg releases first. See the
+[release notes](release-notes.md) for the package filename and installation.
+A Launchpad PPA for Quickly will follow. Until a release is available,
 install from the Codeberg source checkout as described below.
 
 ## Install from source

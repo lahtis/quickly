@@ -1,0 +1,28 @@
+Source: quickly
+Section: devel
+Priority: optional
+Maintainer: Tuomas Lähteenmäki <lahtis@gmail.com>
+Build-Depends:
+ debhelper-compat (= 13),
+ dh-python,
+ git <!nocheck>,
+ pybuild-plugin-pyproject,
+ python3-all,
+ python3-setuptools,
+ python3-wheel
+Standards-Version: 4.6.2
+Rules-Requires-Root: no
+Homepage: https://codeberg.org/lahtis/quickly
+X-Python3-Version: >= 3.10
+
+Package: quickly
+Architecture: all
+Depends:
+ ${misc:Depends},
+ ${python3:Depends},
+ python3 (>= 3.11) | python3-tomli
+Recommends: git, dpkg-dev, python3-gi, gir1.2-gtk-4.0
+Description: GTK 4 Python application project generator
+ Quickly creates Python application projects from templates and can add
+ features, run applications, prepare Debian packages and local releases,
+ and publish source packages to a Launchpad PPA.

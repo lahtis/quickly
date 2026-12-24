@@ -5,7 +5,7 @@ Files: *
 Copyright: 2026 Tuomas Lähteenmäki and Quickly contributors
 License: GPL-3+
 
-Files: quickly/templates/* quickly/snippets/*
+Files: quickly/templates/* quickly/snippets/* examples/custom-templates/*
 Copyright: 2026 Tuomas Lähteenmäki and Quickly contributors
 License: GPL-3+
 Comment: The project-owned template and snippet files have an additional

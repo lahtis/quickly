@@ -32,8 +32,18 @@ jobs:
       - name: Install Debian build tools
         run: |
           apt-get update
-          apt-get install -y ca-certificates libstdc++6 git python3 python3-venv dpkg-dev debhelper make
+          apt-get install -y ca-certificates libstdc++6 git python3 python3-venv dpkg-dev debhelper make dh-python pybuild-plugin-pyproject python3-all python3-setuptools python3-wheel
       - uses: actions/checkout@v7
+      - name: Build and install Quickly Debian package
+        run: |
+          ./scripts/build-debian.sh
+          apt-get install -y --no-install-recommends ./dist/debian/*/*.deb
+          cd "$(mktemp -d)"
+          quickly --version
+          quickly new ubuntu-application deb-app --no-git
+          cd deb-app
+          quickly add about
+          test -f deb_app/about.py
       - name: Create build environment
         run: |
           python3 -m venv /tmp/quickly-build

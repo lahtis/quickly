@@ -38,6 +38,7 @@ Run `quickly tutorial` for a guided introduction that creates a sample project.
 ## Documentation
 
 - [Installation](docs/en/installation.md)
+- [Quickly release notes](docs/en/release-notes.md)
 - Manual page available with `man quickly` after installation.
 - [Commands](docs/en/commands.md)
 - [Guided tutorial](docs/en/tutorial.md)

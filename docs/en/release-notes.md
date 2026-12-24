@@ -1,0 +1,27 @@
+# Quickly 0.1.0
+
+Initial Debian package for the modern Quickly project generator.
+
+## Highlights
+
+- Create GTK 4 Python projects from the bundled Ubuntu application template.
+- Add windows and About dialogs, edit sources, run applications and save Git
+  commits.
+- Select project licenses independently of Quickly's GPL-3.0-or-later license.
+- Build Debian packages and prepare local releases or Launchpad PPA uploads
+  for generated projects.
+- Use custom templates from `~/.config/quickly/templates/` and request
+  structured output with `--json`.
+- Read the command manual with `man quickly`.
+
+## Installation
+
+Download `quickly_0.1.0-1_all.deb` from the release assets and run
+
+```bash
+sudo apt install ./quickly_0.1.0-1_all.deb
+quickly --version
+```
+
+GTK application execution requires PyGObject and GTK 4. Cambalache is optional
+for UI editing. The package is unsigned and has architecture `all`.

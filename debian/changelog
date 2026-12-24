@@ -1,0 +1,6 @@
+quickly (0.1.0-1) unstable; urgency=medium
+
+  * Initial Debian package of the modern Quickly project generator.
+  * Install bundled templates, snippets, documentation and manual page.
+
+ -- Tuomas Lähteenmäki <lahtis@gmail.com>  Thu, 24 Dec 2026 10:15:00 +0200

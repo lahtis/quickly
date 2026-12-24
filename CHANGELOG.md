@@ -6,6 +6,9 @@ All notable changes to Quickly are recorded here.
 
 ### Added
 
+- Add Debian source and binary packaging for Quickly, a reproducible release
+  build script and initial Codeberg release notes.
+
 - Add the `quickly(1)` manual page and include it in Python package installs.
 
 - Document Codeberg feedback and add a bug-report template. Record the

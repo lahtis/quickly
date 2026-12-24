@@ -415,7 +415,7 @@ maintained.
 
 ## Phase 13: distribute Quickly itself
 
-**Status: Next, final distribution phase**
+**Status: In progress, final distribution phase**
 
 ### 13.1: Codeberg Debian release
 
@@ -428,6 +428,11 @@ Build and install the `.deb` in a clean Debian or Ubuntu environment. Run the
 CLI outside the checkout, including project generation and optional snippets.
 Document a repeatable Codeberg release process and installation from the
 release asset.
+
+Debian packaging and the committed-source build script are implemented.
+The [release guide](../quickly-release.md) and [release notes](../release-notes.md)
+describe the initial package. Verify a clean system installation and publish
+the asset on Codeberg before marking this step complete.
 
 ### 13.2: Launchpad PPA
 
