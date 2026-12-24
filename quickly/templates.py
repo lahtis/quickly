@@ -15,13 +15,21 @@ TEMPLATE_PATH_ENV = "QUICKLY_TEMPLATE_PATH"
 def template_roots():
     """Return roots with templates/ and optional snippets/ directories."""
     roots = [PACKAGE_DIR]
+    config_home = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+    if not config_home.is_absolute():
+        config_home = Path.home() / ".config"
+    user_root = config_home / "quickly"
+    if (user_root / "templates").is_dir():
+        roots.append(user_root.resolve())
     for entry in os.environ.get(TEMPLATE_PATH_ENV, "").split(os.pathsep):
         if not entry:
             continue
         root = Path(entry).expanduser()
         if not root.is_absolute() or not root.is_dir():
             raise QuicklyError(f"{TEMPLATE_PATH_ENV} must contain existing absolute directories: {entry}")
-        roots.append(root.resolve())
+        root = root.resolve()
+        if root not in roots:
+            roots.append(root)
     return roots
 
 

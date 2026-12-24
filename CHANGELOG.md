@@ -6,6 +6,9 @@ All notable changes to Quickly are recorded here.
 
 ### Added
 
+- Discover user templates and snippets automatically under the XDG
+  configuration directory, defaulting to `~/.config/quickly/`.
+
 - Support external template collections through `QUICKLY_TEMPLATE_PATH`,
   including a documented example and snippet discovery.
 - Record generator, schema, and template versions in new projects and document

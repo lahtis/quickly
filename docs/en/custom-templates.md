@@ -1,14 +1,22 @@
 # Custom templates
 
-Quickly discovers bundled templates and templates in directories explicitly
-listed in `QUICKLY_TEMPLATE_PATH`. Each entry must be an existing absolute
-directory. Separate multiple entries with the platform path separator
-(`:` on Linux). Keep the setting available when working in projects created
-from those templates, especially when using `quickly add` or checking template
-revisions. Only use template collections you trust.
+Quickly automatically discovers user templates in
+`~/.config/quickly/templates/` and their snippets in
+`~/.config/quickly/snippets/`. If `XDG_CONFIG_HOME` is set to an absolute
+path, Quickly uses `$XDG_CONFIG_HOME/quickly/` instead. No environment
+setting is needed for this location.
+
+Quickly also discovers bundled templates and collections listed in
+`QUICKLY_TEMPLATE_PATH`. Each entry must be an existing absolute directory
+containing `templates/` and optionally `snippets/`. Separate multiple entries
+with the platform path separator (`:` on Linux). Keep external paths available
+when working in projects created from those templates. Only use template
+collections you trust.
 
 The repository includes a working [example collection](../../examples/custom-templates).
-From the repository root, try
+To install the example in the default user directory from the repository root,
+copy its directories into `~/.config/quickly/` (or the corresponding XDG path).
+For a temporary example without copying, try
 
 ```bash
 export QUICKLY_TEMPLATE_PATH="$PWD/examples/custom-templates"

@@ -3,6 +3,7 @@ import contextlib
 import io
 import json
 import os
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -84,3 +85,21 @@ class ExternalTemplatesTest(unittest.TestCase):
         with patch.dict(os.environ, {"QUICKLY_TEMPLATE_PATH": "relative"}):
             with self.assertRaisesRegex(QuicklyError, "absolute directories"):
                 discover_templates()
+
+    def test_user_config_directory_is_discovered_without_environment_path(self):
+        home = Path(self.temp.name)
+        config = home / ".config/quickly"
+        shutil.copytree(EXAMPLE, config)
+        with patch.dict(os.environ, {"HOME": str(home), "XDG_CONFIG_HOME": "",
+                                     "QUICKLY_TEMPLATE_PATH": ""}):
+            root = create_project("console-example", "my-app", home, use_git=False)
+            self.assertEqual(load_project(root)["template"], "console-example")
+            self.assertIn("console-example", discover_templates())
+
+    def test_xdg_config_home_and_duplicate_root(self):
+        config_home = Path(self.temp.name) / "config"
+        config = config_home / "quickly"
+        shutil.copytree(EXAMPLE, config)
+        with patch.dict(os.environ, {"XDG_CONFIG_HOME": str(config_home),
+                                     "QUICKLY_TEMPLATE_PATH": str(config)}):
+            self.assertIn("console-example", discover_templates())
