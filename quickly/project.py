@@ -7,23 +7,20 @@ from pathlib import Path
 
 from ._versio import __version__
 from .errors import QuicklyError
+from .templates import discover_templates, resolve_template
 
 PROJECT_FILE = "quickly.json"
 PROJECT_SCHEMA_VERSION = 1
-TEMPLATES_DIR = Path(__file__).resolve().parent / "templates"
 
 
 def template_revision(template):
     """Return the bundled template's revision, if it is known."""
     if not isinstance(template, str) or not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", template):
         return None
-    metadata = TEMPLATES_DIR / template / PROJECT_FILE
-    if not metadata.is_file():
+    if template not in discover_templates():
         return None
-    try:
-        return json.loads(metadata.read_text(encoding="utf-8")).get("template_version")
-    except (OSError, ValueError, AttributeError) as error:
-        raise QuicklyError(f"cannot read template metadata {metadata}: {error}") from error
+    _, metadata = resolve_template(template)
+    return metadata["template_version"]
 
 
 def write_creation_metadata(root):

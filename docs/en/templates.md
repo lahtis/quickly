@@ -5,6 +5,8 @@
 Use `quickly new --help` for the creation options. The bundled template is
 `ubuntu-application`.
 
+You can also configure [custom template collections](custom-templates.md).
+
 ```sh
 quickly new ubuntu-application my-app
 ```

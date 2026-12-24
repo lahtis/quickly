@@ -8,9 +8,8 @@ from ..errors import QuicklyError
 from ..project import find_project_root, load_project
 from ..render import check_name, copy_tree, make_variables
 from ..results import complete
+from ..templates import discover_templates, resolve_template
 from .license import LICENSE_FILES, mark_generated_files
-
-SNIPPETS_DIR = Path(__file__).resolve().parent.parent / "snippets"
 
 
 def register(subparsers):
@@ -21,7 +20,10 @@ def register(subparsers):
 
 
 def available_kinds(template):
-    directory = SNIPPETS_DIR / template
+    if template not in discover_templates():
+        return []
+    root, _ = resolve_template(template)
+    directory = root / "snippets" / template
     if not directory.is_dir():
         return []
     return sorted(p.name for p in directory.iterdir() if p.is_dir())
@@ -46,11 +48,11 @@ def add_piece(root, project, kind, item=None):
         names = ", ".join(kinds) or "(none)"
         raise QuicklyError(f"cannot add '{kind}' to a '{template}' project. Available: {names}")
 
-    if kind == "about" and item is None:
+    if template == "ubuntu-application" and kind == "about" and item is None:
         item = "about"
     if item is None:
         raise QuicklyError(f"'{kind}' requires a name")
-    if kind == "about" and item != "about":
+    if template == "ubuntu-application" and kind == "about" and item != "about":
         raise QuicklyError("'about' does not accept a custom name")
     check_name(item, "name")
 
@@ -59,7 +61,8 @@ def add_piece(root, project, kind, item=None):
         "pkg": project["pkg"],
         **make_item_variables(item),
     }
-    files = copy_tree(SNIPPETS_DIR / template / kind, root, variables)
+    template_root, _ = resolve_template(template)
+    files = copy_tree(template_root / "snippets" / template / kind, root, variables)
     if project.get("license") in LICENSE_FILES:
         mark_generated_files(files, project["license"])
     return files, variables
@@ -72,18 +75,18 @@ def run(args):
 
     for path in files:
         print(f"Created {path.relative_to(root)}")
-    if args.kind == "window":
+    if project["template"] == "ubuntu-application" and args.kind == "window":
         print("To open it from your code:")
         print(f"  from .{v['item']}_window import {v['item_class']}Window")
         print(f"  {v['item_class']}Window(transient_for=self).present()")
-    elif args.kind == "about":
+    elif project["template"] == "ubuntu-application" and args.kind == "about":
         print("To open the dialog from your application window:")
         print("  from .about import create_about_dialog")
         print("  create_about_dialog(self).present()")
     steps = []
-    if args.kind == "window":
+    if project["template"] == "ubuntu-application" and args.kind == "window":
         steps = [f"from .{v['item']}_window import {v['item_class']}Window",
                  f"{v['item_class']}Window(transient_for=self).present()"]
-    elif args.kind == "about":
+    elif project["template"] == "ubuntu-application" and args.kind == "about":
         steps = ["from .about import create_about_dialog", "create_about_dialog(self).present()"]
     return complete(args, created=[str(path) for path in files], next_steps=steps)

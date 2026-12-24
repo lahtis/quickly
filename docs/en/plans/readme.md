@@ -377,7 +377,7 @@ command is deferred until migration rules are defined.
 
 ## Phase 11: template extensibility
 
-**Status: Next**
+**Status: Complete**
 
 Document the bundled `ubuntu-application` template and its snippet layout.
 Decide whether user-supplied templates are a supported interface. The current
@@ -388,9 +388,16 @@ If external templates are adopted, define discovery, naming, variables,
 license notices, validation, and collision handling. Add an example template
 and tests for generating projects and adding snippets from it.
 
+External collections are supported through `QUICKLY_TEMPLATE_PATH`.
+Names are unique across collections and bundled templates. Template metadata
+is validated before creation, and snippets use the same rendering and
+license handling as bundled material. The [custom template guide](../custom-templates.md)
+and `examples/custom-templates` describe the format. Tests cover generation,
+snippets, collisions and version checks.
+
 ## Phase 12: feedback and localization
 
-**Status: Planned**
+**Status: Next**
 
 Document the repository's issue tracker and add a bug-report template covering
 version, reproduction steps, expected behavior, and relevant output. Provide

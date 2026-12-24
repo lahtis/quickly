@@ -9,9 +9,8 @@ from ..errors import QuicklyError
 from ..project import write_creation_metadata
 from ..render import NAME_PATTERN, check_name, copy_tree, make_variables  # noqa: F401
 from ..results import complete
+from ..templates import discover_templates, resolve_template
 from .license import LICENSE_FILES, license_text, mark_generated_files, set_project_license
-
-TEMPLATES_DIR = Path(__file__).resolve().parent.parent / "templates"
 
 GITIGNORE = "__pycache__/\n*.pyc\n*.egg-info/\nbuild/\ndist/\n.venv/\n"
 NO_LICENSE = "none"
@@ -35,9 +34,7 @@ def register(subparsers):
 
 
 def available_templates():
-    if not TEMPLATES_DIR.is_dir():
-        return []
-    return sorted(p.name for p in TEMPLATES_DIR.iterdir() if p.is_dir())
+    return sorted(discover_templates())
 
 
 def create_project(template, name, parent_dir, use_git=True, license_identifier=None):
@@ -46,10 +43,8 @@ def create_project(template, name, parent_dir, use_git=True, license_identifier=
     if license_identifier is not None:
         license_text(license_identifier)  # Validate before creating any files.
 
-    template_dir = TEMPLATES_DIR / template
-    if not template_dir.is_dir():
-        names = ", ".join(available_templates()) or "(none)"
-        raise QuicklyError(f"unknown template '{template}'. Available: {names}")
+    template_root, _ = resolve_template(template)
+    template_dir = template_root / "templates" / template
 
     project_dir = Path(parent_dir) / name
     if project_dir.exists():
@@ -98,7 +93,10 @@ def run(args):
     print("Next steps:")
     print(f"  cd {project_dir}")
     print("  quickly run      # start the app")
-    print("  quickly design   # edit the user interface in Cambalache")
+    steps = [f"cd {project_dir}", "quickly run"]
+    if args.template == "ubuntu-application":
+        print("  quickly design   # edit the user interface in Cambalache")
+        steps.append("quickly design")
     return complete(args, created=[str(project_dir.resolve())], next_steps=[
-        f"cd {project_dir}", "quickly run", "quickly design",
+        *steps,
     ])
