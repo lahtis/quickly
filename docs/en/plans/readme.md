@@ -323,7 +323,7 @@ Complete the Debian packaging metadata, declare runtime dependencies, and
 install the CLI, bundled templates, snippets, and license notices in the
 package. Keep the version sourced from `quickly/_versio.py`.
 
-The checkout currently documents an editable pip install. The tracked
+The checkout documents standard and editable pip installs. The tracked
 `debian/` directory contains copyright metadata only. Publication to PyPI or a
 package archive has not been verified.
 

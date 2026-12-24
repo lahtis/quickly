@@ -8,11 +8,20 @@ prepare local releases, and publish source packages to Launchpad PPAs.
 ## Quick start
 
 ```sh
-pip install -e .
+git clone https://codeberg.org/lahtis/quickly.git
+cd quickly
+python3 -m venv --system-site-packages .venv
+. .venv/bin/activate
+python -m pip install .
+cd ..
 quickly new ubuntu-application my-app
 cd my-app
 quickly run
 ```
+
+The [PyPI package named quickly](https://pypi.org/project/quickly/) is a
+different project. Install this tool from the Codeberg checkout. See the
+[installation guide](docs/en/installation.md) for development and GTK requirements.
 
 Use `quickly --help` to list commands, `quickly --version` for the version, and
 `quickly --about` for the version and developer.

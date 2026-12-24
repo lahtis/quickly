@@ -50,6 +50,8 @@ All notable changes to Quickly are recorded here.
 
 ### Changed
 
+- Document normal source installation separately from editable development
+  installation and distinguish the unrelated PyPI package named quickly.
 - Prioritized Codeberg `.deb` releases for Quickly itself and deferred PPA
   distribution to a later step.
 - Updated the CI roadmap to prefer GitHub Actions on a planned Codeberg mirror.

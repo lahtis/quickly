@@ -1,18 +1,40 @@
 # Installation
 
-## Development install
+## Install from source
 
-From the repository root, install Quickly into the active Python environment:
+Clone the Codeberg repository and install Quickly into a virtual environment:
 
 ```sh
-python3 -m pip install -e .
+git clone https://codeberg.org/lahtis/quickly.git
+cd quickly
+python3 -m venv --system-site-packages .venv
+. .venv/bin/activate
+python -m pip install .
 ```
+
+The [PyPI project named quickly](https://pypi.org/project/quickly/) is an
+unrelated LilyPond tool. Install this GTK application generator from the
+Codeberg source checkout.
+
+The virtual environment uses system packages so that a distribution-provided
+Python can access `gi` when running generated applications. On Debian or Ubuntu,
+install `python3-venv` if virtual environment creation is unavailable. Use the
+distribution's Python for the environment and see the GTK requirements below.
 
 Confirm the command is available:
 
 ```sh
 quickly --version
 quickly --help
+```
+
+## Development install
+
+For an editable installation, activate the environment and run this from the
+checkout root instead:
+
+```sh
+python -m pip install -e .
 ```
 
 ## Git
