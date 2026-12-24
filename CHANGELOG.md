@@ -6,6 +6,8 @@ All notable changes to Quickly are recorded here.
 
 ### Added
 
+- Added a `quickly new --license` option for selecting any supported project license.
+- Added configurable license metadata and descriptions to the Ubuntu application template.
 - Added `quickly license <SPDX identifier>` to set the current generated project's license text and metadata.
 - Added GPL-3.0-or-later as the default license for newly generated projects.
 - Added project-specific instructions in `AGENTS.md`.

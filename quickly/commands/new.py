@@ -2,10 +2,12 @@
 
 import shutil
 import subprocess
+import json
 from pathlib import Path
 
 from ..errors import QuicklyError
 from ..render import NAME_PATTERN, check_name, copy_tree, make_variables  # noqa: F401
+from .license import DEFAULT_LICENSE, LICENSE_DESCRIPTIONS, LICENSE_FILES, license_text
 
 TEMPLATES_DIR = Path(__file__).resolve().parent.parent / "templates"
 
@@ -20,6 +22,12 @@ def register(subparsers):
         "--dir", default=".", help="directory to create the project in (default: current)"
     )
     parser.add_argument("--no-git", action="store_true", help="do not run 'git init'")
+    parser.add_argument(
+        "--license",
+        choices=LICENSE_FILES,
+        default=DEFAULT_LICENSE,
+        help=f"project license (default: {DEFAULT_LICENSE})",
+    )
     parser.set_defaults(func=run)
 
 
@@ -29,7 +37,9 @@ def available_templates():
     return sorted(p.name for p in TEMPLATES_DIR.iterdir() if p.is_dir())
 
 
-def create_project(template, name, parent_dir, use_git=True):
+def create_project(
+    template, name, parent_dir, use_git=True, license_identifier=DEFAULT_LICENSE
+):
     """Create the project and return its path."""
     check_name(name, "project name")
 
@@ -43,10 +53,15 @@ def create_project(template, name, parent_dir, use_git=True):
         raise QuicklyError(f"'{project_dir}' already exists")
 
     project_dir.mkdir(parents=True)
-    copy_tree(template_dir, project_dir, make_variables(name))
-    shutil.copyfile(
-        Path(__file__).resolve().parent.parent.parent / "LICENSE", project_dir / "LICENSE"
-    )
+    variables = make_variables(name)
+    variables["license"] = license_identifier
+    variables["license_description"] = LICENSE_DESCRIPTIONS[license_identifier]
+    copy_tree(template_dir, project_dir, variables)
+    (project_dir / "LICENSE").write_text(license_text(license_identifier), encoding="utf-8")
+    project_file = project_dir / "quickly.json"
+    project = json.loads(project_file.read_text(encoding="utf-8"))
+    project["license"] = license_identifier
+    project_file.write_text(json.dumps(project, indent=2) + "\n", encoding="utf-8")
     (project_dir / ".gitignore").write_text(GITIGNORE, encoding="utf-8")
 
     if use_git and shutil.which("git"):
@@ -56,7 +71,10 @@ def create_project(template, name, parent_dir, use_git=True):
 
 
 def run(args):
-    project_dir = create_project(args.template, args.name, args.dir, use_git=not args.no_git)
+    project_dir = create_project(
+        args.template, args.name, args.dir, use_git=not args.no_git,
+        license_identifier=args.license,
+    )
     print(f"Created {project_dir}")
     print("Next steps:")
     print(f"  cd {project_dir}")

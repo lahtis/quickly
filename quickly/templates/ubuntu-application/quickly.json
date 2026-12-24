@@ -2,5 +2,5 @@
   "template": "ubuntu-application",
   "name": "$name",
   "pkg": "$pkg",
-  "license": "GPL-3.0-or-later"
+  "license": "$license"
 }
