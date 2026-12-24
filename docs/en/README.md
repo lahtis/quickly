@@ -15,6 +15,7 @@ Quickly is a command-line tool for creating GTK 4 Python application projects.
 - [JSON output](json.md)
 - [Continuous integration](ci.md)
 - [License selection](licenses.md)
+- [Feedback and bug reports](feedback.md)
 - [Development plan](plans/readme.md)
 
 The repository [README](../../README.md) provides a short overview and quick

@@ -397,7 +397,7 @@ snippets, collisions and version checks.
 
 ## Phase 12: feedback and localization
 
-**Status: Next**
+**Status: Complete**
 
 Document the repository's issue tracker and add a bug-report template covering
 version, reproduction steps, expected behavior, and relevant output. Provide
@@ -407,9 +407,15 @@ Evaluate localization of CLI messages and generated application strings as
 separate work. Define translation extraction and fallback behavior before
 committing to supported languages. English remains the default.
 
+The [feedback guide](../feedback.md) links to Codeberg Issues and describes
+manual reporting. A repository issue template collects reproduction details.
+The guide outlines separate CLI and generated application localization needs.
+CLI translations remain deferred until language support and catalogs are
+maintained.
+
 ## Phase 13: distribute Quickly itself
 
-**Status: Planned, final distribution phase**
+**Status: Next, final distribution phase**
 
 ### 13.1: Codeberg Debian release
 

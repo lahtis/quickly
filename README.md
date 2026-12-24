@@ -50,6 +50,7 @@ Run `quickly tutorial` for a guided introduction that creates a sample project.
 - [JSON output](docs/en/json.md)
 - [Continuous integration](docs/en/ci.md)
 - [Project licenses](docs/en/licenses.md)
+- [Feedback and bug reports](docs/en/feedback.md)
 
 ## Project status
 

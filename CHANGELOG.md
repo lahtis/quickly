@@ -6,6 +6,9 @@ All notable changes to Quickly are recorded here.
 
 ### Added
 
+- Document Codeberg feedback and add a bug-report template. Record the
+  localization scope and English fallback approach.
+
 - Document the user template directory spelling and installation commands.
 
 - Discover user templates and snippets automatically under the XDG
