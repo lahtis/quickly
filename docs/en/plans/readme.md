@@ -322,9 +322,8 @@ The final distribution phase is Phase 13. Quickly's own `.deb` will be
 released through Codeberg first, followed by a Launchpad PPA. Keep standard
 and editable source installations available during development.
 
-The tracked `debian/` directory currently contains copyright metadata only.
-PyPI and Flatpak remain optional future choices. No packaged release has been
-verified.
+Debian packaging is implemented under Phase 13.1. PyPI and Flatpak remain
+optional future choices.
 
 ## Phase 9: continuous integration
 

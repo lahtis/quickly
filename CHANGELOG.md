@@ -6,6 +6,7 @@ All notable changes to Quickly are recorded here.
 
 ### Changed
 
+- Align installation and CI documentation with the Debian release workflow.
 - Add Debian package installation instructions to the README.
 
 ## 0.1.0 - 2026-12-24

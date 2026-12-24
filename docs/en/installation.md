@@ -1,11 +1,22 @@
 # Installation
 
-## Distribution plan
+## Install from a Debian package
 
-Quickly's own `.deb` package is built for Codeberg releases first. See the
-[release notes](release-notes.md) for the package filename and installation.
-A Launchpad PPA for Quickly will follow. Until a release is available,
-install from the Codeberg source checkout as described below.
+Download the `_all.deb` asset from
+[Codeberg Releases](https://codeberg.org/lahtis/quickly/releases) when
+available. Open a terminal in the download directory and install it with APT.
+For version 0.1.0, use
+
+```bash
+sudo apt install ./quickly_0.1.0-1_all.deb
+quickly --version
+man quickly
+```
+
+APT installs the package's required dependencies. For a newer release, use
+the downloaded filename. See the [release notes](release-notes.md) for details.
+A Launchpad PPA for Quickly is planned for later. The
+[release guide](quickly-release.md) covers building the package locally.
 
 ## Install from source
 
@@ -20,8 +31,8 @@ python -m pip install .
 ```
 
 The [PyPI project named quickly](https://pypi.org/project/quickly/) is an
-unrelated LilyPond tool. Install this GTK application generator from the
-Codeberg source checkout.
+unrelated LilyPond tool. Use the Debian package or Codeberg source checkout
+for this GTK application generator.
 
 The virtual environment uses system packages so that a distribution-provided
 Python can access `gi` when running generated applications. On Debian or Ubuntu,

@@ -4,10 +4,11 @@ The GitHub Actions workflow in `.github/workflows/ci.yml` runs on pushes,
 GitHub pull requests, and manual dispatch. Codeberg remains the primary
 repository. The workflow runs when changes reach the GitHub mirror.
 
-The Python job tests the supported Python versions. The Debian job installs
-Debian build tools, runs the test suite, builds a source distribution and wheel,
-and installs the wheel in a fresh environment outside the checkout. It checks
-project generation and optional snippets from that installation.
+The Python job tests the supported Python versions. The Debian job builds
+Quickly's Debian package from the committed snapshot and installs it in the
+container. It checks project generation and snippets from that installation.
+The job also builds a source distribution and wheel and checks an isolated
+wheel installation outside the checkout.
 
 The PPA tests use simulated signing and upload tools. CI does not publish to
 Launchpad or create releases.
