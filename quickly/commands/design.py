@@ -10,7 +10,7 @@ from ..project import find_project_root, load_project
 FLATPAK_ID = "ar.xjuan.Cambalache"
 
 INSTALL_HINT = (
-    "Cambalache was not found. Install it with:\n"
+    "Cambalache was not found. Install it with your package manager or with Flatpak:\n"
     "  flatpak install flathub ar.xjuan.Cambalache"
 )
 
@@ -25,13 +25,17 @@ def find_cambalache():
     if shutil.which("cambalache"):
         return ["cambalache"]
     if shutil.which("flatpak"):
-        result = subprocess.run(
-            ["flatpak", "info", FLATPAK_ID],
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-        )
-        if result.returncode == 0:
-            return ["flatpak", "run", FLATPAK_ID]
+        try:
+            result = subprocess.run(
+                ["flatpak", "info", FLATPAK_ID],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+        except OSError:
+            pass
+        else:
+            if result.returncode == 0:
+                return ["flatpak", "run", FLATPAK_ID]
     raise QuicklyError(INSTALL_HINT)
 
 
@@ -39,6 +43,18 @@ def find_cambalache_project(root):
     """Return the nearest *.cmb file, ordered by path, or None."""
     files = sorted(
         (path for path in root.rglob("*.cmb") if path.is_file()),
+        key=lambda path: (len(path.relative_to(root).parts), path.relative_to(root).as_posix()),
+    )
+    return files[0] if files else None
+
+
+def find_main_ui(root, project):
+    """Find the template's UI file, including layouts outside the package root."""
+    expected = root / project["pkg"] / "ui" / "main.ui"
+    if expected.is_file():
+        return expected
+    files = sorted(
+        (path for path in root.rglob("main.ui") if path.is_file()),
         key=lambda path: (len(path.relative_to(root).parts), path.relative_to(root).as_posix()),
     )
     return files[0] if files else None
@@ -55,11 +71,20 @@ def run(args):
     cmb_file = find_cambalache_project(root)
 
     if cmb_file is None:
-        ui_file = root / project["pkg"] / "ui" / "main.ui"
+        ui_file = find_main_ui(root, project)
         print("No Cambalache project (*.cmb) in this project yet.")
-        print("In Cambalache choose New Project, save it in this directory, and add")
-        print(f"the existing file: {ui_file.relative_to(root)}")
+        print("In Cambalache choose New Project and save it in this directory.")
+        if ui_file:
+            print(f"Add the existing file: {ui_file.relative_to(root)}")
+        else:
+            print("Add your project's existing GTK UI file to the new project.")
 
     # Start Cambalache in the background so the terminal stays free.
-    subprocess.Popen(build_command(launcher, cmb_file), cwd=root, start_new_session=True)
+    try:
+        process = subprocess.Popen(build_command(launcher, cmb_file), cwd=root, start_new_session=True)
+    except OSError as error:
+        raise QuicklyError(f"could not start Cambalache: {error}") from error
+    status = process.poll()
+    if status:
+        raise QuicklyError(f"Cambalache exited with status {status}")
     return 0

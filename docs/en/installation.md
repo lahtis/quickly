@@ -24,8 +24,8 @@ runtime dependencies are installed with:
 sudo apt install python3-gi gir1.2-gtk-4.0
 ```
 
-The `quickly design` command also requires Cambalache. One installation option
-is:
+The `quickly design` command also requires Cambalache. Install it through your
+distribution's package manager or with Flatpak:
 
 ```sh
 flatpak install flathub ar.xjuan.Cambalache

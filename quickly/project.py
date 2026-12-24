@@ -27,7 +27,9 @@ def load_project(root):
         data = json.loads((root / PROJECT_FILE).read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as error:
         raise QuicklyError(f"cannot read {root / PROJECT_FILE}: {error}") from error
+    if not isinstance(data, dict):
+        raise QuicklyError(f"{root / PROJECT_FILE} must contain a JSON object")
     for key in ("name", "pkg"):
-        if key not in data:
-            raise QuicklyError(f"{root / PROJECT_FILE} is missing '{key}'")
+        if not isinstance(data.get(key), str) or not data[key].strip():
+            raise QuicklyError(f"{root / PROJECT_FILE} needs a nonempty '{key}'")
     return data

@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+import json
 import os
 import sys
 import tempfile
@@ -36,6 +37,15 @@ class ProjectTest(unittest.TestCase):
         self.assertEqual(project["pkg"], "my_app")
         self.assertEqual(project["template"], "ubuntu-application")
 
+    def test_load_project_rejects_missing_or_empty_package(self):
+        path = self.root / "quickly.json"
+        project = json.loads(path.read_text())
+        for value in (None, "", 42):
+            project["pkg"] = value
+            path.write_text(json.dumps(project))
+            with self.assertRaises(QuicklyError):
+                load_project(self.root)
+
     def test_run_command(self):
         project = load_project(self.root)
         self.assertEqual(build_command(project, ["--x"]), [sys.executable, "-m", "my_app", "--x"])
@@ -70,6 +80,34 @@ class ProjectTest(unittest.TestCase):
         root_file = self.root / "project.cmb"
         root_file.write_text("<cambalache-project/>")
         self.assertEqual(design.find_cambalache_project(self.root), root_file)
+
+    def test_design_finds_ui_in_another_layout(self):
+        project = load_project(self.root)
+        expected = self.root / "my_app/ui/main.ui"
+        self.assertEqual(design.find_main_ui(self.root, project), expected)
+        expected.unlink()
+        alternate = self.root / "src/ui/main.ui"
+        alternate.parent.mkdir(parents=True)
+        alternate.write_text("<interface/>")
+        self.assertEqual(design.find_main_ui(self.root, project), alternate)
+        alternate.unlink()
+        self.assertIsNone(design.find_main_ui(self.root, project))
+
+    def test_design_reports_launch_failure(self):
+        with mock.patch.object(design, "find_project_root", return_value=self.root), \
+             mock.patch.object(design, "find_cambalache", return_value=["cambalache"]), \
+             mock.patch.object(design.subprocess, "Popen", side_effect=OSError("failed")):
+            with self.assertRaises(QuicklyError):
+                design.run(None)
+
+    def test_design_reports_immediate_exit(self):
+        process = mock.Mock()
+        process.poll.return_value = 2
+        with mock.patch.object(design, "find_project_root", return_value=self.root), \
+             mock.patch.object(design, "find_cambalache", return_value=["cambalache"]), \
+             mock.patch.object(design.subprocess, "Popen", return_value=process):
+            with self.assertRaisesRegex(QuicklyError, "status 2"):
+                design.run(None)
 
 
 class FindCambalacheTest(unittest.TestCase):

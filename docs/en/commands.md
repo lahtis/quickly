@@ -33,7 +33,8 @@ Run these commands from inside a Quickly project or one of its subdirectories:
 - `quickly design` opens the project in Cambalache. It searches the project
   directory and its subdirectories for `.cmb` files, preferring the closest
   file and then alphabetical path order. If none exists, Quickly prints
-  instructions for creating one with the generated UI file.
+  instructions for creating one with the generated UI file. It looks for
+  `main.ui` in the usual package location and then in subdirectories.
 - `quickly add window NAME` creates a window class and GtkBuilder UI file from
   the template snippet. The new window must be connected to the application in
   code by the developer.
