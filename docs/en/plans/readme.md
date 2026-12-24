@@ -110,7 +110,7 @@ and reports editor launch failures and exit codes.
 
 ## Phase 5: release workflow
 
-**Status: Next**
+**Status: Complete**
 
 After package metadata and version handling are reliable, consider a local
 `quickly release` command that prepares a release package and source archive
@@ -120,9 +120,14 @@ Keep the first release workflow independent of a hosting service. Add
 publishing integration only after selecting and documenting a current release
 target and its authentication flow.
 
+`quickly release` previews a clean Git commit, builds the Debian package and
+source archive from its snapshot, and creates an annotated tag after
+confirmation. It supports `--dry-run`, `--yes`, and a custom tag name.
+See the [release guide](../releases.md) for limitations and recovery.
+
 ## Planned across commands: `--json` output
 
-**Status: Planned**
+**Status: Next**
 
 Add an optional `--json` flag to Quickly commands so scripts and other tools
 can read their results from stdout. Without the flag, keep the current human

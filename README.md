@@ -2,7 +2,8 @@
 
 Quickly creates GTK 4 Python application projects from templates. It can run an
 application, open its UI in Cambalache, edit source files, add template-based
-windows and About dialogs, select a project license, and build a Debian package.
+windows and About dialogs, select a project license, build Debian packages,
+and prepare local releases.
 
 ## Quick start
 
@@ -25,12 +26,14 @@ Run `quickly tutorial` for a guided introduction that creates a sample project.
 - [Guided tutorial](docs/en/tutorial.md)
 - [Templates and generated projects](docs/en/templates.md)
 - [Debian packaging](docs/en/packaging.md)
+- [Local releases](docs/en/releases.md)
 - [Project licenses](docs/en/licenses.md)
 
 ## Project status
 
-Implemented commands: `new`, `tutorial`, `run`, `design`, `edit`, `add window`, `add about`, `package`,
-and `license`. The bundled template is `ubuntu-application`.
+Implemented commands: `new`, `tutorial`, `run`, `design`, `edit`, `add window`,
+`add about`, `package`, `release`, and `license`. The bundled template is
+`ubuntu-application`.
 
 ## Licensing
 

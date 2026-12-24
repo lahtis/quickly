@@ -53,3 +53,6 @@ Run these commands from inside a Quickly project or one of its subdirectories:
   file under `dist/`. `--source` also creates a source archive. See the
   [packaging guide](packaging.md) for project configuration and maintainer
   selection.
+- `quickly release [--dry-run] [--yes] [--tag NAME] [--maintainer 'Name <email>']`
+  previews or creates local release artifacts and an annotated Git tag.
+  See the [release guide](releases.md) for requirements and confirmation.
