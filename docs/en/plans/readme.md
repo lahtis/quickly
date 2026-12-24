@@ -124,7 +124,9 @@ target and its authentication flow.
 source archive from its snapshot, and creates an annotated tag after
 confirmation. It supports `--dry-run`, `--yes`, and a custom tag name.
 An unclean working tree stops the command before the preview or build and
-the error lists the paths reported by `git status --porcelain`.
+the error lists the paths reported by `git status --porcelain`. It suggests
+committing or using `git stash -u` to include untracked files. Sharing uses
+the same check and guidance.
 See the [release guide](../releases.md) for limitations and recovery.
 
 ## Planned across commands: `--json` output

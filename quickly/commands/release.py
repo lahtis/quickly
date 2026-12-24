@@ -44,8 +44,11 @@ def clean_commit(root):
     status = git(root, "status", "--porcelain", "--untracked-files=all").stdout
     if status.strip():
         raise QuicklyError(
-            "working tree is not clean. Commit or remove changes before releasing or sharing.\n"
+            "working tree is not clean. Uncommitted changes:\n"
             + status.rstrip("\n")
+            + '\nCommit or stash the changes before releasing or sharing:\n'
+            + '  git add -A && git commit -m "message"\n'
+            + '  or: git stash -u'
         )
     return git(root, "rev-parse", "--verify", "HEAD").stdout.strip()
 

@@ -12,6 +12,9 @@ existing commit. Configure the project metadata described in the
 application layout. Existing `debian/` directories, Git submodules, and symbolic
 links in the exported snapshot are currently unsupported.
 
+If the working tree is dirty, Quickly lists the changed paths and suggests
+committing or stashing them. `git stash -u` also includes untracked files.
+
 Install the Debian packaging tools, debhelper, devscripts, and dput. The command
 uses `dpkg-buildpackage`, `dpkg-source`, `dh`, `make`, `debsign`, and `dput`.
 If dput is missing, Quickly reports

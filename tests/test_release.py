@@ -60,6 +60,8 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("not clean", error)
         self.assertIn("new.txt", error)
+        self.assertIn('git add -A && git commit -m "message"', error)
+        self.assertIn("git stash -u", error)
 
     def test_tag_validation(self):
         with self.assertRaises(QuicklyError):

@@ -44,6 +44,8 @@ All notable changes to Quickly are recorded here.
 
 ### Changed
 
+- Include commit and stash examples in dirty-working-tree errors for releases
+  and PPA publishing.
 - Show changed paths when a release or PPA upload requires a clean working
   tree, and clarify Quilt and missing-dput guidance.
 - Clarify release and PPA prerequisites in the plan and provide explicit

@@ -7,6 +7,8 @@ before releasing.
 Uncommitted changes, including untracked files, abort the release before the
 preview, build, or tag. The error lists the paths reported by
 `git status --porcelain`. Review and commit the intended changes before retrying.
+The error also suggests a commit command and `git stash -u` to set changes
+aside, including untracked files. Review what will be staged or stashed first.
 If you created the project with `--no-git`, initialize a repository at the
 project root and make an initial commit first. See the [Git guide](git.md).
 

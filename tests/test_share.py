@@ -78,7 +78,10 @@ class ShareTest(unittest.TestCase):
         self.assertEqual(self.cli("ppa", "--dry-run", "--ppa", "bad")[0], 1)
         self.assertEqual(self.cli("ppa", "--dry-run", "--package-version", "9.0-1")[0], 1)
         (self.root / "untracked").touch()
-        self.assertIn("not clean", self.cli("ppa", "--dry-run")[1]["message"])
+        message = self.cli("ppa", "--dry-run")[1]["message"]
+        self.assertIn("not clean", message)
+        self.assertIn("untracked", message)
+        self.assertIn("git stash -u", message)
 
     def test_cancel_does_not_build_or_upload(self):
         with patch("quickly.commands.share.shutil.which", return_value="/usr/bin/tool"), \
