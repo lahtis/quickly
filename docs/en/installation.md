@@ -72,3 +72,9 @@ Debian or Ubuntu.
 
 For Launchpad publishing, install the additional tools listed in the
 [PPA guide](ppa.md).
+
+## Manual page
+
+After installing Quickly, run `man quickly` to read the command manual.
+The source is available in `docs/man/quickly.1` and can be previewed with
+`man ./docs/man/quickly.1` from the repository root.

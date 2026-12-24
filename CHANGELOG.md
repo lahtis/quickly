@@ -6,6 +6,8 @@ All notable changes to Quickly are recorded here.
 
 ### Added
 
+- Add the `quickly(1)` manual page and include it in Python package installs.
+
 - Document Codeberg feedback and add a bug-report template. Record the
   localization scope and English fallback approach.
 

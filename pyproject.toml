@@ -25,6 +25,9 @@ packages = ["quickly", "quickly.commands"]
 [tool.setuptools.dynamic]
 version = {attr = "quickly._versio.__version__"}
 
+[tool.setuptools.data-files]
+"share/man/man1" = ["docs/man/quickly.1"]
+
 [tool.setuptools.package-data]
 quickly = [
     "TEMPLATE-LICENSE",

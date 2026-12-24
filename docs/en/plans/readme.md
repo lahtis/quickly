@@ -422,6 +422,7 @@ maintained.
 Complete Debian packaging metadata, declare runtime dependencies, and install
 the CLI, bundled templates, snippets, and license notices. Keep the version
 sourced from `quickly/_versio.py`.
+Install the provided `docs/man/quickly.1` manual in the system man1 directory.
 
 Build and install the `.deb` in a clean Debian or Ubuntu environment. Run the
 CLI outside the checkout, including project generation and optional snippets.

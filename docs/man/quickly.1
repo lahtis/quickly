@@ -1,0 +1,138 @@
+.\" SPDX-License-Identifier: GPL-3.0-or-later
+.TH QUICKLY 1 "" "Quickly" "User Commands"
+.SH NAME
+quickly \- create and manage GTK 4 Python application projects
+.SH SYNOPSIS
+.B quickly
+\fR[\fB\-\-version\fR | \fB\-\-about\fR] [\fB\-\-json\fR]
+.br
+.B quickly
+\fICOMMAND\fR [\fIOPTIONS\fR] [\fB\-\-json\fR]
+.SH DESCRIPTION
+Quickly creates projects from templates and provides commands for editing,
+running, packaging and releasing them. Run project commands from a project
+directory or one of its subdirectories.
+.PP
+Use
+.B quickly \-\-help
+or
+.B quickly COMMAND \-\-help
+to display available options.
+.SH COMMANDS
+.TP
+.B new TEMPLATE NAME
+Create a project. Use
+.B \-\-dir DIR
+to select the parent directory,
+.B \-\-no\-git
+to skip Git initialization, or
+.B \-\-license ID
+to select a license. The default is no license. The bundled template is
+.BR ubuntu-application .
+.TP
+.B tutorial
+Start an interactive guided tutorial. Options include
+.BR \-\-dir ,
+.B \-\-name
+and
+.BR \-\-license .
+Interactive mode does not support JSON output.
+.TP
+.B run [\-\- ARGS]
+Run the application, passing arguments after
+.B \-\-
+to it.
+.TP
+.B design
+Open the project in Cambalache.
+.TP
+.B edit
+Open project source files using the editor configured by
+.BR EDITOR .
+.TP
+.B add KIND [NAME]
+Add a feature from the project's template. The bundled template supports
+.B add window NAME
+and
+.BR "add about" .
+.TP
+.B license ID
+Set the project license using an identifier such as MIT.
+.TP
+.B save MESSAGE
+Stage changes and create a local Git commit with the given message.
+.TP
+.B package [\-\-source] [\-\-maintainer NAME]
+Build a Debian package. The source option also creates a source archive.
+The maintainer is specified as "Name <email>".
+.TP
+.B release [\-\-dry\-run] [\-\-yes] [\-\-tag NAME]
+Prepare local release artifacts and an annotated Git tag from a clean,
+committed project. Preview with
+.BR \-\-dry\-run .
+The
+.B \-\-yes
+option confirms the release without prompting. Tags are not pushed.
+.TP
+.B share ppa [\-\-ppa OWNER/NAME] [\-\-dry\-run] [\-\-yes]
+Prepare and upload a source package to a configured Launchpad PPA.
+Use
+.B \-\-dry\-run
+to preview without uploading. A clean working tree and commit are required.
+See command help for distribution, signing key and version overrides.
+.SH OPTIONS
+.TP
+.BR \-h , " " \-\-help
+Show help.
+.TP
+.B \-\-version
+Show the Quickly version.
+.TP
+.B \-\-about
+Show the version and developer.
+.TP
+.B \-\-json
+Write a structured result to standard output. The exit status is zero on
+success and nonzero on failure. Interactive tutorials do not support this option.
+.SH ENVIRONMENT
+.TP
+.B EDITOR
+Editor command used by
+.BR "quickly edit" .
+.TP
+.B XDG_CONFIG_HOME
+Absolute configuration directory. User templates and snippets are found under
+.B quickly/templates
+and
+.B quickly/snippets
+within this directory. The default is
+.BR ~/.config .
+.TP
+.B QUICKLY_TEMPLATE_PATH
+Additional absolute template collection directories, separated by the
+platform path separator.
+.SH FILES
+.TP
+.B quickly.json
+Project metadata, including template and schema versions.
+.TP
+.B pyproject.toml
+Application metadata and Debian packaging configuration.
+.SH EXAMPLES
+.nf
+quickly new ubuntu-application my-app
+cd my-app
+quickly run
+quickly add window settings
+quickly save "Add settings window"
+quickly release --dry-run
+.fi
+.SH EXIT STATUS
+Zero indicates success. A nonzero status indicates an error or, for
+.BR run ,
+an unsuccessful application exit.
+.SH BUGS
+Report issues at https://codeberg.org/lahtis/quickly/issues.
+.SH SEE ALSO
+.BR git (1),
+.BR dpkg (1)
