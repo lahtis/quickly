@@ -6,6 +6,8 @@ All notable changes to Quickly are recorded here.
 
 ### Added
 
+- Added a follow-up roadmap for distribution, CI, compatibility, templates,
+  feedback, and localization.
 - Added `quickly save "message"` for local Git commits, including JSON results
   and actionable staging and commit errors.
 - Added `quickly share ppa` and `quickly share --ppa` for confirmed

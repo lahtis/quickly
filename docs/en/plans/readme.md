@@ -308,6 +308,98 @@ Git repository checks. It reports the commit ID, handles clean trees, and
 provides Git identity guidance when committing fails without an identity.
 See the [Git guide](../git.md) for staging behavior and recovery.
 
+## Follow-up roadmap
+
+The initial workflow phases are complete, including `quickly save` in Phase 7.
+The following phases are proposals for the next development cycle. Confirm
+distribution choices before publishing anything externally.
+
+## Phase 8: distribute Quickly itself
+
+**Status: Next**
+
+Document installation of Quickly from a checkout and from built Python
+distributions. Build and verify a wheel and source distribution, including
+the bundled templates, snippets, license notices, and command entry point.
+Keep the version sourced from `quickly/_versio.py`.
+
+The checkout currently documents an editable pip install. The tracked
+`debian/` directory contains copyright metadata only. Publication to PyPI or a
+package archive has not been verified. See the
+[Python packaging guide](https://packaging.python.org/en/latest/flow/) for
+distribution formats.
+
+Evaluate the PyPI project name and release ownership before proposing a PyPI
+upload. Evaluate a Debian package for Quickly itself, including its runtime
+dependencies and installation paths. Consider Flatpak only if the command-line
+workflow and access to user projects can be supported usefully.
+
+Completion criteria
+
+- Install a built wheel into a fresh environment and run the CLI outside the
+  checkout, including project generation and optional snippets.
+- Document supported installation methods and distinguish local builds from
+  published releases.
+- Record the chosen distribution targets and a repeatable release procedure.
+
+## Phase 9: continuous integration
+
+**Status: Planned**
+
+Run the test suite on commits and pull requests using the repository's
+Codeberg hosting context. Evaluate Woodpecker CI first and document onboarding
+or a self-hosted runner. Codeberg describes its options in its
+[CI guide](https://docs.codeberg.org/ci/).
+
+Cover supported Python versions, a Debian environment for package builds, and
+installation from the built wheel. Use simulated upload and signing tools for
+PPA tests. Report skipped integration tests explicitly. Keep publishing outside
+ordinary CI jobs.
+
+Completion criteria
+
+- CI reports test and package-build failures on commits and pull requests.
+- The pipeline never uploads to Launchpad during tests.
+- Contributors can reproduce the checks locally.
+
+## Phase 10: versions and project compatibility
+
+**Status: Planned**
+
+Define separate versions for Quickly, the project metadata schema, and
+template revisions. Record enough information in newly generated projects to
+identify their origin. Document how older projects without version fields are
+handled and test representative older projects.
+
+Evaluate a future `quickly upgrade` command after defining migration rules.
+Any migration must preview changes and preserve user edits and license choices.
+Document compatibility limits and recovery before claiming a guarantee.
+
+## Phase 11: template extensibility
+
+**Status: Planned**
+
+Document the bundled `ubuntu-application` template and its snippet layout.
+Decide whether user-supplied templates are a supported interface. The current
+CLI discovers bundled directories; it has no configured external template
+search path.
+
+If external templates are adopted, define discovery, naming, variables,
+license notices, validation, and collision handling. Add an example template
+and tests for generating projects and adding snippets from it.
+
+## Phase 12: feedback and localization
+
+**Status: Planned**
+
+Document the repository's issue tracker and add a bug-report template covering
+version, reproduction steps, expected behavior, and relevant output. Provide
+an explicit feedback route without automatically sending diagnostics.
+
+Evaluate localization of CLI messages and generated application strings as
+separate work. Define translation extraction and fallback behavior before
+committing to supported languages. English remains the default.
+
 ## Out of scope for the initial plan
 
 - Restoring the historical Bazaar integration. Phase 7 covers the Git-based
