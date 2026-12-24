@@ -20,7 +20,7 @@ The [tutorial guide](../tutorial.md) documents the workflow.
 
 ## Phase 2: configurable Debian packaging
 
-**Status: Next**
+**Status: Complete**
 
 Make generated application package metadata configurable in the generated
 project. Avoid fixed package values in Quickly's implementation, especially
@@ -48,9 +48,15 @@ Completion criteria:
 - Package output includes an identifiable version and license.
 - Local package creation works without a hosting-service account.
 
+`quickly package` now reads project metadata and the
+`[tool.quickly.debian]` settings from `pyproject.toml`. It includes the selected
+license, copyright information, and a changelog in the binary package.
+`--source` also creates a project source archive. The
+[packaging guide](../packaging.md) documents configuration and migration.
+
 ## Phase 3: template-based `quickly add` features
 
-**Status: Planned**
+**Status: Next**
 
 Expand `quickly add` with useful optional application pieces, starting with an
 About dialog or page. Consider preferences and localization scaffolding after

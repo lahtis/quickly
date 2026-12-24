@@ -24,6 +24,7 @@ Run `quickly tutorial` for a guided introduction that creates a sample project.
 - [Commands](docs/en/commands.md)
 - [Guided tutorial](docs/en/tutorial.md)
 - [Templates and generated projects](docs/en/templates.md)
+- [Debian packaging](docs/en/packaging.md)
 - [Project licenses](docs/en/licenses.md)
 
 ## Project status

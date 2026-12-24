@@ -41,6 +41,7 @@ Run these commands from inside a Quickly project or one of its subdirectories:
 - `quickly license SPDX` changes the project's `LICENSE` file and updates its
   `quickly.json` license identifier, managed README notice, and package
   metadata. It updates source notices previously inserted by Quickly.
-- `quickly package [--maintainer 'Name <email>']` builds a `.deb` file under
-  `dist/`. Without `--maintainer`, Quickly uses the local Git name and email
-  when available.
+- `quickly package [--maintainer 'Name <email>'] [--source]` builds a `.deb`
+  file under `dist/`. `--source` also creates a source archive. See the
+  [packaging guide](packaging.md) for project configuration and maintainer
+  selection.

@@ -10,7 +10,7 @@ description = "Create GTK 4 Python apps quickly from templates (a modern rewrite
 readme = "README.md"
 requires-python = ">=3.10"
 license = {file = "LICENSE"}
-dependencies = []
+dependencies = ["tomli>=2; python_version < '3.11'"]
 
 [project.scripts]
 quickly = "quickly.cli:main"

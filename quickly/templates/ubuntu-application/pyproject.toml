@@ -7,7 +7,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "$name"
 version = "0.1.0"
-description = "$title"
+description = "$title GTK 4 desktop application"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = []
@@ -20,3 +20,14 @@ packages = ["$pkg"]
 
 [tool.setuptools.package-data]
 $pkg = ["ui/*.ui"]
+
+[tool.quickly.debian]
+long-description = "$title is a GTK 4 Python application."
+depends = ["python3 (>= 3.10)", "python3-gi", "gir1.2-gtk-4.0"]
+section = "utils"
+priority = "optional"
+architecture = "all"
+distribution = "unstable"
+changelog = "CHANGELOG.md"
+desktop-file = "$name.desktop"
+source-exclude = [".env", ".env.*"]
