@@ -50,6 +50,8 @@ All notable changes to Quickly are recorded here.
 
 ### Changed
 
+- Use the familiar Bash `source` command for virtual environment activation
+  in installation and CI guides.
 - Clarified that Quickly's planned distribution is a Codeberg `.deb` first
   and a Launchpad PPA later.
 - Document normal source installation separately from editable development

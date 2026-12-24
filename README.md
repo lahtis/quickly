@@ -7,11 +7,11 @@ prepare local releases, and publish source packages to Launchpad PPAs.
 
 ## Quick start
 
-```sh
+```bash
 git clone https://codeberg.org/lahtis/quickly.git
 cd quickly
 python3 -m venv --system-site-packages .venv
-. .venv/bin/activate
+source .venv/bin/activate
 python -m pip install .
 cd ..
 quickly new ubuntu-application my-app

@@ -16,9 +16,9 @@ Launchpad or create releases.
 
 From the repository root, install Quickly in a virtual environment and run:
 
-```sh
+```bash
 python3 -m venv .venv
-. .venv/bin/activate
+source .venv/bin/activate
 python -m pip install . build
 python -m unittest discover -s tests -v
 python -m build

@@ -10,11 +10,11 @@ install from the Codeberg source checkout as described below.
 
 Clone the Codeberg repository and install Quickly into a virtual environment:
 
-```sh
+```bash
 git clone https://codeberg.org/lahtis/quickly.git
 cd quickly
 python3 -m venv --system-site-packages .venv
-. .venv/bin/activate
+source .venv/bin/activate
 python -m pip install .
 ```
 
