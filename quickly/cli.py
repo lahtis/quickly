@@ -3,7 +3,7 @@
 import argparse
 import sys
 
-from . import __version__
+from . import __developer__, __version__
 from .commands import add, design, license, new, package, run
 from .errors import QuicklyError
 
@@ -14,6 +14,7 @@ def build_parser():
         description="Create GTK 4 Python apps quickly from templates.",
     )
     parser.add_argument("--version", action="version", version=f"quickly {__version__}")
+    parser.add_argument("--about", action="store_true", help="show version and developer")
     subparsers = parser.add_subparsers(dest="command", metavar="<command>")
 
     # To add a command: write quickly/commands/<name>.py with a register()
@@ -31,6 +32,10 @@ def build_parser():
 def main(argv=None):
     parser = build_parser()
     args = parser.parse_args(argv)
+
+    if args.about:
+        print(f"quickly {__version__}\nDeveloper: {__developer__ or 'Unknown'}")
+        return 0
 
     if not hasattr(args, "func"):
         parser.print_help()
