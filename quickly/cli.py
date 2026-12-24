@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Command line entry point. Each subcommand lives in quickly/commands/."""
 
 import argparse
@@ -12,6 +13,7 @@ def build_parser():
     parser = argparse.ArgumentParser(
         prog="quickly",
         description="Create GTK 4 Python apps quickly from templates.",
+        epilog="Quickly is GPLv3. Generated projects are your own and may be licensed under any terms.",
     )
     parser.add_argument("--version", action="version", version=f"quickly {__version__}")
     parser.add_argument("--about", action="store_true", help="show version and developer")

@@ -18,6 +18,8 @@ Proposed behavior:
 - Allow the user to choose a destination directory and project name.
 - Explain each step and guide the user through exploring the project, editing
   code or the UI, and running the application.
+- Explain the optional project license choice and the boundary between Quickly
+  and generated code.
 - Never silently delete tutorial work. Before removing a temporary project,
   offer the user a way to keep it or copy it to a chosen location.
 
@@ -121,3 +123,16 @@ target and its authentication flow.
 - Restoring the historical Launchpad, PPA, or Ubuntu Software Center upload
   workflow without a current supported publishing target.
 - Adding every optional window and localization file to every generated app.
+
+## License boundary for contributors
+
+Quickly's implementation and project-owned template sources use
+GPL-3.0-or-later. Template source files carry a notice that is removed when
+Quickly emits them. The separate [template output permission](../../../quickly/TEMPLATE-LICENSE)
+allows emitted project-owned portions to be distributed under the project
+owner's chosen terms. Preserve third-party notices and their terms.
+
+Generated projects have no license by default. When a user selects a license,
+generated source and UI files receive that identifier. Quickly's own copyright
+and license notices must never be copied into generated files. Keep
+`debian/copyright` and the generation checks aligned with this boundary.

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Quickly template source. Emitted files use the selected project license, if any.
 [build-system]
 requires = ["setuptools>=64"]
 build-backend = "setuptools.build_meta"

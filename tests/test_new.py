@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+import json
 import py_compile
 import tempfile
 import unittest
@@ -57,6 +59,27 @@ class CreateProjectTest(unittest.TestCase):
             py_compile.compile(str(py), doraise=True, cfile=str(self.tmp / "x.pyc"))
         ET.parse(p / "my_app/ui/main.ui")
 
+    def test_generated_files_do_not_inherit_quickly_license(self):
+        project = create_project("ubuntu-application", "my-app", self.tmp, use_git=False)
+        self.assertFalse((project / "LICENSE").exists())
+        self.assertNotIn("license", json.loads((project / "quickly.json").read_text()))
+        for path in project.rglob("*"):
+            if path.is_file():
+                content = path.read_text(encoding="utf-8")
+                self.assertNotIn("GPL-3.0-or-later", content, path)
+                self.assertNotIn("Quickly contributors", content, path)
+                self.assertNotIn("_quickly_template_notice", content, path)
+
+    def test_selected_license_replaces_template_notices(self):
+        project = create_project(
+            "ubuntu-application", "my-app", self.tmp, use_git=False, license_identifier="MIT"
+        )
+        for path in (project / "my_app").rglob("*"):
+            if path.is_file() and path.suffix in {".py", ".ui"}:
+                content = path.read_text(encoding="utf-8")
+                self.assertIn("SPDX-License-Identifier: MIT", content, path)
+                self.assertNotIn("GPL-3.0-or-later", content, path)
+
     def test_rejects_bad_name(self):
         with self.assertRaises(QuicklyError):
             create_project("ubuntu-application", "My App", self.tmp, use_git=False)
@@ -72,6 +95,15 @@ class CreateProjectTest(unittest.TestCase):
 
 
 class CliTest(unittest.TestCase):
+    def test_explicit_no_license(self):
+        with tempfile.TemporaryDirectory() as directory:
+            code = main([
+                "new", "ubuntu-application", "demo", "--dir", directory,
+                "--no-git", "--license", "none",
+            ])
+            self.assertEqual(code, 0)
+            self.assertFalse((Path(directory) / "demo" / "LICENSE").exists())
+
     def test_new_via_cli(self):
         with tempfile.TemporaryDirectory() as d:
             code = main(["new", "ubuntu-application", "demo", "--dir", d, "--no-git"])

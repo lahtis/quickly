@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """quickly package: build an installable .deb package of the project."""
 
 import re

@@ -6,6 +6,8 @@ All notable changes to Quickly are recorded here.
 
 ### Added
 
+- Added source and template SPDX notices, a documented license boundary, and an explicit `--license none` choice.
+- Updated Debian copyright metadata and the development plan to describe the template permission.
 - Added a template output permission and Debian copyright metadata distinguishing Quickly from generated projects.
 - Added selected SPDX notices to newly generated source and UI files.
 - Added a prioritized development plan in `docs/en/plans/readme.md` and linked it from repository workflow instructions.

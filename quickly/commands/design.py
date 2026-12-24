@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """quickly design: open the project's user interface in Cambalache."""
 
 import shutil

@@ -18,7 +18,8 @@ The project name must start with a lowercase letter and contain lowercase
 letters, digits, hyphens, or underscores. `--dir` selects the parent directory
 and defaults to the current directory. Git is initialized by default; pass
 `--no-git` to skip that step. `--license` selects a supported SPDX license ID.
-Without it, the project has no license selected.
+Without it, the project has no license selected. Use `--license none` to make
+that choice explicit.
 
 ## Work with a project
 

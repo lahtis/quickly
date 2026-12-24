@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Quickly template source. Emitted files use the selected project license, if any. -->
 # Template licensing
 
 The project-owned template files in this directory are covered by the output

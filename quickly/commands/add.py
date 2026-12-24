@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """quickly add <kind> <name>: add a new piece (e.g. a window) to the current project."""
 
 import re

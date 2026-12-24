@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """quickly new <template> <name>: create a new project from a template."""
 
 import shutil
@@ -11,6 +12,7 @@ from .license import LICENSE_FILES, license_text, mark_generated_files, set_proj
 TEMPLATES_DIR = Path(__file__).resolve().parent.parent / "templates"
 
 GITIGNORE = "__pycache__/\n*.pyc\n*.egg-info/\nbuild/\ndist/\n.venv/\n"
+NO_LICENSE = "none"
 
 
 def register(subparsers):
@@ -23,7 +25,8 @@ def register(subparsers):
     parser.add_argument("--no-git", action="store_true", help="do not run 'git init'")
     parser.add_argument(
         "--license",
-        choices=LICENSE_FILES,
+        choices=(NO_LICENSE, *LICENSE_FILES),
+        default=NO_LICENSE,
         help="select a license for the generated project (default: none)",
     )
     parser.set_defaults(func=run)
@@ -67,7 +70,7 @@ def create_project(template, name, parent_dir, use_git=True, license_identifier=
 def run(args):
     project_dir = create_project(
         args.template, args.name, args.dir, use_git=not args.no_git,
-        license_identifier=args.license,
+        license_identifier=None if args.license == NO_LICENSE else args.license,
     )
     print(f"Created {project_dir}")
     print("Next steps:")

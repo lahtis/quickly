@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Copying template directories with placeholders filled in.
 
 Used by 'quickly new' (whole project) and 'quickly add' (single pieces).
@@ -12,6 +13,19 @@ from .errors import QuicklyError
 
 # Names: lowercase letters, digits, "-" and "_", starting with a letter.
 NAME_PATTERN = re.compile(r"^[a-z][a-z0-9_-]*$")
+
+TEMPLATE_NOTICE = "Quickly template source. Emitted files use the selected project license, if any."
+
+
+def remove_template_notice(text):
+    """Remove the source template's license notice from emitted files."""
+    spdx = "SPDX-License-Identifier: GPL-3.0-or-later"
+    text = text.replace(f"# {spdx}\n# {TEMPLATE_NOTICE}\n", "")
+    text = text.replace(f"<!-- {spdx} -->\n<!-- {TEMPLATE_NOTICE} -->\n", "")
+    return re.sub(
+        rf'^  "_quickly_template_notice": "{re.escape(spdx + "; " + TEMPLATE_NOTICE)}",\n',
+        "", text, flags=re.M,
+    )
 
 
 def check_name(name, what="name"):
@@ -53,7 +67,9 @@ def render_file(source, target, variables):
         shutil.copyfile(source, target)  # binary file (e.g. an icon): copy as is
         return
     # safe_substitute leaves unknown $words alone instead of failing.
-    target.write_text(Template(text).safe_substitute(variables), encoding="utf-8")
+    target.write_text(
+        Template(remove_template_notice(text)).safe_substitute(variables), encoding="utf-8"
+    )
     shutil.copymode(source, target)
 
 

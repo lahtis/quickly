@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """quickly license <identifier>: set the generated project's license."""
 
 import json

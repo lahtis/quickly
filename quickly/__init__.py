@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Quickly: create GTK 4 Python apps quickly from templates."""
 
 try:
