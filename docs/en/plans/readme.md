@@ -111,6 +111,12 @@ Add an optional `--json` flag to Quickly commands so scripts and other tools
 can read their results from stdout. Without the flag, keep the current human
 readable terminal output.
 
+Adding `--json` must preserve the command's existing arguments and behavior.
+For example, `quickly add window about` keeps its current syntax and
+`quickly add window about --json` requests the same operation with JSON output.
+If the shorthand `quickly add about-window` is introduced, it must likewise
+accept `quickly add about-window --json` with identical behavior.
+
 Define the output format before implementing commands. Each command should
 return valid JSON with documented fields for its results. Keep diagnostic
 messages on stderr when JSON output is selected. Document how errors and exit
@@ -124,6 +130,7 @@ Completion criteria
 
 - Commands support an opt-in JSON result where applicable.
 - The default output remains readable in a terminal.
+- Existing command forms continue to work with and without `--json`.
 - Documentation describes result fields, errors, and exit codes.
 - Tests parse stdout as JSON and check that diagnostics do not appear in it.
 
