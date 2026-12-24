@@ -2,6 +2,7 @@
 """quickly run: start the project's app."""
 
 import argparse
+import signal
 import subprocess
 import sys
 
@@ -30,7 +31,23 @@ def run(args):
     extra = [a for a in args.app_args if a != "--"]
     # Run from the project root so that 'python -m <pkg>' finds the package.
     options = {"stdout": sys.stderr} if json_enabled(args) else {}
-    status = subprocess.call(build_command(project, extra), cwd=root, **options)
+    process = subprocess.Popen(build_command(project, extra), cwd=root, **options)
+    try:
+        status = process.wait()
+    except KeyboardInterrupt:
+        if process.poll() is None:
+            process.send_signal(signal.SIGINT)
+            try:
+                process.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                process.terminate()
+                try:
+                    process.wait(timeout=2)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.wait()
+        return complete(args, exit_code=130, message="Application interrupted.",
+                        data={"application_exit_code": 130})
     return complete(args, exit_code=status if status >= 0 else 128 - status,
                     message="" if status == 0 else f"Application exited with status {status}.",
                     data={"application_exit_code": status})

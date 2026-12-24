@@ -67,3 +67,11 @@ Run these commands from inside a Quickly project or one of its subdirectories:
 - `quickly share ppa [--dry-run] [--yes]` prepares and uploads a source package
   to the configured Launchpad PPA. `quickly share --ppa` is equivalent.
   See the [PPA guide](ppa.md) for configuration, signing, and recovery.
+
+# Interrupting an application
+
+Press `Ctrl+C` in the terminal running `quickly run` to interrupt the
+application. Quickly waits briefly for it to exit and terminates it if it
+does not respond. An interrupted command returns exit status 130.
+New Ubuntu application projects also handle `SIGINT` in their GTK event
+loop. Existing projects are unchanged and can add their own handler if needed.

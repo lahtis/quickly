@@ -6,6 +6,8 @@ All notable changes to Quickly are recorded here.
 
 ### Changed
 
+- Handle terminal interrupts in `quickly run` and in newly generated GTK
+  applications.
 - Align installation and CI documentation with the Debian release workflow.
 - Add Debian package installation instructions to the README.
 

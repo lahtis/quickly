@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 import json
 import os
+import signal
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -54,7 +56,8 @@ class ProjectTest(unittest.TestCase):
         cwd = os.getcwd()
         os.chdir(self.root / "my_app")
         try:
-            with mock.patch("subprocess.call", return_value=3) as call:
+            with mock.patch("subprocess.Popen") as call:
+                call.return_value.wait.return_value = 3
                 code = main(["run", "--", "--flag"])
         finally:
             os.chdir(cwd)
@@ -62,6 +65,36 @@ class ProjectTest(unittest.TestCase):
         args, kwargs = call.call_args
         self.assertEqual(args[0], [sys.executable, "-m", "my_app", "--flag"])
         self.assertEqual(kwargs["cwd"], self.root)
+
+    def test_run_forwards_interrupt_and_returns_130(self):
+        cwd = os.getcwd()
+        os.chdir(self.root)
+        try:
+            with mock.patch("subprocess.Popen") as popen:
+                process = popen.return_value
+                process.wait.side_effect = [KeyboardInterrupt(), 0]
+                process.poll.return_value = None
+                self.assertEqual(main(["run"]), 130)
+                process.send_signal.assert_called_once_with(signal.SIGINT)
+        finally:
+            os.chdir(cwd)
+
+    def test_run_stops_application_if_interrupt_is_ignored(self):
+        cwd = os.getcwd()
+        os.chdir(self.root)
+        try:
+            with mock.patch("subprocess.Popen") as popen:
+                process = popen.return_value
+                process.wait.side_effect = [
+                    KeyboardInterrupt(), subprocess.TimeoutExpired("app", 2),
+                    subprocess.TimeoutExpired("app", 2), 0,
+                ]
+                process.poll.return_value = None
+                self.assertEqual(main(["run"]), 130)
+                process.terminate.assert_called_once()
+                process.kill.assert_called_once()
+        finally:
+            os.chdir(cwd)
 
     def test_design_command_with_and_without_cmb(self):
         self.assertIsNone(design.find_cambalache_project(self.root))
