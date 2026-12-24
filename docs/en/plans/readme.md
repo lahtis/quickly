@@ -349,7 +349,7 @@ Completion criteria
 
 ## Phase 9: continuous integration
 
-**Status: Planned**
+**Status: Implemented, awaiting hosted verification**
 
 Plan to run CI on GitHub Actions through a GitHub mirror of the Codeberg
 repository. Codeberg remains the primary repository. The maintainer plans to
@@ -365,6 +365,10 @@ Cover supported Python versions, a Debian environment for package builds, and
 installation from the built wheel. Use simulated upload and signing tools for
 PPA tests. Report skipped integration tests explicitly. Keep publishing outside
 ordinary CI jobs.
+
+The GitHub Actions workflow is in `.github/workflows/ci.yml`. It runs a Python
+version matrix and a Debian build-and-install job. Verify the first hosted
+run after the mirror is created. See the [CI guide](../ci.md).
 
 Completion criteria
 

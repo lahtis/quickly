@@ -35,6 +35,7 @@ Run `quickly tutorial` for a guided introduction that creates a sample project.
 - [Local releases](docs/en/releases.md)
 - [Launchpad PPA publishing](docs/en/ppa.md)
 - [JSON output](docs/en/json.md)
+- [Continuous integration](docs/en/ci.md)
 - [Project licenses](docs/en/licenses.md)
 
 ## Project status

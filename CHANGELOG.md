@@ -6,6 +6,8 @@ All notable changes to Quickly are recorded here.
 
 ### Added
 
+- Added GitHub Actions CI for Python tests, Debian integration tests, and
+  installed wheel verification.
 - Added a follow-up roadmap for distribution, CI, compatibility, templates,
   feedback, and localization.
 - Added `quickly save "message"` for local Git commits, including JSON results

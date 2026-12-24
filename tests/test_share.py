@@ -94,7 +94,11 @@ class ShareTest(unittest.TestCase):
     def test_missing_upload_tool_is_reported(self):
         which = shutil.which
         with patch("quickly.commands.share.shutil.which",
-                   side_effect=lambda name: None if name == "dput" else which(name)):
+                   side_effect=lambda name: (
+                       None if name == "dput" else
+                       "/usr/bin/tool" if name in ("dpkg-buildpackage", "dpkg-source", "dh", "make", "debsign")
+                       else which(name)
+                   )):
             code, result = self.cli("ppa", "--yes")
         self.assertEqual(code, 1)
         self.assertEqual(result["message"], "dput was not found. Install it with: sudo apt install dput")

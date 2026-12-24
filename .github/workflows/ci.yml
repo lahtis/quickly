@@ -1,0 +1,58 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: CI
+
+"on":
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  python:
+    name: Python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install Quickly
+        run: python -m pip install .
+      - name: Run tests
+        run: python -m unittest discover -s tests -v
+
+  debian:
+    name: Debian packages and installed wheel
+    runs-on: ubuntu-latest
+    container: debian:bookworm
+    steps:
+      - name: Install Debian build tools
+        run: |
+          apt-get update
+          apt-get install -y ca-certificates libstdc++6 git python3 python3-venv dpkg-dev debhelper make
+      - uses: actions/checkout@v7
+      - name: Create build environment
+        run: |
+          python3 -m venv /tmp/quickly-build
+          /tmp/quickly-build/bin/python -m pip install . build
+      - name: Run tests with Debian tools
+        run: /tmp/quickly-build/bin/python -m unittest discover -s tests -v
+      - name: Build Python distributions
+        run: /tmp/quickly-build/bin/python -m build --outdir /tmp/quickly-dist
+      - name: Verify installed wheel outside checkout
+        run: |
+          python3 -m venv /tmp/quickly-installed
+          /tmp/quickly-installed/bin/python -m pip install /tmp/quickly-dist/*.whl
+          export PATH="/tmp/quickly-installed/bin:$PATH"
+          cd "$(mktemp -d)"
+          quickly --version
+          quickly new ubuntu-application ci-app --no-git
+          cd ci-app
+          quickly add about
+          quickly add window settings
+          test -f ci_app/about.py
+          test -f ci_app/ui/about.ui
+          test -f ci_app/settings_window.py
