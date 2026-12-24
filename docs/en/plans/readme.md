@@ -56,7 +56,7 @@ license, copyright information, and a changelog in the binary package.
 
 ## Phase 3: template-based `quickly add` features
 
-**Status: Next**
+**Status: Complete**
 
 Expand `quickly add` with useful optional application pieces, starting with an
 About dialog or page. Consider preferences and localization scaffolding after
@@ -82,9 +82,16 @@ Completion criteria:
 - Repeated additions do not overwrite existing user files.
 - The feature and its generated files are documented in English.
 
+The historical 12.08.1 archive uses an add dispatcher that discovers plugins
+in `store/` and pairs Python modules with UI definitions. The current
+implementation uses per-template snippet directories and GTK 4 Builder files.
+`quickly add about` generates an optional dialog and prints integration
+instructions. Existing `quickly add window NAME` syntax remains supported.
+Preferences and localization scaffolding can be considered as later features.
+
 ## Phase 4: editor convenience
 
-**Status: Planned**
+**Status: Next**
 
 Add `quickly edit` as a small convenience command that opens the current
 project's source files in the user's editor. Respect the `EDITOR`

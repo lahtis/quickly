@@ -15,7 +15,7 @@ SNIPPETS_DIR = Path(__file__).resolve().parent.parent / "snippets"
 def register(subparsers):
     parser = subparsers.add_parser("add", help="add a window (or other piece) to the project")
     parser.add_argument("kind", help="what to add, e.g. window")
-    parser.add_argument("item", help="name of the new piece, e.g. settings")
+    parser.add_argument("item", nargs="?", help="name of the new piece, e.g. settings")
     parser.set_defaults(func=run)
 
 
@@ -37,17 +37,27 @@ def make_item_variables(item):
     }
 
 
-def add_piece(root, project, kind, item):
+def add_piece(root, project, kind, item=None):
     """Add the piece to the project at `root`. Returns (files created, variables)."""
-    check_name(item, "name")
-
     template = project.get("template", "")
     kinds = available_kinds(template)
     if kind not in kinds:
         names = ", ".join(kinds) or "(none)"
         raise QuicklyError(f"cannot add '{kind}' to a '{template}' project. Available: {names}")
 
-    variables = {**make_variables(project["name"]), **make_item_variables(item)}
+    if kind == "about" and item is None:
+        item = "about"
+    if item is None:
+        raise QuicklyError(f"'{kind}' requires a name")
+    if kind == "about" and item != "about":
+        raise QuicklyError("'about' does not accept a custom name")
+    check_name(item, "name")
+
+    variables = {
+        **make_variables(project["name"]),
+        "pkg": project["pkg"],
+        **make_item_variables(item),
+    }
     files = copy_tree(SNIPPETS_DIR / template / kind, root, variables)
     if project.get("license") in LICENSE_FILES:
         mark_generated_files(files, project["license"])
@@ -65,4 +75,8 @@ def run(args):
         print("To open it from your code:")
         print(f"  from .{v['item']}_window import {v['item_class']}Window")
         print(f"  {v['item_class']}Window(transient_for=self).present()")
+    elif args.kind == "about":
+        print("To open the dialog from your application window:")
+        print("  from .about import create_about_dialog")
+        print("  create_about_dialog(self).present()")
     return 0

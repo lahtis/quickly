@@ -6,6 +6,8 @@ All notable changes to Quickly are recorded here.
 
 ### Added
 
+- Added the optional `quickly add about` GTK dialog snippet and documented
+  feature snippet conventions.
 - Added configurable Debian package metadata, packaged changelogs and license documents, and the `quickly package --source` archive option.
 - Added a plan for optional machine-readable `--json` command output.
 - Clarified CLI compatibility requirements for the planned `--json` flag.

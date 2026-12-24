@@ -25,6 +25,36 @@ This creates a window module and a matching UI file under the application's
 package. Quickly prints an example of how to open the new window. Add that code
 to the application yourself.
 
+## Add an About dialog
+
+```sh
+quickly add about
+```
+
+This creates `about.py` and `ui/about.ui` in the application package. The
+dialog displays the application name and the package's `__version__`. Connect
+it to a menu or button in your window code.
+
+```python
+from .about import create_about_dialog
+
+create_about_dialog(self).present()
+```
+
+Additions use the project's selected license, if any. Existing files are
+never overwritten. The bundled template does not include optional features
+until they are requested.
+
+## Feature snippets
+
+Quickly discovers features in `quickly/snippets/<template>/<feature>/`.
+Files and directories use the same `{{pkg}}` path substitution and
+`$name`-style text substitutions as project templates. Named features such
+as `window` also receive `$item`, `$item_class`, and `$item_title`.
+Include the template source notice on project-owned snippets so it is removed
+when rendered. Preserve third-party notices and terms. Add tests for generated
+files and collisions when introducing a feature.
+
 ## Project metadata
 
 `quickly.json` stores the selected template, project name, Python package name,

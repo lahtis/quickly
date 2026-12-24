@@ -56,6 +56,42 @@ class AddTest(unittest.TestCase):
         with self.assertRaises(QuicklyError):
             add_piece(self.root, self.project, "window", "settings")
 
+    def test_add_about(self):
+        files, _ = add_piece(self.root, self.project, "about")
+        self.assertEqual(len(files), 2)
+        source = self.root / "my_app" / "about.py"
+        ui = self.root / "my_app" / "ui" / "about.ui"
+        py_compile.compile(str(source), doraise=True, cfile=str(self.tmp / "about.pyc"))
+        dialog = ET.parse(ui).find(".//object[@id='about_dialog']")
+        self.assertEqual(dialog.get("class"), "GtkAboutDialog")
+        self.assertIn("My App", ui.read_text())
+        self.assertIn("dialog.set_version(__version__)", source.read_text())
+        self.assertNotIn("GPL-3.0-or-later", source.read_text())
+        with self.assertRaises(QuicklyError):
+            add_piece(self.root, self.project, "about")
+
+    def test_about_respects_project_license(self):
+        self.project["license"] = "MIT"
+        files, _ = add_piece(self.root, self.project, "about")
+        for path in files:
+            self.assertIn("SPDX-License-Identifier: MIT", path.read_text())
+            self.assertNotIn("GPL-3.0-or-later", path.read_text())
+
+    def test_feature_arguments(self):
+        with self.assertRaises(QuicklyError):
+            add_piece(self.root, self.project, "window")
+        with self.assertRaises(QuicklyError):
+            add_piece(self.root, self.project, "about", "custom")
+
+    def test_about_cli(self):
+        cwd = os.getcwd()
+        os.chdir(self.root)
+        try:
+            self.assertEqual(main(["add", "about"]), 0)
+        finally:
+            os.chdir(cwd)
+        self.assertTrue((self.root / "my_app" / "about.py").is_file())
+
     def test_unknown_kind_and_bad_name(self):
         with self.assertRaises(QuicklyError):
             add_piece(self.root, self.project, "banana", "settings")

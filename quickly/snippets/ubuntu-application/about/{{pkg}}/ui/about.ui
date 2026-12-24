@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Quickly template source. Emitted files use the selected project license, if any. -->
+<interface>
+  <requires lib="gtk" version="4.0"/>
+  <object class="GtkAboutDialog" id="about_dialog">
+    <property name="program-name">$title</property>
+</object>
+</interface>
