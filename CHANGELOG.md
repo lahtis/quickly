@@ -48,6 +48,8 @@ All notable changes to Quickly are recorded here.
 
 ### Changed
 
+- Prioritized Codeberg `.deb` releases for Quickly itself and deferred PPA
+  distribution to a later step.
 - Updated the CI roadmap to prefer GitHub Actions on a planned Codeberg mirror.
 - Include commit and stash examples in dirty-working-tree errors for releases
   and PPA publishing.

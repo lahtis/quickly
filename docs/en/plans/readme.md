@@ -318,26 +318,31 @@ distribution choices before publishing anything externally.
 
 **Status: Next**
 
-Document installation of Quickly from a checkout and from built Python
-distributions. Build and verify a wheel and source distribution, including
-the bundled templates, snippets, license notices, and command entry point.
-Keep the version sourced from `quickly/_versio.py`.
+Distribute Quickly's own `.deb` package through Codeberg releases first.
+Complete the Debian packaging metadata, declare runtime dependencies, and
+install the CLI, bundled templates, snippets, and license notices in the
+package. Keep the version sourced from `quickly/_versio.py`.
 
 The checkout currently documents an editable pip install. The tracked
 `debian/` directory contains copyright metadata only. Publication to PyPI or a
-package archive has not been verified. See the
-[Python packaging guide](https://packaging.python.org/en/latest/flow/) for
-distribution formats.
+package archive has not been verified.
 
-Evaluate the PyPI project name and release ownership before proposing a PyPI
-upload. Evaluate a Debian package for Quickly itself, including its runtime
-dependencies and installation paths. Consider Flatpak only if the command-line
-workflow and access to user projects can be supported usefully.
+Document building and installing the `.deb` locally and downloading release
+assets from Codeberg. Verify installation in a clean Debian or Ubuntu
+environment. Keep the editable pip installation available for development.
+
+Launchpad PPA distribution for Quickly itself comes later, after the Codeberg
+release workflow is established. Evaluate its source package and supported
+Ubuntu series at that point. PyPI and Flatpak remain optional future choices.
+See the [Python packaging guide](https://packaging.python.org/en/latest/flow/)
+for Python distribution formats.
 
 Completion criteria
 
-- Install a built wheel into a fresh environment and run the CLI outside the
-  checkout, including project generation and optional snippets.
+- Build and install the `.deb` in a clean environment and run the CLI outside
+  the checkout, including project generation and optional snippets.
+- Document a repeatable Codeberg release process with the `.deb` artifact.
+- Record PPA distribution as a later step.
 - Document supported installation methods and distinguish local builds from
   published releases.
 - Record the chosen distribution targets and a repeatable release procedure.
