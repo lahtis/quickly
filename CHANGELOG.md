@@ -12,5 +12,7 @@ All notable changes to Quickly are recorded here.
 
 ### Changed
 
+- Configure the package version from `quickly/_versio.py` so it has one source of truth.
+- Reference the GPL license file using metadata syntax supported by the declared setuptools minimum.
 - Added Quickly's own GPL-3.0-or-later license and package metadata.
 - Added Quickly version and developer metadata in `quickly/_versio.py`.

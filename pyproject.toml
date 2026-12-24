@@ -4,12 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "quickly"
-version = "0.1.0"
+dynamic = ["version"]
 description = "Create GTK 4 Python apps quickly from templates (a modern rewrite of Ubuntu Quickly)"
 readme = "README.md"
 requires-python = ">=3.10"
-license = "GPL-3.0-or-later"
-license-files = ["LICENSE"]
+license = {file = "LICENSE"}
 dependencies = []
 
 [project.scripts]
@@ -21,6 +20,9 @@ testpaths = ["tests"]
 
 [tool.setuptools]
 packages = ["quickly", "quickly.commands"]
+
+[tool.setuptools.dynamic]
+version = {attr = "quickly._versio.__version__"}
 
 [tool.setuptools.package-data]
 quickly = ["templates/**/*", "snippets/**/*"]
