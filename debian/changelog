@@ -1,3 +1,10 @@
+quickly (0.1.1-1) unstable; urgency=medium
+
+  * Skip byte-compilation of template data in the post-installation script.
+  * Handle terminal interrupts when running generated applications.
+
+ -- Tuomas Lähteenmäki <lahtis@gmail.com>  Thu, 24 Dec 2026 10:30:00 +0200
+
 quickly (0.1.0-1) unstable; urgency=medium
 
   * Initial Debian package of the modern Quickly project generator.

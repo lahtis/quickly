@@ -29,6 +29,14 @@ tar -C "$work" --exclude="$directory/debian" -czf \
     "$work/quickly_${version}.orig.tar.gz" "$directory"
 (cd "$work/$directory" && dpkg-buildpackage -us -uc -sa)
 
+mkdir "$work/control"
+dpkg-deb --control "$work/quickly_${debian_version}_all.deb" "$work/control"
+test -f "$work/control/postinst"
+if grep -q '/usr/share/quickly' "$work/control/postinst"; then
+    echo "Post-installation script must not byte-compile template data." >&2
+    exit 1
+fi
+
 mkdir -p "$output"
 find "$work" -maxdepth 1 -type f -exec cp -t "$output" {} +
 echo "Debian artifacts are in $output/"

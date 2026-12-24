@@ -5,10 +5,10 @@
 Download the `_all.deb` asset from
 [Codeberg Releases](https://codeberg.org/lahtis/quickly/releases) when
 available. Open a terminal in the download directory and install it with APT.
-For version 0.1.0, use
+For version 0.1.1, use
 
 ```bash
-sudo apt install ./quickly_0.1.0-1_all.deb
+sudo apt install ./quickly_0.1.1-1_all.deb
 quickly --version
 man quickly
 ```

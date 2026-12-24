@@ -1,8 +1,22 @@
-# Quickly 0.1.0
+# Quickly 0.1.1
+
+Fixes Debian installation by excluding template data from Python
+byte-compilation. Terminal interrupts now stop running applications.
+
+## Installation
+
+Download `quickly_0.1.1-1_all.deb` from the release assets and run
+
+```bash
+sudo apt install ./quickly_0.1.1-1_all.deb
+quickly --version
+```
+
+## Quickly 0.1.0
 
 Initial Debian package for the modern Quickly project generator.
 
-## Highlights
+### Highlights
 
 - Create GTK 4 Python projects from the bundled Ubuntu application template.
 - Add windows and About dialogs, edit sources, run applications and save Git
@@ -14,7 +28,7 @@ Initial Debian package for the modern Quickly project generator.
   structured output with `--json`.
 - Read the command manual with `man quickly`.
 
-## Installation
+### Installation
 
 Download `quickly_0.1.0-1_all.deb` from the release assets and run
 

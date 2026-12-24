@@ -27,3 +27,6 @@ endif
 
 override_dh_installchangelogs:
 	dh_installchangelogs CHANGELOG.md
+
+override_dh_python3:
+	dh_python3 --skip-private

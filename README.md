@@ -7,12 +7,12 @@ prepare local releases, and publish source packages to Launchpad PPAs.
 
 ## Install from a Debian package
 
-Download the `quickly_0.1.0-1_all.deb` asset from
+Download the `quickly_0.1.1-1_all.deb` asset from
 [Codeberg Releases](https://codeberg.org/lahtis/quickly/releases). On Debian
 or Ubuntu, open a terminal in the download directory and run
 
 ```bash
-sudo apt install ./quickly_0.1.0-1_all.deb
+sudo apt install ./quickly_0.1.1-1_all.deb
 quickly --version
 man quickly
 ```
