@@ -6,6 +6,8 @@ All notable changes to Quickly are recorded here.
 
 ### Added
 
+- Verify Git initialization for `quickly new` and document the existing
+  `--no-git` opt-out in the development plan.
 - Added a plan for Git-based `quickly save "commit message"` as Phase 7.
 - Added the Phase 6 plan for Launchpad PPA publishing through an extensible
   `quickly share` command.

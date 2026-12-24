@@ -54,6 +54,10 @@ def create_project(template, name, parent_dir, use_git=True, license_identifier=
     if project_dir.exists():
         raise QuicklyError(f"'{project_dir}' already exists")
 
+    git = shutil.which("git") if use_git else None
+    if use_git and not git:
+        raise QuicklyError("git was not found. Install Git or use --no-git.")
+
     project_dir.mkdir(parents=True)
     variables = make_variables(name)
     files = copy_tree(template_dir, project_dir, variables)
@@ -62,8 +66,23 @@ def create_project(template, name, parent_dir, use_git=True, license_identifier=
         mark_generated_files(files, license_identifier)
     (project_dir / ".gitignore").write_text(GITIGNORE, encoding="utf-8")
 
-    if use_git and shutil.which("git"):
-        subprocess.run(["git", "init", "-q"], cwd=project_dir, check=False)
+    if use_git:
+        try:
+            result = subprocess.run(
+                [git, "init", "-q"], cwd=project_dir, capture_output=True, text=True, check=False
+            )
+            if result.returncode:
+                raise QuicklyError(
+                    f"git init failed: {result.stderr.strip()}. Project files remain in {project_dir}."
+                )
+            result = subprocess.run(
+                [git, "rev-parse", "--show-toplevel"], cwd=project_dir,
+                capture_output=True, text=True, check=False,
+            )
+            if result.returncode or Path(result.stdout.strip()).resolve() != project_dir.resolve():
+                raise QuicklyError(f"Git repository verification failed. Project files remain in {project_dir}.")
+        except OSError as error:
+            raise QuicklyError(f"cannot initialize Git: {error}. Project files remain in {project_dir}.") from error
 
     return project_dir
 

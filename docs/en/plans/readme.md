@@ -255,6 +255,11 @@ Bring the familiar `quickly save "commit message"` workflow to Git. Implement
 it as a small wrapper around `git add -A` followed by
 `git commit -m "commit message"` from the project root.
 
+`quickly new` already supports `--no-git` to skip initialization. By default
+it now checks that `git init` succeeds and that the generated project is the
+repository root. Missing Git produces a message suggesting `--no-git`.
+The tutorial continues to create projects without Git.
+
 Require a nonempty message and an existing Git repository. Respect the user's
 Git identity and ignore rules. Stage additions, modifications, and deletions
 through Git's normal behavior. Explain that previously staged changes are also
@@ -264,6 +269,10 @@ Stop if staging fails. If there are no changes, report that there is nothing
 to commit. If committing fails, report Git's error and explain that staged
 changes may remain. Return the new commit ID on success and preserve the
 existing `--json` result format and exit-code conventions.
+
+Use shared repository checks for `save`, `release`, and the Phase 6
+`share` workflow. Require a commit and clean working tree where release or
+publishing needs them. Never initialize Git implicitly from these commands.
 
 Completion criteria
 

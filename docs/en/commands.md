@@ -23,7 +23,9 @@ quickly new ubuntu-application my-app [--dir PATH] [--no-git] [--license SPDX]
 The project name must start with a lowercase letter and contain lowercase
 letters, digits, hyphens, or underscores. `--dir` selects the parent directory
 and defaults to the current directory. Git is initialized by default; pass
-`--no-git` to skip that step. `--license` selects a supported SPDX license ID.
+`--no-git` to skip that step. Quickly checks that Git initialization succeeded.
+If initialization fails after generation, the project files remain on disk.
+Use `git init` in the project directory to retry. `--license` selects a supported SPDX license ID.
 Without it, the project has no license selected. Use `--license none` to make
 that choice explicit.
 

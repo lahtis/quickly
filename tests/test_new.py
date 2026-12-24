@@ -1,10 +1,12 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 import json
 import py_compile
+import shutil
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from unittest.mock import patch
 
 from quickly.cli import main
 from quickly.commands.new import create_project, make_variables
@@ -92,6 +94,38 @@ class CreateProjectTest(unittest.TestCase):
         create_project("ubuntu-application", "my-app", self.tmp, use_git=False)
         with self.assertRaises(QuicklyError):
             create_project("ubuntu-application", "my-app", self.tmp, use_git=False)
+
+    @unittest.skipUnless(shutil.which("git"), "git is required")
+    def test_initializes_git_by_default(self):
+        project = create_project("ubuntu-application", "my-app", self.tmp)
+        self.assertTrue((project / ".git").is_dir())
+
+    def test_git_is_optional_and_missing_git_is_reported(self):
+        with patch("quickly.commands.new.shutil.which", return_value=None):
+            with self.assertRaisesRegex(QuicklyError, "--no-git"):
+                create_project("ubuntu-application", "my-app", self.tmp)
+            self.assertFalse((self.tmp / "my-app").exists())
+            project = create_project("ubuntu-application", "my-app", self.tmp, use_git=False)
+            self.assertFalse((project / ".git").exists())
+
+    def test_failed_git_init_keeps_project_files(self):
+        with patch("quickly.commands.new.shutil.which", return_value="git"), patch(
+            "quickly.commands.new.subprocess.run"
+        ) as run:
+            run.return_value.returncode = 1
+            run.return_value.stderr = "initialization failed"
+            with self.assertRaisesRegex(QuicklyError, "git init failed"):
+                create_project("ubuntu-application", "my-app", self.tmp)
+        self.assertTrue((self.tmp / "my-app/quickly.json").is_file())
+
+    def test_git_root_verification_failure_is_reported(self):
+        with patch("quickly.commands.new.shutil.which", return_value="git"), patch(
+            "quickly.commands.new.subprocess.run"
+        ) as run:
+            run.return_value.returncode = 0
+            run.return_value.stdout = str(self.tmp)
+            with self.assertRaisesRegex(QuicklyError, "verification failed"):
+                create_project("ubuntu-application", "my-app", self.tmp)
 
 
 class CliTest(unittest.TestCase):
