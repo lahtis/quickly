@@ -6,34 +6,21 @@ work is completed or reprioritized.
 
 ## Phase 1: guided tutorial
 
-**Status: Next**
+**Status: Complete**
 
-Add a `quickly tutorial` command for users who may not have an existing Quickly
-project. The tutorial must create a project either in a temporary location or
-in a location chosen by the user.
+`quickly tutorial` creates a project from any directory. It supports a temporary
+location or a parent directory chosen with `--dir`. The user can select the
+name and license interactively or with `--name` and `--license`.
 
-Proposed behavior:
-
-- By default, create a clearly named tutorial project in a temporary directory.
-- Allow the user to choose a destination directory and project name.
-- Explain each step and guide the user through exploring the project, editing
-  code or the UI, and running the application.
-- Explain the optional project license choice and the boundary between Quickly
-  and generated code.
-- Never silently delete tutorial work. Before removing a temporary project,
-  offer the user a way to keep it or copy it to a chosen location.
-
-Completion criteria:
-
-- The tutorial works when the user has no existing project.
-- The user can choose where a project is created, or use the temporary default.
-- Existing files are never overwritten and tutorial changes are not silently
-  discarded.
-- CLI help and English documentation explain both location options.
+The tutorial guides the user through the source, UI, and application run. It
+supports going back and quitting. Projects are kept on exit, and the user can
+copy one to an existing directory without overwriting files. The tutorial
+explains license selection and the boundary between Quickly and generated code.
+The [tutorial guide](../tutorial.md) documents the workflow.
 
 ## Phase 2: configurable Debian packaging
 
-**Status: Planned**
+**Status: Next**
 
 Make generated application package metadata configurable in the generated
 project. Avoid fixed package values in Quickly's implementation, especially

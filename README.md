@@ -16,17 +16,20 @@ quickly run
 Use `quickly --help` to list commands, `quickly --version` for the version, and
 `quickly --about` for the version and developer.
 
+Run `quickly tutorial` for a guided introduction that creates a sample project.
+
 ## Documentation
 
 - [Installation](docs/en/installation.md)
 - [Commands](docs/en/commands.md)
+- [Guided tutorial](docs/en/tutorial.md)
 - [Templates and generated projects](docs/en/templates.md)
 - [Project licenses](docs/en/licenses.md)
 
 ## Project status
 
-Implemented commands: `new`, `run`, `design`, `add window`, `package`, and
-`license`. The bundled template is `ubuntu-application`.
+Implemented commands: `new`, `tutorial`, `run`, `design`, `add window`, `package`,
+and `license`. The bundled template is `ubuntu-application`.
 
 ## Licensing
 

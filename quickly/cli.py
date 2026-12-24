@@ -5,7 +5,7 @@ import argparse
 import sys
 
 from . import __developer__, __version__
-from .commands import add, design, license, new, package, run
+from .commands import add, design, license, new, package, run, tutorial
 from .errors import QuicklyError
 
 
@@ -27,6 +27,7 @@ def build_parser():
     add.register(subparsers)
     package.register(subparsers)
     license.register(subparsers)
+    tutorial.register(subparsers)
 
     return parser
 

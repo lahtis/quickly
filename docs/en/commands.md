@@ -10,6 +10,10 @@ Run `quickly --help` to see the available commands.
 
 ## Create a project
 
+Use `quickly tutorial [--dir PATH] [--name NAME] [--license SPDX]` for a
+guided introduction. It can create a project without an existing project.
+See the [tutorial guide](tutorial.md) for navigation and storage options.
+
 ```sh
 quickly new ubuntu-application my-app [--dir PATH] [--no-git] [--license SPDX]
 ```

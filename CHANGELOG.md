@@ -6,6 +6,7 @@ All notable changes to Quickly are recorded here.
 
 ### Added
 
+- Added the guided `quickly tutorial` command with temporary and chosen project locations, license selection, and project copying.
 - Added source and template SPDX notices, a documented license boundary, and an explicit `--license none` choice.
 - Updated Debian copyright metadata and the development plan to describe the template permission.
 - Added a template output permission and Debian copyright metadata distinguishing Quickly from generated projects.
