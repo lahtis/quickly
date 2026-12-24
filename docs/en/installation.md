@@ -1,5 +1,11 @@
 # Installation
 
+## Distribution plan
+
+Quickly's own `.deb` package is planned for Codeberg releases first. A
+Launchpad PPA for Quickly will follow. Until those releases are available,
+install from the Codeberg source checkout as described below.
+
 ## Install from source
 
 Clone the Codeberg repository and install Quickly into a virtual environment:

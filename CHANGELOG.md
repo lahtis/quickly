@@ -50,6 +50,8 @@ All notable changes to Quickly are recorded here.
 
 ### Changed
 
+- Clarified that Quickly's planned distribution is a Codeberg `.deb` first
+  and a Launchpad PPA later.
 - Document normal source installation separately from editable development
   installation and distinguish the unrelated PyPI package named quickly.
 - Prioritized Codeberg `.deb` releases for Quickly itself and deferred PPA

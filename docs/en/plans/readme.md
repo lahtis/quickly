@@ -334,6 +334,8 @@ environment. Keep the editable pip installation available for development.
 Launchpad PPA distribution for Quickly itself comes later, after the Codeberg
 release workflow is established. Evaluate its source package and supported
 Ubuntu series at that point. PyPI and Flatpak remain optional future choices.
+The source install remains available for development and before packaged
+releases are published.
 See the [Python packaging guide](https://packaging.python.org/en/latest/flow/)
 for Python distribution formats.
 

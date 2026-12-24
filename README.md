@@ -22,6 +22,8 @@ quickly run
 The [PyPI package named quickly](https://pypi.org/project/quickly/) is a
 different project. Install this tool from the Codeberg checkout. See the
 [installation guide](docs/en/installation.md) for development and GTK requirements.
+Quickly's planned distribution is a Codeberg `.deb` release followed by a
+Launchpad PPA.
 
 Use `quickly --help` to list commands, `quickly --version` for the version, and
 `quickly --about` for the version and developer.
