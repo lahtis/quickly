@@ -103,6 +103,30 @@ Keep the first release workflow independent of a hosting service. Add
 publishing integration only after selecting and documenting a current release
 target and its authentication flow.
 
+## Planned across commands: `--json` output
+
+**Status: Planned**
+
+Add an optional `--json` flag to Quickly commands so scripts and other tools
+can read their results from stdout. Without the flag, keep the current human
+readable terminal output.
+
+Define the output format before implementing commands. Each command should
+return valid JSON with documented fields for its results. Keep diagnostic
+messages on stderr when JSON output is selected. Document how errors and exit
+codes are represented so callers can handle failures consistently.
+
+Consider how interactive commands such as `tutorial` should behave with
+`--json`. Define whether they support a noninteractive mode or report that the
+combination is unavailable. Avoid mixing prompts with JSON on stdout.
+
+Completion criteria
+
+- Commands support an opt-in JSON result where applicable.
+- The default output remains readable in a terminal.
+- Documentation describes result fields, errors, and exit codes.
+- Tests parse stdout as JSON and check that diagnostics do not appear in it.
+
 ## Out of scope for the initial plan
 
 - Recreating Bazaar-based `quickly save` when Git already provides commit and
