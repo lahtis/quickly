@@ -221,7 +221,7 @@ def share_ppa(args):
     for tool in ("dpkg-buildpackage", "dpkg-source", "dh", "make", "debsign", "dput"):
         if not shutil.which(tool):
             if tool == "dput":
-                raise QuicklyError("dput not found. Install it with: sudo apt install dput")
+                raise QuicklyError("dput was not found. Install it with: sudo apt install dput")
             raise QuicklyError(f"{tool} is required for PPA publishing")
     if not args.yes:
         try:

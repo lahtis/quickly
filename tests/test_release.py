@@ -59,6 +59,7 @@ class ReleaseTest(unittest.TestCase):
         code, _, error = self.cli("--yes")
         self.assertEqual(code, 1)
         self.assertIn("not clean", error)
+        self.assertIn("new.txt", error)
 
     def test_tag_validation(self):
         with self.assertRaises(QuicklyError):

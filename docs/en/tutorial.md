@@ -20,6 +20,10 @@ quickly tutorial --dir ~/Projects --name my-app --license MIT
 Use `--license none` to leave the project without a license. The available SPDX
 identifiers are shown in `quickly tutorial --help`.
 
+The tutorial is interactive and does not accept `--json`. It returns an error
+before prompting or creating files. Use `quickly new` for noninteractive
+creation and see the [JSON guide](json.md).
+
 ## Navigate the steps
 
 Press Enter to continue, `b` to go back, or `q` to quit. The tutorial explains

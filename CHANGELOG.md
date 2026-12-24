@@ -44,6 +44,8 @@ All notable changes to Quickly are recorded here.
 
 ### Changed
 
+- Show changed paths when a release or PPA upload requires a clean working
+  tree, and clarify Quilt and missing-dput guidance.
 - Clarify release and PPA prerequisites in the plan and provide explicit
   tutorial JSON and missing-dput error messages.
 - Improve Cambalache setup guidance, UI file discovery, and launch error reporting.

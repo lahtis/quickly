@@ -41,8 +41,12 @@ def clean_commit(root):
     top = git(root, "rev-parse", "--show-toplevel").stdout.strip()
     if Path(top).resolve() != root.resolve():
         raise QuicklyError("release requires the project to be the Git repository root")
-    if git(root, "status", "--porcelain", "--untracked-files=normal").stdout.strip():
-        raise QuicklyError("working tree is not clean. Commit or remove changes before releasing.")
+    status = git(root, "status", "--porcelain", "--untracked-files=all").stdout
+    if status.strip():
+        raise QuicklyError(
+            "working tree is not clean. Commit or remove changes before releasing or sharing.\n"
+            + status.rstrip("\n")
+        )
     return git(root, "rev-parse", "--verify", "HEAD").stdout.strip()
 
 

@@ -94,7 +94,7 @@ class ShareTest(unittest.TestCase):
                    side_effect=lambda name: None if name == "dput" else which(name)):
             code, result = self.cli("ppa", "--yes")
         self.assertEqual(code, 1)
-        self.assertEqual(result["message"], "dput not found. Install it with: sudo apt install dput")
+        self.assertEqual(result["message"], "dput was not found. Install it with: sudo apt install dput")
         self.assertFalse((self.root / "dist").exists())
 
     def test_orig_archive_metadata_is_reproducible(self):

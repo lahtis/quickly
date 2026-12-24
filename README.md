@@ -19,6 +19,7 @@ Use `quickly --help` to list commands, `quickly --version` for the version, and
 Use `--json` for [machine-readable results](docs/en/json.md).
 The interactive tutorial does not support JSON; use `quickly new` for
 noninteractive project creation.
+Local releases and PPA uploads require a clean Git working tree.
 
 Run `quickly tutorial` for a guided introduction that creates a sample project.
 

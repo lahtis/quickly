@@ -4,7 +4,9 @@ Run `quickly release` from a generated project or one of its subdirectories.
 The project must be the Git repository root, with a clean working tree and
 an existing commit. Commit the intended version, changelog, and project changes
 before releasing.
-If the working tree is dirty, the command stops before building or tagging.
+Uncommitted changes, including untracked files, abort the release before the
+preview, build, or tag. The error lists the paths reported by
+`git status --porcelain`. Review and commit the intended changes before retrying.
 If you created the project with `--no-git`, initialize a repository at the
 project root and make an initial commit first. See the [Git guide](git.md).
 

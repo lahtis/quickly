@@ -28,11 +28,18 @@ To initialize a repository later, enter the project directory and run
 ## First commit
 
 Set your Git identity if it is not already configured. Replace the example
-values with your own name and email.
+values with your own name and email. To configure the identity for all
+repositories, use the following commands.
 
 ```sh
-git config user.name "Your Name"
-git config user.email "you@example.com"
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+```
+
+Omit `--global` to configure the identity only for the current repository.
+Then stage and commit the project.
+
+```sh
 git add -A
 git commit -m "Initial application"
 ```

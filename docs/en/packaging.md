@@ -47,6 +47,10 @@ Select a project license with `quickly license SPDX` or `quickly new --license`.
 The package includes the license file when present and a copyright document.
 A project with no selected license remains unlicensed.
 
+For [PPA publishing](ppa.md), Quickly generates a Debian source package using
+`3.0 (quilt)`. Separate `debian/patches/` files are not expected because
+the packaging is generated directly from project metadata.
+
 ## Versions and changelog
 
 Update `project.version` before building a release. In the configured Markdown

@@ -123,7 +123,8 @@ target and its authentication flow.
 `quickly release` previews a clean Git commit, builds the Debian package and
 source archive from its snapshot, and creates an annotated tag after
 confirmation. It supports `--dry-run`, `--yes`, and a custom tag name.
-An unclean working tree stops the command before the preview or build.
+An unclean working tree stops the command before the preview or build and
+the error lists the paths reported by `git status --porcelain`.
 See the [release guide](../releases.md) for limitations and recovery.
 
 ## Planned across commands: `--json` output
@@ -208,6 +209,8 @@ configuration from Phase 2. Derive build dependencies and installation rules
 from the application layout and document any additional configuration.
 
 Use Debian source format `3.0 (quilt)`, recorded in `debian/source/format`.
+Separate `debian/patches/` entries are not expected because Quickly generates
+packaging directly from project metadata.
 Produce the matching upstream tarball and Debian packaging archive. Use the target
 Ubuntu codename in the changelog and a valid, configurable package version.
 Build the source `.dsc` and `_source.changes` with Debian packaging tools.
@@ -228,7 +231,7 @@ another PPA or upload to the primary Ubuntu archive. Report the PPA URL and
 distinguish a successful upload from a completed Launchpad build or publication.
 Leave generated artifacts available for inspection when upload fails.
 If `dput` is missing, report
-`dput not found. Install it with: sudo apt install dput`.
+`dput was not found. Install it with: sudo apt install dput`.
 
 ### 6.4: documentation and verification
 
@@ -288,9 +291,11 @@ Completion criteria
 - The command works from project subdirectories and preserves the message.
 - Missing Git identity, staging failures, and commit failures are reported.
 - When Git identity is missing, show the commands
-  `git config user.name "Your Name"` and
-  `git config user.email "you@example.com"` as examples to replace with the
-  user's own details. Explain that staged changes may remain after failure.
+  `git config --global user.name "Your Name"` and
+  `git config --global user.email "you@example.com"` as examples to replace
+  with the user's own details. Mention that omitting `--global` sets the
+  identity for the current repository. Explain that staged changes may remain
+  after failure.
 - Tests use temporary repositories and cover additions, deletions, clean trees,
   failure handling, and JSON output.
 - The command reference explains staging behavior and the changelog records
