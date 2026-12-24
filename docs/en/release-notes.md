@@ -1,9 +1,24 @@
-# Quickly 0.1.1
+# Quickly 0.1.2
+
+Refresh Debian installation instructions, CI documentation and release
+changelogs. This package retains the post-installation and terminal interrupt
+fixes introduced in 0.1.1.
+
+## Installation
+
+Download `quickly_0.1.2-1_all.deb` from the release assets and run
+
+```bash
+sudo apt install ./quickly_0.1.2-1_all.deb
+quickly --version
+```
+
+## Quickly 0.1.1
 
 Fixes Debian installation by excluding template data from Python
 byte-compilation. Terminal interrupts now stop running applications.
 
-## Installation
+### Installation
 
 Download `quickly_0.1.1-1_all.deb` from the release assets and run
 

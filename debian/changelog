@@ -1,3 +1,10 @@
+quickly (0.1.2-1) unstable; urgency=medium
+
+  * Refresh the Debian installation and CI documentation.
+  * Include the updated release changelog and installation instructions.
+
+ -- Tuomas Lähteenmäki <lahtis@gmail.com>  Thu, 24 Dec 2026 11:41:00 +0200
+
 quickly (0.1.1-1) unstable; urgency=medium
 
   * Skip byte-compilation of template data in the post-installation script.
