@@ -6,6 +6,8 @@ All notable changes to Quickly are recorded here.
 
 ### Added
 
+- Added the Phase 6 plan for Launchpad PPA publishing through an extensible
+  `quickly share` command.
 - Added opt-in `--json` results with structured paths, next steps, errors,
   command data, and documented exit codes.
 - Added a local `quickly release` workflow with a preview, confirmation,

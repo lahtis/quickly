@@ -173,12 +173,86 @@ The [JSON guide](../json.md) documents the implemented result format.
 Commands support opt-in JSON output, with explicit restrictions for interactive
 tutorials and release confirmation. The initial planned phases are complete.
 
+## Phase 6: PPA publishing
+
+**Status: Next**
+
+Add a local-to-Launchpad publishing workflow through `quickly share`. Support
+Ubuntu Personal Package Archives first and leave room for additional publishing
+targets. Keep `quickly package` and `quickly release` local and unchanged.
+
+### 6.1: target selection and configuration
+
+Support `quickly share ppa` and `quickly share --ppa` as equivalent forms
+using the configured default. Allow an explicit destination with
+`quickly share ppa --ppa OWNER/NAME`. Reject conflicting targets and report
+missing configuration before performing any upload.
+
+Read project defaults from `[tool.quickly.share.ppa]` in `pyproject.toml`.
+Define `name` as the Launchpad owner and PPA name, `distribution` as the
+Ubuntu series codename, and an optional `version` override for the Debian
+package version. Document precedence and how to select a new version for each
+upload. Keep credentials and signing secrets outside the project configuration.
+
+Separate target selection from the PPA implementation so future targets can
+define their own configuration, preparation, and upload steps.
+
+### 6.2: Debian source package
+
+Generate the Debian packaging files needed for a source-only upload, including
+`debian/control`, `debian/changelog`, `debian/rules`, `debian/copyright`,
+and `debian/source/format`. Reuse the project metadata and dependency
+configuration from Phase 2. Derive build dependencies and installation rules
+from the application layout and document any additional configuration.
+
+Choose and document a Debian source format. For a non-native package, produce
+the matching upstream tarball and Debian packaging archive. Use the target
+Ubuntu codename in the changelog and a valid, configurable package version.
+Build the source `.dsc` and `_source.changes` with Debian packaging tools.
+Prepare from a clean Git commit, honoring the project's source exclusions and
+avoiding uncommitted files. Keep generated packaging in a temporary build area.
+
+### 6.3: review and upload
+
+Provide `--dry-run` to validate local settings and preview the target, version,
+series, commit, and artifact paths without uploading. Require confirmation
+before sending anything to Launchpad. Support `--yes` for explicitly
+authorized automation and require it with `--json` when uploading.
+
+Use the user's configured package-signing identity and `dput` to upload the
+signed source changes and referenced files. Check required tools and report
+signing or upload failures with actionable messages. Never silently choose
+another PPA or upload to the primary Ubuntu archive. Report the PPA URL and
+distinguish a successful upload from a completed Launchpad build or publication.
+Leave generated artifacts available for inspection when upload fails.
+
+### 6.4: documentation and verification
+
+Document prerequisites, supported command forms, configuration, local preview,
+versioning, confirmation, and recovery from rejected uploads. Describe the
+Launchpad account, PPA access, and signing prerequisites with links to the
+[Launchpad upload guide](https://ubuntu.com/docs/launchpad/user/how-to/packaging/ppa-package-upload/)
+and [source package guide](https://ubuntu.com/docs/launchpad/user/reference/packaging/ppas/building-a-source-package/).
+
+Keep the existing human-readable output and `--json` result schema. Include
+the target, series, version, artifact paths, upload state, and PPA URL in
+command data where applicable. Failures must return a nonzero exit code.
+
+Completion criteria
+
+- Both default command forms resolve to the same configured PPA.
+- A source-only package can be built locally from committed project files.
+- Dry runs and cancelled requests never upload or modify the repository.
+- Tests cover configuration, source package contents, confirmation, JSON,
+  missing tools, and failed uploads using a simulated uploader.
+- No automated test uploads a package to Launchpad.
+
 ## Out of scope for the initial plan
 
 - Recreating Bazaar-based `quickly save` when Git already provides commit and
   status commands.
-- Restoring the historical Launchpad, PPA, or Ubuntu Software Center upload
-  workflow without a current supported publishing target.
+- Restoring the historical Ubuntu Software Center upload workflow.
+- Publishing targets beyond Launchpad PPA in Phase 6.
 - Adding every optional window and localization file to every generated app.
 
 ## License boundary for contributors
