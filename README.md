@@ -1,25 +1,29 @@
 # Quickly
 
-A small, dependency-free tool that creates GTK 4 Python apps from templates.
-A modern rewrite of the idea behind Ubuntu Quickly.
+Quickly creates GTK 4 Python application projects from templates. It can run an
+application, open its UI in Cambalache, add template-based windows, select a
+project license, and build a Debian package.
 
-## Install (development)
+## Quick start
 
-    pip install -e .
+```sh
+pip install -e .
+quickly new ubuntu-application my-app
+cd my-app
+quickly run
+```
 
-## Use
+Use `quickly --help` to list commands, `quickly --version` for the version, and
+`quickly --about` for the version and developer.
 
-    quickly new ubuntu-application my-app
-    cd my-app
-    quickly run        # start the app
-    quickly design     # edit the UI in Cambalache
-    quickly add window settings   # new window: settings_window.py + ui/settings.ui
-    quickly package    # build dist/my-app_0.1.0_all.deb
-    sudo apt install ./dist/my-app_0.1.0_all.deb
+## Documentation
 
-The generated app needs `python3-gi` and `gir1.2-gtk-4.0` (Ubuntu packages).
-`quickly design` needs Cambalache (`flatpak install flathub ar.xjuan.Cambalache`).
+- [Installation](docs/en/installation.md)
+- [Commands](docs/en/commands.md)
+- [Templates and generated projects](docs/en/templates.md)
+- [Project licenses](docs/en/licenses.md)
 
-## Status
+## Project status
 
-Implemented: `new`, `run`, `design`, `add window`, `package` (.deb).
+Implemented commands: `new`, `run`, `design`, `add window`, `package`, and
+`license`. The bundled template is `ubuntu-application`.

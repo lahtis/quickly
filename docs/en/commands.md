@@ -1,0 +1,38 @@
+# Command reference
+
+Run `quickly --help` to see the available commands.
+
+## Global options
+
+- `quickly --help` prints command help.
+- `quickly --version` prints the Quickly version.
+- `quickly --about` prints the version and developer.
+
+## Create a project
+
+```sh
+quickly new ubuntu-application my-app [--dir PATH] [--no-git] [--license SPDX]
+```
+
+The project name must start with a lowercase letter and contain lowercase
+letters, digits, hyphens, or underscores. `--dir` selects the parent directory
+and defaults to the current directory. Git is initialized by default; pass
+`--no-git` to skip that step. `--license` selects a supported SPDX license ID;
+the default is `GPL-3.0-or-later`.
+
+## Work with a project
+
+Run these commands from inside a Quickly project or one of its subdirectories:
+
+- `quickly run [-- APP_ARGS...]` starts the application with Python.
+- `quickly design` opens the project in Cambalache. If no `.cmb` file exists,
+  Quickly prints instructions for creating one with the generated UI file.
+- `quickly add window NAME` creates a window class and GtkBuilder UI file from
+  the template snippet. The new window must be connected to the application in
+  code by the developer.
+- `quickly license SPDX` changes the project's `LICENSE` file and updates its
+  `quickly.json` license identifier. It also updates a quoted `license` value
+  in `pyproject.toml` when that field is present.
+- `quickly package [--maintainer 'Name <email>']` builds a `.deb` file under
+  `dist/`. Without `--maintainer`, Quickly uses the local Git name and email
+  when available.

@@ -13,6 +13,9 @@
 
 ## Changes and commits
 
+- Keep user-facing program documentation in English under `docs/en/`.
+- Keep the root `README.md` as a short overview and documentation index; link detailed guides from it.
+- Update the relevant `docs/en/` pages and the root README whenever user-visible commands or behavior change.
 - Add an entry to `CHANGELOG.md` for every change.
 - Create a Git commit for each completed change, using a clear English commit message.
 - Before committing, inspect the diff and run only checks requested by the user or required by the change.
