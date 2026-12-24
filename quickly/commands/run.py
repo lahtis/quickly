@@ -6,6 +6,7 @@ import subprocess
 import sys
 
 from ..project import find_project_root, load_project
+from ..results import complete, json_enabled
 
 
 def register(subparsers):
@@ -28,4 +29,8 @@ def run(args):
     project = load_project(root)
     extra = [a for a in args.app_args if a != "--"]
     # Run from the project root so that 'python -m <pkg>' finds the package.
-    return subprocess.call(build_command(project, extra), cwd=root)
+    options = {"stdout": sys.stderr} if json_enabled(args) else {}
+    status = subprocess.call(build_command(project, extra), cwd=root, **options)
+    return complete(args, exit_code=status if status >= 0 else 128 - status,
+                    message="" if status == 0 else f"Application exited with status {status}.",
+                    data={"application_exit_code": status})

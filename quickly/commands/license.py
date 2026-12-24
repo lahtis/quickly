@@ -7,6 +7,7 @@ from pathlib import Path
 
 from ..errors import QuicklyError
 from ..project import PROJECT_FILE, find_project_root, load_project
+from ..results import complete, json_enabled
 
 # License texts are sourced from the system's canonical common-licenses files.
 LICENSE_FILES = {
@@ -199,7 +200,20 @@ def set_project_license(root, identifier):
 def run(args):
     root = find_project_root()
     identifier = args.identifier
+    before = {}
+    if json_enabled(args):
+        project = load_project(root)
+        candidates = [root / name for name in ("LICENSE", PROJECT_FILE, "pyproject.toml", "README.md")]
+        package = root / project["pkg"]
+        if package.is_dir():
+            candidates.extend(path for path in package.rglob("*")
+                              if path.is_file() and path.suffix in {".py", ".ui"})
+        before = {path: path.read_bytes() if path.is_file() else None for path in candidates}
     set_project_license(root, identifier)
 
     print(f"Set project license to {identifier}")
-    return 0
+    created, modified = [], []
+    for path, previous in before.items():
+        if path.is_file() and path.read_bytes() != previous:
+            (created if previous is None else modified).append(str(path))
+    return complete(args, created=created, modified=modified, data={"license": identifier})

@@ -8,6 +8,7 @@ Quickly is a command-line tool for creating GTK 4 Python application projects.
 - [Templates and generated project layout](templates.md)
 - [Debian packaging](packaging.md)
 - [Local releases](releases.md)
+- [JSON output](json.md)
 - [License selection](licenses.md)
 - [Development plan](plans/readme.md)
 

@@ -7,6 +7,8 @@ Run `quickly --help` to see the available commands.
 - `quickly --help` prints command help.
 - `quickly --version` prints the Quickly version.
 - `quickly --about` prints the version and developer.
+- `--json` requests a structured result. See the [JSON guide](json.md) for
+  fields, exit codes, and interactive command restrictions.
 
 ## Create a project
 

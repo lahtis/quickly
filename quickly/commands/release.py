@@ -9,6 +9,7 @@ from pathlib import Path
 
 from ..errors import QuicklyError
 from ..project import find_project_root, load_project
+from ..results import complete, json_enabled
 from .package import build_deb, build_source_archive, package_config, release_notes
 
 
@@ -81,6 +82,8 @@ def export_commit(root, commit, temporary):
 
 
 def run(args):
+    if json_enabled(args) and not (args.dry_run or args.yes):
+        raise QuicklyError("release with --json requires --dry-run or --yes")
     root = find_project_root()
     project = load_project(root)
     commit = clean_commit(root)
@@ -107,7 +110,9 @@ def run(args):
     for note in notes:
         print(f"  - {note}")
     if args.dry_run:
-        return 0
+        return complete(args, data={"commit": commit, "tag": tag, "version": config.version,
+                                    "planned_outputs": [str(dist / name) for name in names],
+                                    "notes": notes})
     if not args.yes:
         try:
             answer = input("Create these artifacts and tag? [y/N] ")
@@ -115,7 +120,7 @@ def run(args):
             raise QuicklyError("confirmation required; use --yes for noninteractive releases") from error
         if answer.strip().lower() not in ("y", "yes"):
             print("Release cancelled.")
-            return 0
+            return complete(args, message="Release cancelled.")
 
     try:
         with tempfile.TemporaryDirectory() as directory:
@@ -147,4 +152,5 @@ def run(args):
     if result.returncode:
         raise QuicklyError(f"artifacts are in {dist}, but Git tag creation failed: {result.stderr.strip()}")
     print(f"Created release artifacts in {dist} and tagged {tag}.")
-    return 0
+    return complete(args, created=[str(dist / name) for name in names],
+                    data={"commit": commit, "tag": tag, "version": config.version, "notes": notes})

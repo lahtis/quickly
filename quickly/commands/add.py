@@ -7,6 +7,7 @@ from pathlib import Path
 from ..errors import QuicklyError
 from ..project import find_project_root, load_project
 from ..render import check_name, copy_tree, make_variables
+from ..results import complete
 from .license import LICENSE_FILES, mark_generated_files
 
 SNIPPETS_DIR = Path(__file__).resolve().parent.parent / "snippets"
@@ -79,4 +80,10 @@ def run(args):
         print("To open the dialog from your application window:")
         print("  from .about import create_about_dialog")
         print("  create_about_dialog(self).present()")
-    return 0
+    steps = []
+    if args.kind == "window":
+        steps = [f"from .{v['item']}_window import {v['item_class']}Window",
+                 f"{v['item_class']}Window(transient_for=self).present()"]
+    elif args.kind == "about":
+        steps = ["from .about import create_about_dialog", "create_about_dialog(self).present()"]
+    return complete(args, created=[str(path) for path in files], next_steps=steps)

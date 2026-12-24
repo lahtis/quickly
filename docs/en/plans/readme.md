@@ -127,7 +127,7 @@ See the [release guide](../releases.md) for limitations and recovery.
 
 ## Planned across commands: `--json` output
 
-**Status: Next**
+**Status: Complete**
 
 Add an optional `--json` flag to Quickly commands so scripts and other tools
 can read their results from stdout. Without the flag, keep the current human
@@ -168,6 +168,10 @@ Completion criteria
 - Tests parse stdout as JSON and check that diagnostics do not appear in it.
 - Successful and failed commands return matching JSON status and exit codes.
 - Additional fields can be introduced without changing existing result fields.
+
+The [JSON guide](../json.md) documents the implemented result format.
+Commands support opt-in JSON output, with explicit restrictions for interactive
+tutorials and release confirmation. The initial planned phases are complete.
 
 ## Out of scope for the initial plan
 

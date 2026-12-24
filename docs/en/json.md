@@ -1,0 +1,58 @@
+# JSON output
+
+Pass `--json` before the command or after its arguments to receive one JSON
+object on stdout. Without it, output remains intended for a terminal.
+
+```sh
+quickly add about --json
+quickly --json add window settings
+quickly release --dry-run --json
+```
+
+For `quickly run`, put application arguments after `--`. Everything after
+that separator belongs to the application, including `--json`.
+
+## Result format
+
+Every result includes these fields.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `status` | string | `ok` for success or `error` for failure |
+| `message` | string | Human-readable details, including the error when available |
+| `created` | array of strings | Paths created by the command |
+| `modified` | array of strings | Existing paths changed by the command |
+| `next_steps` | array of strings | Suggested actions or integration instructions |
+| `data` | object | Additional command-specific information |
+
+Empty arrays and objects mean no information applies. Paths are absolute.
+`new` reports the project directory in `created`. File-adding commands report
+the individual files. New fields may be added to `data` or the result object.
+Consumers should ignore fields they do not recognize.
+
+For example, an error may look like this.
+
+```json
+{"status":"error","message":"no quickly.json found here or in a parent directory. Run this inside a project created with 'quickly new'.","created":[],"modified":[],"next_steps":[],"data":{}}
+```
+
+Exit code 0 indicates success. A nonzero code indicates failure and corresponds
+to `status: "error"`. Application and editor commands propagate their exit
+codes, with signal termination represented as 128 plus the signal number.
+Output from launched applications, editors, and Cambalache goes to stderr in
+JSON mode. It is not part of the JSON result.
+
+## Command-specific data
+
+- `--version` and `--about` return `version` and, for `--about`, `developer`.
+- `license` returns the selected `license`.
+- `run` and `edit` return `application_exit_code` or `editor_exit_code`.
+  `edit` also returns `files`.
+- `design` returns `project_file` (possibly null) and `process_id`.
+- `release` returns `commit`, `tag`, `version`, and `notes`.
+  A dry run returns `planned_outputs` and leaves `created` empty.
+
+The interactive `tutorial` command rejects `--json` without creating a
+project. Use `quickly new` for noninteractive creation. A JSON release
+requires `--dry-run` or `--yes` to avoid a confirmation prompt.
+`--help --json` returns the help text in `message`.

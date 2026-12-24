@@ -22,6 +22,7 @@ except ModuleNotFoundError:  # Python 3.10
 
 from ..errors import QuicklyError
 from ..project import find_project_root, load_project
+from ..results import complete
 
 
 @dataclass(frozen=True)
@@ -336,10 +337,12 @@ def run(args):
     root = find_project_root()
     project = load_project(root)
     output = build_deb(root, project, args.maintainer)
+    created = [str(output)]
     print(f"Built {output.relative_to(root)}")
     if args.source:
         archive = build_source_archive(root, project, args.maintainer)
+        created.append(str(archive))
         print(f"Built {archive.relative_to(root)}")
     print("Install with:")
     print(f"  sudo apt install ./{output.relative_to(root)}")
-    return 0
+    return complete(args, created=created, next_steps=[f"sudo apt install ./{output.relative_to(root)}"])

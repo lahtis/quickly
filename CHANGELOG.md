@@ -6,6 +6,8 @@ All notable changes to Quickly are recorded here.
 
 ### Added
 
+- Added opt-in `--json` results with structured paths, next steps, errors,
+  command data, and documented exit codes.
 - Added a local `quickly release` workflow with a preview, confirmation,
   committed-source artifacts, and an annotated Git tag.
 - Added `quickly edit` to open project Python and GTK UI sources using

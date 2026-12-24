@@ -7,6 +7,7 @@ from pathlib import Path
 
 from ..errors import QuicklyError
 from ..render import NAME_PATTERN, check_name, copy_tree, make_variables  # noqa: F401
+from ..results import complete
 from .license import LICENSE_FILES, license_text, mark_generated_files, set_project_license
 
 TEMPLATES_DIR = Path(__file__).resolve().parent.parent / "templates"
@@ -77,3 +78,6 @@ def run(args):
     print(f"  cd {project_dir}")
     print("  quickly run      # start the app")
     print("  quickly design   # edit the user interface in Cambalache")
+    return complete(args, created=[str(project_dir.resolve())], next_steps=[
+        f"cd {project_dir}", "quickly run", "quickly design",
+    ])

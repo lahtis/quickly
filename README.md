@@ -16,6 +16,7 @@ quickly run
 
 Use `quickly --help` to list commands, `quickly --version` for the version, and
 `quickly --about` for the version and developer.
+Use `--json` for [machine-readable results](docs/en/json.md).
 
 Run `quickly tutorial` for a guided introduction that creates a sample project.
 
@@ -27,6 +28,7 @@ Run `quickly tutorial` for a guided introduction that creates a sample project.
 - [Templates and generated projects](docs/en/templates.md)
 - [Debian packaging](docs/en/packaging.md)
 - [Local releases](docs/en/releases.md)
+- [JSON output](docs/en/json.md)
 - [Project licenses](docs/en/licenses.md)
 
 ## Project status

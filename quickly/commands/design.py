@@ -3,9 +3,11 @@
 
 import shutil
 import subprocess
+import sys
 
 from ..errors import QuicklyError
 from ..project import find_project_root, load_project
+from ..results import complete, json_enabled
 
 FLATPAK_ID = "ar.xjuan.Cambalache"
 
@@ -81,10 +83,13 @@ def run(args):
 
     # Start Cambalache in the background so the terminal stays free.
     try:
-        process = subprocess.Popen(build_command(launcher, cmb_file), cwd=root, start_new_session=True)
+        options = {"stdout": sys.stderr} if json_enabled(args) else {}
+        process = subprocess.Popen(build_command(launcher, cmb_file), cwd=root, start_new_session=True, **options)
     except OSError as error:
         raise QuicklyError(f"could not start Cambalache: {error}") from error
     status = process.poll()
     if status:
         raise QuicklyError(f"Cambalache exited with status {status}")
-    return 0
+    return complete(args, data={"project_file": str(cmb_file) if cmb_file else None,
+                                "process_id": process.pid},
+                    next_steps=[] if cmb_file else ["Create a Cambalache project in the project directory."])

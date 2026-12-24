@@ -1,0 +1,117 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+import json
+import os
+import shlex
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+
+class JsonCliTest(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.parent = Path(self.temp.name)
+        self.root = self.parent / "my-app"
+        self.env = dict(os.environ, PYTHONPATH=str(Path(__file__).resolve().parents[1]))
+
+    def cli(self, *args, cwd=None, env=None):
+        process = subprocess.run(
+            [sys.executable, "-m", "quickly", *args], cwd=cwd or self.parent,
+            env=env or self.env, capture_output=True, text=True, timeout=15,
+        )
+        result = json.loads(process.stdout)
+        self.assertEqual(result["status"], "ok" if process.returncode == 0 else "error")
+        for field in ("created", "modified", "next_steps"):
+            self.assertIsInstance(result[field], list)
+        return process, result
+
+    def create(self):
+        process, result = self.cli("new", "ubuntu-application", "my-app", "--no-git", "--json")
+        self.assertEqual(process.returncode, 0, process.stderr)
+        self.assertEqual(result["created"], [str(self.root)])
+
+    def test_create_add_and_errors(self):
+        self.create()
+        process, result = self.cli("--json", "add", "about", cwd=self.root)
+        self.assertEqual(process.returncode, 0)
+        self.assertEqual(len(result["created"]), 2)
+        self.assertTrue(result["next_steps"])
+        process, result = self.cli("add", "about", "--json", cwd=self.root)
+        self.assertNotEqual(process.returncode, 0)
+        self.assertIn("overwrite", result["message"])
+        process, result = self.cli("unknown", "--json")
+        self.assertNotEqual(process.returncode, 0)
+        self.assertIn("invalid choice", result["message"])
+
+    def test_help_version_and_interactive_command(self):
+        self.assertIn("version", self.cli("--version", "--json")[1]["data"])
+        self.assertIn("usage:", self.cli("add", "--help", "--json")[1]["message"])
+        process, result = self.cli("tutorial", "--json")
+        self.assertNotEqual(process.returncode, 0)
+        self.assertIn("interactive", result["message"])
+        self.assertFalse(any(self.parent.iterdir()))
+
+    def test_application_output_and_exit_code(self):
+        self.create()
+        (self.root / "my_app/__main__.py").write_text(
+            "import sys\nprint('application output')\nsys.exit(4)\n"
+        )
+        process, result = self.cli("run", "--json", "--", "--json", cwd=self.root)
+        self.assertEqual(process.returncode, 4)
+        self.assertEqual(result["data"]["application_exit_code"], 4)
+        self.assertIn("application output", process.stderr)
+
+    def test_editor_output_and_license(self):
+        self.create()
+        editor = shlex.join([sys.executable, "-c", "print('editor output')"])
+        process, result = self.cli("edit", "--json", cwd=self.root, env=dict(self.env, EDITOR=editor))
+        self.assertEqual(process.returncode, 0)
+        self.assertTrue(result["data"]["files"])
+        self.assertIn("editor output", process.stderr)
+        process, result = self.cli("license", "MIT", "--json", cwd=self.root)
+        self.assertEqual(process.returncode, 0)
+        self.assertIn(str(self.root / "LICENSE"), result["created"])
+        self.assertIn(str(self.root / "quickly.json"), result["modified"])
+
+    def test_design_keeps_launcher_output_out_of_json(self):
+        self.create()
+        executable = self.parent / "cambalache"
+        executable.write_text("#!/bin/sh\necho launcher-output\n")
+        executable.chmod(0o755)
+        env = dict(self.env, PATH=str(self.parent) + os.pathsep + self.env.get("PATH", ""))
+        process, result = self.cli("design", "--json", cwd=self.root, env=env)
+        self.assertEqual(process.returncode, 0)
+        self.assertIsNone(result["data"]["project_file"])
+        self.assertTrue(result["next_steps"])
+        self.assertIn("launcher-output", process.stderr)
+
+    @unittest.skipUnless(shutil.which("git") and shutil.which("dpkg-deb"), "git and dpkg-deb required")
+    def test_package_and_release_preview(self):
+        self.create()
+        def git(*args):
+            subprocess.run(["git", *args], cwd=self.root, env=self.env, check=True, capture_output=True)
+        git("init", "-q")
+        git("config", "user.name", "Example Developer")
+        git("config", "user.email", "dev@example.com")
+        git("config", "commit.gpgsign", "false")
+        git("config", "tag.gpgsign", "false")
+        git("add", ".")
+        git("commit", "-qm", "Initial")
+        process, result = self.cli("release", "--json", cwd=self.root)
+        self.assertNotEqual(process.returncode, 0)
+        self.assertIn("--yes", result["message"])
+        process, result = self.cli("release", "--dry-run", "--json", cwd=self.root)
+        self.assertEqual(process.returncode, 0)
+        self.assertFalse(result["created"])
+        self.assertEqual(len(result["data"]["planned_outputs"]), 2)
+        process, result = self.cli("release", "--yes", "--json", cwd=self.root)
+        self.assertEqual(process.returncode, 0, process.stderr)
+        self.assertEqual(result["data"]["tag"], "v0.1.0")
+        self.assertEqual(len(result["created"]), 2)
+        process, result = self.cli("package", "--source", "--json", cwd=self.root)
+        self.assertEqual(process.returncode, 0, process.stderr)
+        self.assertEqual(len(result["created"]), 2)

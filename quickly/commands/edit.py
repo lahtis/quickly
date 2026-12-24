@@ -5,10 +5,12 @@ import os
 import shlex
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 from ..errors import QuicklyError
 from ..project import find_project_root
+from ..results import complete, json_enabled
 
 SOURCE_SUFFIXES = {".py", ".ui"}
 EXCLUDED_DIRECTORIES = {"__pycache__", "build", "dist", "venv"}
@@ -58,7 +60,11 @@ def run(args):
     if not files:
         raise QuicklyError("no Python or GTK UI source files found in the project")
     try:
-        result = subprocess.run([*command, *map(str, files)], cwd=root, check=False)
+        options = {"stdout": sys.stderr} if json_enabled(args) else {}
+        result = subprocess.run([*command, *map(str, files)], cwd=root, check=False, **options)
     except OSError as error:
         raise QuicklyError(f"cannot start EDITOR: {error}") from error
-    return result.returncode if result.returncode >= 0 else 128 - result.returncode
+    status = result.returncode
+    return complete(args, exit_code=status if status >= 0 else 128 - status,
+                    message="" if status == 0 else f"Editor exited with status {status}.",
+                    data={"editor_exit_code": status, "files": [str(path) for path in files]})

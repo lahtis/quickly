@@ -9,6 +9,7 @@ from pathlib import Path
 from ..errors import QuicklyError
 from ..project import load_project
 from ..render import check_name
+from ..results import json_enabled
 from .license import LICENSE_FILES, license_text
 from .new import NO_LICENSE, create_project
 from .run import build_command
@@ -89,6 +90,8 @@ def show_step(step, project, package):
 
 
 def run(args):
+    if json_enabled(args):
+        raise QuicklyError("the interactive tutorial does not support --json; use quickly new instead")
     project = None
     try:
         print("Welcome to the Quickly tutorial.")
