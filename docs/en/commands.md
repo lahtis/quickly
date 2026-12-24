@@ -30,8 +30,10 @@ that choice explicit.
 Run these commands from inside a Quickly project or one of its subdirectories:
 
 - `quickly run [-- APP_ARGS...]` starts the application with Python.
-- `quickly design` opens the project in Cambalache. If no `.cmb` file exists,
-  Quickly prints instructions for creating one with the generated UI file.
+- `quickly design` opens the project in Cambalache. It searches the project
+  directory and its subdirectories for `.cmb` files, preferring the closest
+  file and then alphabetical path order. If none exists, Quickly prints
+  instructions for creating one with the generated UI file.
 - `quickly add window NAME` creates a window class and GtkBuilder UI file from
   the template snippet. The new window must be connected to the application in
   code by the developer.

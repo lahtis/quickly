@@ -36,8 +36,11 @@ def find_cambalache():
 
 
 def find_cambalache_project(root):
-    """Return the first *.cmb file in the project root, or None."""
-    files = sorted(root.glob("*.cmb"))
+    """Return the nearest *.cmb file, ordered by path, or None."""
+    files = sorted(
+        (path for path in root.rglob("*.cmb") if path.is_file()),
+        key=lambda path: (len(path.relative_to(root).parts), path.relative_to(root).as_posix()),
+    )
     return files[0] if files else None
 
 

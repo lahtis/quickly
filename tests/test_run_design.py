@@ -61,6 +61,16 @@ class ProjectTest(unittest.TestCase):
         self.assertEqual(cmb.name, "my-app.cmb")
         self.assertEqual(design.build_command(["cambalache"], cmb), ["cambalache", str(cmb)])
 
+    def test_design_finds_nested_cmb_and_prefers_root(self):
+        ui = self.root / "ui"
+        ui.mkdir()
+        nested = ui / "project.cmb"
+        nested.write_text("<cambalache-project/>")
+        self.assertEqual(design.find_cambalache_project(self.root), nested)
+        root_file = self.root / "project.cmb"
+        root_file.write_text("<cambalache-project/>")
+        self.assertEqual(design.find_cambalache_project(self.root), root_file)
+
 
 class FindCambalacheTest(unittest.TestCase):
     def test_native_binary_first(self):

@@ -22,6 +22,7 @@ All notable changes to Quickly are recorded here.
 
 ### Changed
 
+- Search project subdirectories for Cambalache `.cmb` files when running `quickly design`.
 - Generated projects now have no license selected by default; `--license` or `quickly license` selects project terms explicitly.
 - Configure the package version from `quickly/_versio.py` so it has one source of truth.
 - Reference the GPL license file using metadata syntax supported by the declared setuptools minimum.
