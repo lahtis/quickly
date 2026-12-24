@@ -6,6 +6,8 @@ All notable changes to Quickly are recorded here.
 
 ### Added
 
+- Added `quickly edit` to open project Python and GTK UI sources using
+  the configured `EDITOR` command.
 - Added the optional `quickly add about` GTK dialog snippet and documented
   feature snippet conventions.
 - Added configurable Debian package metadata, packaged changelogs and license documents, and the `quickly package --source` archive option.

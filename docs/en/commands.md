@@ -30,6 +30,11 @@ that choice explicit.
 Run these commands from inside a Quickly project or one of its subdirectories:
 
 - `quickly run [-- APP_ARGS...]` starts the application with Python.
+- `quickly edit` opens Python and GTK UI source files in the command specified
+  by `EDITOR`. For example, run `EDITOR="code --wait" quickly edit` if
+  Visual Studio Code is installed. Quoted arguments are supported. The command
+  runs without a shell and returns the editor's exit code. Hidden directories,
+  build outputs, and Python cache directories are skipped.
 - `quickly design` opens the project in Cambalache. It searches the project
   directory and its subdirectories for `.cmb` files, preferring the closest
   file and then alphabetical path order. If none exists, Quickly prints

@@ -91,7 +91,7 @@ Preferences and localization scaffolding can be considered as later features.
 
 ## Phase 4: editor convenience
 
-**Status: Next**
+**Status: Complete**
 
 Add `quickly edit` as a small convenience command that opens the current
 project's source files in the user's editor. Respect the `EDITOR`
@@ -104,9 +104,13 @@ Completion criteria:
 - It opens the project source files with the configured editor.
 - Missing or invalid editor configuration produces actionable help.
 
+`quickly edit` opens Python and GTK UI sources from the project root using
+`EDITOR`. It parses arguments without a shell, skips generated directories,
+and reports editor launch failures and exit codes.
+
 ## Phase 5: release workflow
 
-**Status: Planned**
+**Status: Next**
 
 After package metadata and version handling are reliable, consider a local
 `quickly release` command that prepares a release package and source archive
