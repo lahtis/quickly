@@ -6,6 +6,8 @@ All notable changes to Quickly are recorded here.
 
 ### Added
 
+- Added `quickly share ppa` and `quickly share --ppa` for confirmed
+  Launchpad source-package uploads, with local previews and JSON results.
 - Expanded Git initialization and first-commit documentation, including
   `--no-git` and recovery instructions.
 - Verify Git initialization for `quickly new` and document the existing

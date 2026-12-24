@@ -175,7 +175,7 @@ tutorials and release confirmation. The initial planned phases are complete.
 
 ## Phase 6: PPA publishing
 
-**Status: Next**
+**Status: Complete**
 
 Add a local-to-Launchpad publishing workflow through `quickly share`. Support
 Ubuntu Personal Package Archives first and leave room for additional publishing
@@ -247,9 +247,13 @@ Completion criteria
   missing tools, and failed uploads using a simulated uploader.
 - No automated test uploads a package to Launchpad.
 
+The [PPA guide](../ppa.md) documents `quickly share`, configuration, and
+recovery. Source and binary builds are verified locally. Upload tests use
+simulated signing and upload tools.
+
 ## Phase 7: Git save convenience
 
-**Status: Planned**
+**Status: Next**
 
 Bring the familiar `quickly save "commit message"` workflow to Git. Implement
 it as a small wrapper around `git add -A` followed by

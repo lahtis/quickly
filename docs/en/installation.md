@@ -41,3 +41,6 @@ flatpak install flathub ar.xjuan.Cambalache
 
 `quickly package` builds a Debian package and requires `dpkg-deb`, so run it on
 Debian or Ubuntu.
+
+For Launchpad publishing, install the additional tools listed in the
+[PPA guide](ppa.md).

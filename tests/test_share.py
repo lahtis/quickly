@@ -1,0 +1,146 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+import contextlib
+import io
+import json
+import os
+import shutil
+import subprocess
+import tarfile
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+from quickly.cli import main
+from quickly.commands.new import create_project
+from quickly.commands.release import clean_commit
+from quickly.commands.share import build_source_package, ppa_config, write_orig_archive
+from quickly.errors import QuicklyError
+from quickly.project import load_project
+
+
+@unittest.skipUnless(shutil.which("git"), "git is required")
+class ShareTest(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.parent = Path(self.temp.name)
+        self.root = create_project("ubuntu-application", "my-app", self.parent, use_git=False)
+        config = self.root / "pyproject.toml"
+        with config.open("a") as stream:
+            stream.write('\n[tool.quickly.share.ppa]\nname = "example/my-ppa"\ndistribution = "noble"\n')
+        for args in (
+            ("init", "-q"), ("config", "user.name", "Example Developer"),
+            ("config", "user.email", "dev@example.com"), ("config", "commit.gpgsign", "false"),
+            ("add", "."), ("commit", "-qm", "Initial"),
+        ):
+            subprocess.run(["git", *args], cwd=self.root, check=True, capture_output=True)
+        previous = Path.cwd()
+        os.chdir(self.root)
+        self.addCleanup(os.chdir, previous)
+
+    def cli(self, *args):
+        with contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(io.StringIO()):
+            code = main(["share", *args, "--json"])
+        return code, json.loads(out.getvalue())
+
+    def fake_tools(self, fail=False):
+        directory = self.parent / "bin"
+        directory.mkdir()
+        for name, body in (
+            ("debsign", "exit 0"),
+            ("dput", "exit 1" if fail else f"touch '{self.parent / 'uploaded'}'"),
+        ):
+            path = directory / name
+            path.write_text(f"#!/bin/sh\n{body}\n")
+            path.chmod(0o755)
+        return dict(os.environ, PATH=str(directory) + os.pathsep + os.environ["PATH"])
+
+    def test_preview_aliases_and_overrides(self):
+        first = self.cli("ppa", "--dry-run")
+        second = self.cli("--ppa", "--dry-run")
+        self.assertEqual(first, second)
+        self.assertEqual(first[1]["data"]["target"], "example/my-ppa")
+        code, result = self.cli("ppa", "--ppa", "team/other", "--distribution", "jammy",
+                                "--package-version", "0.1.0-0ppa2")
+        self.assertEqual(code, 1)
+        code, result = self.cli("ppa", "--dry-run", "--ppa", "team/other",
+                                "--distribution", "jammy", "--package-version", "0.1.0-0ppa2")
+        self.assertEqual(code, 0)
+        self.assertEqual(result["data"]["version"], "0.1.0-0ppa2")
+        self.assertEqual(result["data"]["target"], "team/other")
+        self.assertFalse((self.root / "dist").exists())
+
+    def test_confirmation_and_validation(self):
+        self.assertEqual(self.cli("ppa")[0], 1)
+        self.assertEqual(self.cli("other", "--ppa", "--dry-run")[0], 1)
+        self.assertEqual(self.cli("ppa", "--dry-run", "--ppa", "bad")[0], 1)
+        self.assertEqual(self.cli("ppa", "--dry-run", "--package-version", "9.0-1")[0], 1)
+        (self.root / "untracked").touch()
+        self.assertIn("not clean", self.cli("ppa", "--dry-run")[1]["message"])
+
+    def test_cancel_does_not_build_or_upload(self):
+        with patch("quickly.commands.share.shutil.which", return_value="/usr/bin/tool"), \
+             patch("builtins.input", return_value="n"), patch("quickly.commands.share.build_source_package") as build, \
+             contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(main(["share", "ppa"]), 0)
+        build.assert_not_called()
+        self.assertFalse((self.root / "dist").exists())
+
+    def test_missing_upload_tool_is_reported(self):
+        which = shutil.which
+        with patch("quickly.commands.share.shutil.which",
+                   side_effect=lambda name: None if name == "dput" else which(name)):
+            code, result = self.cli("ppa", "--yes")
+        self.assertEqual(code, 1)
+        self.assertIn("dput", result["message"])
+        self.assertFalse((self.root / "dist").exists())
+
+    def test_orig_archive_metadata_is_reproducible(self):
+        source = self.parent / "file"
+        source.write_text("same content")
+        outputs = []
+        for timestamp in (100, 200):
+            os.utime(source, (timestamp, timestamp))
+            archive = self.parent / f"input-{timestamp}.tar.gz"
+            with tarfile.open(archive, "w:gz") as stream:
+                stream.add(source, arcname="app/file")
+            output = self.parent / f"output-{timestamp}.tar.gz"
+            write_orig_archive(archive, output)
+            outputs.append(output.read_bytes())
+        self.assertEqual(*outputs)
+
+    @unittest.skipUnless(shutil.which("dpkg-buildpackage") and shutil.which("dh"), "Debian build tools required")
+    def test_real_source_package(self):
+        args = SimpleNamespace(ppa="", distribution=None, package_version=None,
+                               signing_key=None, maintainer=None)
+        project = load_project(self.root)
+        config = ppa_config(self.root, project, args)
+        with tempfile.TemporaryDirectory() as directory:
+            files, changes = build_source_package(
+                self.root, project, config, Path(directory), clean_commit(self.root)
+            )
+            self.assertTrue(changes.is_file())
+            self.assertTrue(any(path.suffix == ".dsc" for path in files))
+            self.assertTrue(any(path.name.endswith(".orig.tar.gz") for path in files))
+            self.assertTrue(any(path.name.endswith(".debian.tar.xz") for path in files))
+            self.assertIn("noble", changes.read_text())
+            self.assertIn(".orig.tar.gz", changes.read_text())
+
+    @unittest.skipUnless(shutil.which("dpkg-buildpackage") and shutil.which("dh"), "Debian build tools required")
+    def test_simulated_upload_and_failure(self):
+        env = self.fake_tools()
+        with patch.dict(os.environ, env, clear=True):
+            code, result = self.cli("ppa", "--yes")
+        self.assertEqual(code, 0, result)
+        self.assertEqual(result["data"]["upload_state"], "uploaded")
+        self.assertTrue((self.parent / "uploaded").exists())
+        self.assertTrue(all(Path(path).is_file() for path in result["created"]))
+        # A second version uses the failing simulated uploader.
+        (self.parent / "bin/dput").write_text("#!/bin/sh\nexit 1\n")
+        with patch.dict(os.environ, env, clear=True):
+            code, result = self.cli("ppa", "--yes", "--package-version", "0.1.0-0ppa2")
+        self.assertEqual(code, 1)
+        self.assertEqual(result["data"]["upload_state"], "failed")
+        self.assertTrue(all(Path(path).is_file() for path in result["created"]))

@@ -61,3 +61,6 @@ Run these commands from inside a Quickly project or one of its subdirectories:
 - `quickly release [--dry-run] [--yes] [--tag NAME] [--maintainer 'Name <email>']`
   previews or creates local release artifacts and an annotated Git tag.
   See the [release guide](releases.md) for requirements and confirmation.
+- `quickly share ppa [--dry-run] [--yes]` prepares and uploads a source package
+  to the configured Launchpad PPA. `quickly share --ppa` is equivalent.
+  See the [PPA guide](ppa.md) for configuration, signing, and recovery.

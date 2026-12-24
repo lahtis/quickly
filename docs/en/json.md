@@ -51,6 +51,10 @@ JSON mode. It is not part of the JSON result.
 - `design` returns `project_file` (possibly null) and `process_id`.
 - `release` returns `commit`, `tag`, `version`, and `notes`.
   A dry run returns `planned_outputs` and leaves `created` empty.
+- `share` returns the PPA `target`, `distribution`, `version`, `commit`,
+  `ppa_url`, `output_directory`, and `upload_state`. States include
+  `preview`, `uploaded`, and `failed`. Failed uploads may leave artifacts
+  listed in `created`.
 
 The interactive `tutorial` command rejects `--json` without creating a
 project. Use `quickly new` for noninteractive creation. A JSON release

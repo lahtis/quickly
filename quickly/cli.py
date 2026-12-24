@@ -8,7 +8,7 @@ import json
 import sys
 
 from . import __developer__, __version__
-from .commands import add, design, edit, license, new, package, release, run, tutorial
+from .commands import add, design, edit, license, new, package, release, run, share, tutorial
 from .errors import QuicklyError
 from .results import CommandResult
 
@@ -33,6 +33,7 @@ def build_parser():
     add.register(subparsers)
     package.register(subparsers)
     release.register(subparsers)
+    share.register(subparsers)
     license.register(subparsers)
     tutorial.register(subparsers)
 
