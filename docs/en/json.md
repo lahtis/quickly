@@ -57,6 +57,8 @@ JSON mode. It is not part of the JSON result.
   listed in `created`.
 
 The interactive `tutorial` command rejects `--json` without creating a
-project. Use `quickly new` for noninteractive creation. A JSON release
+project. It returns `status: "error"` and the message
+`tutorial does not support --json in interactive mode`. Use `quickly new`
+for noninteractive creation. A JSON release
 requires `--dry-run` or `--yes` to avoid a confirmation prompt.
 `--help --json` returns the help text in `message`.

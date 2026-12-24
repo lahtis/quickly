@@ -52,7 +52,7 @@ class JsonCliTest(unittest.TestCase):
         self.assertIn("usage:", self.cli("add", "--help", "--json")[1]["message"])
         process, result = self.cli("tutorial", "--json")
         self.assertNotEqual(process.returncode, 0)
-        self.assertIn("interactive", result["message"])
+        self.assertEqual(result["message"], "tutorial does not support --json in interactive mode")
         self.assertFalse(any(self.parent.iterdir()))
 
     def test_application_output_and_exit_code(self):

@@ -14,6 +14,7 @@ links in the exported snapshot are currently unsupported.
 
 Install the Debian packaging tools, debhelper, devscripts, and dput. The command
 uses `dpkg-buildpackage`, `dpkg-source`, `dh`, `make`, `debsign`, and `dput`.
+If dput is missing, install it with `sudo apt install dput`.
 The uploader needs a Launchpad account with permission to upload to the PPA
 and an OpenPGP signing identity registered with that account. See the
 [Launchpad upload guide](https://ubuntu.com/docs/launchpad/user/how-to/packaging/ppa-package-upload/).
@@ -59,7 +60,8 @@ authorized automation. JSON uploads require `--yes`; previews can use
 
 The source package is built in a temporary directory. The source tarball,
 Debian packaging archive, `.dsc`, and source `.changes` are retained under
-`dist/ppa/`. Quickly signs the source changes with `debsign` and sends them
+`dist/ppa/` using Debian source format `3.0 (quilt)`. Quickly signs the source
+changes with `debsign` and sends them
 with `dput`. Existing output directories are never overwritten.
 
 ## Recover from failure

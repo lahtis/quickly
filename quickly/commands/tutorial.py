@@ -91,7 +91,7 @@ def show_step(step, project, package):
 
 def run(args):
     if json_enabled(args):
-        raise QuicklyError("the interactive tutorial does not support --json; use quickly new instead")
+        raise QuicklyError("tutorial does not support --json in interactive mode")
     project = None
     try:
         print("Welcome to the Quickly tutorial.")

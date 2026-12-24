@@ -123,6 +123,7 @@ target and its authentication flow.
 `quickly release` previews a clean Git commit, builds the Debian package and
 source archive from its snapshot, and creates an annotated tag after
 confirmation. It supports `--dry-run`, `--yes`, and a custom tag name.
+An unclean working tree stops the command before the preview or build.
 See the [release guide](../releases.md) for limitations and recovery.
 
 ## Planned across commands: `--json` output
@@ -155,9 +156,10 @@ on failure. Exit with code 0 on success and a nonzero code on failure. Keep
 existing field names and types stable when adding fields such as `warnings`
 and `requires_restart`.
 
-Consider how interactive commands such as `tutorial` should behave with
-`--json`. Define whether they support a noninteractive mode or report that the
-combination is unavailable. Avoid mixing prompts with JSON on stdout.
+`tutorial` does not support `--json` in interactive mode. It returns an
+error with the message `tutorial does not support --json in interactive mode`
+before creating a project or prompting. Use `new` for noninteractive creation.
+Avoid mixing prompts with JSON on stdout.
 
 Completion criteria
 
@@ -205,8 +207,8 @@ and `debian/source/format`. Reuse the project metadata and dependency
 configuration from Phase 2. Derive build dependencies and installation rules
 from the application layout and document any additional configuration.
 
-Choose and document a Debian source format. For a non-native package, produce
-the matching upstream tarball and Debian packaging archive. Use the target
+Use Debian source format `3.0 (quilt)`, recorded in `debian/source/format`.
+Produce the matching upstream tarball and Debian packaging archive. Use the target
 Ubuntu codename in the changelog and a valid, configurable package version.
 Build the source `.dsc` and `_source.changes` with Debian packaging tools.
 Prepare from a clean Git commit, honoring the project's source exclusions and
@@ -225,6 +227,8 @@ signing or upload failures with actionable messages. Never silently choose
 another PPA or upload to the primary Ubuntu archive. Report the PPA URL and
 distinguish a successful upload from a completed Launchpad build or publication.
 Leave generated artifacts available for inspection when upload fails.
+If `dput` is missing, report
+`dput not found. Install it with: sudo apt install dput`.
 
 ### 6.4: documentation and verification
 
@@ -283,6 +287,10 @@ Completion criteria
 - The example command creates a commit containing the project's changes.
 - The command works from project subdirectories and preserves the message.
 - Missing Git identity, staging failures, and commit failures are reported.
+- When Git identity is missing, show the commands
+  `git config user.name "Your Name"` and
+  `git config user.email "you@example.com"` as examples to replace with the
+  user's own details. Explain that staged changes may remain after failure.
 - Tests use temporary repositories and cover additions, deletions, clean trees,
   failure handling, and JSON output.
 - The command reference explains staging behavior and the changelog records
