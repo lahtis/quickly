@@ -6,6 +6,8 @@ All notable changes to Quickly are recorded here.
 
 ### Added
 
+- Document the user template directory spelling and installation commands.
+
 - Discover user templates and snippets automatically under the XDG
   configuration directory, defaulting to `~/.config/quickly/`.
 

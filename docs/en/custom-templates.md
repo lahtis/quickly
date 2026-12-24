@@ -6,6 +6,10 @@ Quickly automatically discovers user templates in
 path, Quickly uses `$XDG_CONFIG_HOME/quickly/` instead. No environment
 setting is needed for this location.
 
+The directory is named `templates` (with an `l`). The misspelling
+`tempates` is not recognized. Put each template in its own named directory,
+for example `~/.config/quickly/templates/my-template/quickly.json`.
+
 Quickly also discovers bundled templates and collections listed in
 `QUICKLY_TEMPLATE_PATH`. Each entry must be an existing absolute directory
 containing `templates/` and optionally `snippets/`. Separate multiple entries
@@ -16,6 +20,18 @@ collections you trust.
 The repository includes a working [example collection](../../examples/custom-templates).
 To install the example in the default user directory from the repository root,
 copy its directories into `~/.config/quickly/` (or the corresponding XDG path).
+For the default location, run
+
+```bash
+mkdir -p ~/.config/quickly/templates ~/.config/quickly/snippets
+cp -R examples/custom-templates/templates/console-example ~/.config/quickly/templates/
+cp -R examples/custom-templates/snippets/console-example ~/.config/quickly/snippets/
+quickly new console-example my-app
+```
+
+If `XDG_CONFIG_HOME` is set to an absolute path, replace `~/.config` in
+these commands with that directory.
+
 For a temporary example without copying, try
 
 ```bash
