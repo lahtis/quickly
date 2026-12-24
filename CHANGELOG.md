@@ -9,6 +9,7 @@ All notable changes to Quickly are recorded here.
 - Added a plan for optional machine-readable `--json` command output.
 - Clarified CLI compatibility requirements for the planned `--json` flag.
 - Documented AI tool integration as a goal for planned JSON output.
+- Added structured result fields, error status, and exit codes to the JSON output plan.
 - Added the guided `quickly tutorial` command with temporary and chosen project locations, license selection, and project copying.
 - Added source and template SPDX notices, a documented license boundary, and an explicit `--license none` choice.
 - Updated Debian copyright metadata and the development plan to describe the template permission.

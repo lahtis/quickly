@@ -127,6 +127,12 @@ return valid JSON with documented fields for its results. Keep diagnostic
 messages on stderr when JSON output is selected. Document how errors and exit
 codes are represented so callers can handle failures consistently.
 
+Use a structured result with `status`, `created`, `modified`, and `next_steps`
+where applicable. Return `status: "error"` and a `message` in the JSON result
+on failure. Exit with code 0 on success and a nonzero code on failure. Keep
+existing field names and types stable when adding fields such as `warnings`
+and `requires_restart`.
+
 Consider how interactive commands such as `tutorial` should behave with
 `--json`. Define whether they support a noninteractive mode or report that the
 combination is unavailable. Avoid mixing prompts with JSON on stdout.
@@ -138,6 +144,8 @@ Completion criteria
 - Existing command forms continue to work with and without `--json`.
 - Documentation describes result fields, errors, and exit codes.
 - Tests parse stdout as JSON and check that diagnostics do not appear in it.
+- Successful and failed commands return matching JSON status and exit codes.
+- Additional fields can be introduced without changing existing result fields.
 
 ## Out of scope for the initial plan
 
