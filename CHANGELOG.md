@@ -4,6 +4,8 @@ All notable changes to Quickly are recorded here.
 
 ## Unreleased
 
+## [0.2.0] - 2026-12-25
+
 ### Fixed
 
 - Mark the GitHub Actions workspace as a safe Git directory in the Debian
