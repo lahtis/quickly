@@ -693,6 +693,12 @@ by the same author as Quickly.
 - **Scanning belongs to SHL.** SHL's own scanner recognizes `_()`, `gettext()`,
   `ngettext()` etc. Quickly only wires the library in; it does not implement
   scanning.
+- **Validate before publishing snippet:** test end-to-end with a real generated
+  GTK app (source run + packaged run), especially string extraction/translation
+  behavior for Python and UI files. Shared SHL/Quickly authorship is an
+  advantage here: if needed, SHL's scanner can be extended to support
+  Cambalache/GtkBuilder `.ui` files directly, but that belongs in SHL (not
+  Quickly core) and must remain explicit in docs.
 
 ### Friction list (kitkalista)
 

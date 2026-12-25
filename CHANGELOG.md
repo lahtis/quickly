@@ -30,6 +30,8 @@ All notable changes to Quickly are recorded here.
   an explicit `--engine=shl` selection.
 - Document Phase 17 SHL integration constraints (library-level integration, no
   SHL i18n build commands, JSON locale data packaging).
+- Note Phase 17 validation need and the possibility of extending SHL's scanner
+  for GtkBuilder `.ui` files in SHL itself.
 
 ### Changed
 
