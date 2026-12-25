@@ -9,8 +9,8 @@ All notable changes to Quickly are recorded here.
 - Add `scripts/publish-ppa.sh` to build signed source packages for multiple
   Ubuntu series and optionally upload them to a Launchpad PPA.
 - Reuse one original source tarball across series in `scripts/publish-ppa.sh`
-  and add `--no-orig`/`--include-orig` to avoid Launchpad orig-content
-  mismatches.
+  and add `--no-orig`/`--include-orig`/`--orig-file` to avoid Launchpad
+  orig-content mismatches.
 
 ### Changed
 

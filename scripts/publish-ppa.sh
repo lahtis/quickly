@@ -15,6 +15,7 @@ Options:
   --key KEYID           GPG key ID to pass to dpkg-buildpackage (-kKEYID).
   --include-orig        Include original source tarball for all series (-sa).
   --no-orig             Do not include original source tarball (-sd), use when orig is already in PPA.
+  --orig-file PATH      Use this existing orig tarball instead of generating one.
   --upload              Upload each built _source.changes with dput.
   --dry-run             Show actions without building or uploading.
   -h, --help            Show this help.
@@ -29,6 +30,7 @@ series_raw=""
 version_suffix="ppa1"
 key_id=""
 orig_mode="auto"
+orig_file=""
 upload=0
 dry_run=0
 
@@ -57,6 +59,10 @@ while [[ $# -gt 0 ]]; do
         --no-orig)
             orig_mode="sd"
             shift
+            ;;
+        --orig-file)
+            orig_file="${2:-}"
+            shift 2
             ;;
         --upload)
             upload=1
@@ -123,12 +129,20 @@ fi
 orig_work="$(mktemp -d)"
 cleanup_orig() { rm -rf "$orig_work"; }
 trap cleanup_orig EXIT
-orig_source_dir="quickly-$version"
-mkdir -p "$orig_work/$orig_source_dir"
-git archive HEAD | tar -x -C "$orig_work/$orig_source_dir"
-tar -C "$orig_work" --exclude="$orig_source_dir/debian" -czf \
-    "$orig_work/quickly_${version}.orig.tar.gz" "$orig_source_dir"
-rm -rf "$orig_work/$orig_source_dir"
+if [[ -n "$orig_file" ]]; then
+    if [[ ! -f "$orig_file" ]]; then
+        echo "Orig file not found: $orig_file" >&2
+        exit 1
+    fi
+    cp "$orig_file" "$orig_work/quickly_${version}.orig.tar.gz"
+else
+    orig_source_dir="quickly-$version"
+    mkdir -p "$orig_work/$orig_source_dir"
+    git archive HEAD | tar -x -C "$orig_work/$orig_source_dir"
+    tar -C "$orig_work" --exclude="$orig_source_dir/debian" -czf \
+        "$orig_work/quickly_${version}.orig.tar.gz" "$orig_source_dir"
+    rm -rf "$orig_work/$orig_source_dir"
+fi
 
 declare -a built_changes=()
 first_series=1
