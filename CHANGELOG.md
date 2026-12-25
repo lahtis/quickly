@@ -22,6 +22,7 @@ All notable changes to Quickly are recorded here.
   `docs/en/quickly-release.md`.
 - Add Phase 14 plan for src-layout generated projects.
 - Add Phase 15 plan for optional windows and localization in generated apps.
+- Detail Phase 15 plan with localization scaffold and packaging steps.
 
 ### Changed
 

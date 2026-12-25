@@ -530,23 +530,66 @@ Completion criteria
 
 **Status: Next**
 
-Add support for generating optional windows and localization files in the
-`ubuntu-application` template.
+Add optional windows and localization scaffolding to the generated
+`ubuntu-application` template. The goal is a ready-to-extend app with common
+windows and a working translation layout, without forcing app-specific content.
 
-Plan details to define before implementation:
+### 15.1: scope and UX decisions
 
-- Which optional windows are included by default vs. added on demand.
-- Localization file layout and format (for example gettext/PO files) and how
-  generated code loads translations.
-- Template, snippet, and schema/version updates required.
-- Command behavior (`quickly new`, `quickly add`, packaging) and tests/docs.
+- Decide which windows are generated for `quickly new` by default (candidate:
+  main window + About dialog; Preferences window only if it has a minimal,
+  useful placeholder).
+- Keep `quickly add window <name>` for custom windows. Decide whether `quickly
+  add about` / `quickly add preferences` remain as commands for older or
+  minimal projects.
+- Define the default locale/domain name (project/package name) and where
+  translation files live in the source tree.
+
+### 15.2: localization scaffold
+
+- Add gettext-compatible scaffolding to generated projects:
+  - `po/POTFILES` (or equivalent source list), `po/LINGUAS`, `po/<domain>.pot`
+    placeholder/workflow as appropriate.
+  - Python/UI string marking convention (`_()` / translatable GtkBuilder
+    strings) documented for the template.
+- Initialize localization at startup (bind text domain / locale directory) with
+  a layout that works both from source (`quickly run`) and when installed.
+- Keep the implementation dependency-light (standard library `gettext` +
+  GTK/GObject conventions).
+
+### 15.3: template and command changes
+
+- Update `quickly/templates/ubuntu-application/` to include the selected
+  default windows and localization files.
+- Update snippets/`quickly add` so generated windows use the same i18n
+  conventions.
+- Bump template version / schema metadata as needed and keep legacy project
+  fallback behavior unchanged.
+
+### 15.4: packaging and runtime
+
+- Ensure `quickly package` and `quickly share` install locale/catalog files to
+  the correct system location.
+- Ensure desktop/UI assets referenced by optional windows are included in
+  package data.
+- Verify source runs (`quickly run`) find local translations without install.
+
+### 15.5: tests and documentation
+
+- Add tests for generated file tree, i18n initialization hooks, and packaging of
+  locale assets.
+- Update docs (`docs/en/templates.md`, commands docs, tutorial/man page if
+  affected) with the new default layout and localization workflow.
+- Add changelog entry when implemented.
 
 Completion criteria
 
-- The selected optional windows are generated and wired consistently.
-- Localization files are generated with the chosen layout and documented.
-- Packaging and runtime behavior include the generated localization assets.
-- Tests and documentation cover the new behavior.
+- New projects include the selected optional windows and localization scaffold
+  by default.
+- Generated code and UI strings follow the documented localization convention.
+- `quickly run`, `quickly package`, and `quickly share` handle the new assets.
+- Existing projects continue to work without migration.
+- Tests and documentation cover the new defaults.
 
 ## Out of scope for the initial plan
 
