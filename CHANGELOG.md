@@ -22,6 +22,8 @@ All notable changes to Quickly are recorded here.
   projects.
 - Document that generated projects set GtkBuilder's translation domain in code
   instead of relying on Cambalache-exported `<interface domain="...">`.
+- Add Phase 17 plan for an optional SHL localization engine with explicit
+  same-author disclosure requirements.
 
 ### Changed
 

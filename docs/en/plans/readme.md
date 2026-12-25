@@ -634,6 +634,47 @@ Completion criteria
 - Existing projects without `po/` remain unaffected.
 - Docs and tests cover the command.
 
+## Phase 17: optional SHL localization engine
+
+**Status: Planned**
+
+Evaluate and, if approved, integrate SHL (Self-Healing Localization) as an
+optional localization engine for generated projects. SHL is a separate project
+by the same author as Quickly.
+
+### Disclosure and defaults (required)
+
+- Gettext remains the default localization model for generated projects.
+- SHL is opt-in only (for example `quickly add localization --engine=shl` or an
+  explicit template option). It must never be selected silently.
+- Documentation must state clearly that SHL is a separate project by the same
+  author as Quickly, and link to the SHL repository.
+- The CLI/docs must explain what SHL is for (automatic machine-translation of
+  missing keys, no manual `.po` workflow), who it fits, and its limits.
+- State SHL's beta status and risks/limits (provider quality, API keys/cost,
+  network use, no user-content translation, API changes before 1.0).
+- Any command that adds SHL must show that it adds an external dependency and
+  where that dependency comes from.
+- Changelog/release notes must describe it as "Optional SHL localization engine
+  (separate project by the same author)".
+
+### Technical plan (if implemented)
+
+- Keep gettext scaffold intact; do not replace it.
+- Define integration shape: snippet/add command and/or template option.
+- Map SHL JSON locale model to Quickly project layout and runtime.
+- Avoid coupling Quickly core to SHL runtime; prefer generated-project
+  dependency/config only.
+- Add tests/docs for opt-in behavior, disclosure text, and generated project
+  behavior.
+
+Completion criteria
+
+- SHL is opt-in and clearly disclosed as a same-author separate project.
+- Gettext remains default and unchanged.
+- Docs/changelog/release notes include the disclosure.
+- Tests cover opt-in selection and generated output.
+
 ## Out of scope for the initial plan
 
 - Restoring the historical Bazaar integration. Phase 7 covers the Git-based
