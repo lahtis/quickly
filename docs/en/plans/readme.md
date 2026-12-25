@@ -591,6 +591,49 @@ Completion criteria
 - Existing projects continue to work without migration.
 - Tests and documentation cover the new defaults.
 
+## Phase 16: i18n helper commands
+
+**Status: Next**
+
+Add optional helper commands for the generated project's gettext workflow.
+Keep the workflow usable without these commands; the commands should wrap the
+standard tools documented in `docs/en/localization.md`.
+
+### 16.1: `quickly i18n compile`
+
+- Add a command that compiles `po/<lang>.po` files into
+  `po/locale/<lang>/LC_MESSAGES/<domain>.mo`.
+- Domain comes from the project package name (`project["pkg"]`) unless the
+  project metadata later defines an explicit domain.
+- Compile all languages listed in `po/LINGUAS` by default, or a specific
+  language when requested.
+- Require `msgfmt`; report a clear error when it is missing.
+- Support `--dry-run`/`--json` style output consistent with other commands.
+
+### 16.2: `quickly i18n update` (decision before implementation)
+
+- Evaluate whether to wrap POT/PO updates:
+  - extract Python strings with `xgettext -L Python --keyword=_`
+  - extract GtkBuilder strings with `xgettext -L Glade -j`
+  - update/create `.po` files with `msgmerge`/`msginit`
+- Keep `po/POTFILES.in` as the source list if implemented.
+- If the extraction rules become fragile, keep `update` documented-only and
+  implement only `compile`.
+
+### 16.3: tests and docs
+
+- Add tests for compile success, missing `msgfmt`, missing PO/LINGUAS, and JSON
+  output.
+- Update `docs/en/localization.md` and command docs/man page.
+- Add changelog entry.
+
+Completion criteria
+
+- `quickly i18n compile` produces catalogs in the runtime/packaging path.
+- Errors are actionable when gettext tools or translation files are missing.
+- Existing projects without `po/` remain unaffected.
+- Docs and tests cover the command.
+
 ## Out of scope for the initial plan
 
 - Restoring the historical Bazaar integration. Phase 7 covers the Git-based
