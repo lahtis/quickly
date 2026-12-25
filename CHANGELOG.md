@@ -11,6 +11,8 @@ All notable changes to Quickly are recorded here.
 - Reuse one original source tarball across series in `scripts/publish-ppa.sh`
   and add `--no-orig`/`--include-orig`/`--orig-file` to avoid Launchpad
   orig-content mismatches.
+- Document maintainer Debian and Launchpad PPA release scripts in
+  `docs/en/quickly-release.md`.
 
 ### Changed
 
