@@ -455,7 +455,7 @@ packages per Ubuntu series and supports optional `dput` upload. The
 
 ## Phase 14: src-layout for generated projects
 
-**Status: Next**
+**Status: Complete**
 
 Change the default generated project structure to a `src/` layout while keeping
 existing flat-layout projects working.

@@ -41,7 +41,7 @@ class SaveTest(unittest.TestCase):
         return code, json.loads(out.getvalue()), err.getvalue()
 
     def test_save_from_subdirectory_and_no_changes(self):
-        os.chdir(self.root / "my_app/ui")
+        os.chdir(self.root / "src" / "my_app" / "ui")
         code, result, _ = self.cli("First commit")
         self.assertEqual(code, 0)
         commit = git(self.root, "rev-parse", "HEAD").stdout.strip()

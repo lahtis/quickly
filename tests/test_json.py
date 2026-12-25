@@ -57,7 +57,7 @@ class JsonCliTest(unittest.TestCase):
 
     def test_application_output_and_exit_code(self):
         self.create()
-        (self.root / "my_app/__main__.py").write_text(
+        (self.root / "src" / "my_app" / "__main__.py").write_text(
             "import sys\nprint('application output')\nsys.exit(4)\n"
         )
         process, result = self.cli("run", "--json", "--", "--json", cwd=self.root)

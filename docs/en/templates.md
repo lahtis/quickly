@@ -12,9 +12,9 @@ quickly new ubuntu-application my-app
 ```
 
 The project name is converted into a Python package name and display title.
-Quickly creates the application package, GTK Builder UI, desktop entry,
-`README.md`, `pyproject.toml`, `quickly.json`, and `.gitignore`. A `LICENSE`
-file is added when a project license is selected.
+Quickly creates the application package under `src/<package>/`, GTK Builder UI,
+desktop entry, `README.md`, `pyproject.toml`, `quickly.json`, and `.gitignore`.
+A `LICENSE` file is added when a project license is selected.
 It initializes and verifies a Git repository unless `--no-git` is supplied.
 The repository starts without commits. See the [Git guide](git.md) for
 initialization and first-commit instructions.

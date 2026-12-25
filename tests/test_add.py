@@ -34,15 +34,15 @@ class AddTest(unittest.TestCase):
     def test_adds_window_files(self):
         files, _ = add_piece(self.root, self.project, "window", "settings")
         self.assertEqual(len(files), 2)
-        py = self.root / "my_app" / "settings_window.py"
-        ui = self.root / "my_app" / "ui" / "settings.ui"
+        py = self.root / "src" / "my_app" / "settings_window.py"
+        ui = self.root / "src" / "my_app" / "ui" / "settings.ui"
         self.assertTrue(py.is_file())
         self.assertTrue(ui.is_file())
 
     def test_generated_files_are_valid_and_filled_in(self):
         add_piece(self.root, self.project, "window", "settings-dialog")
-        py = self.root / "my_app" / "settings_dialog_window.py"
-        ui = self.root / "my_app" / "ui" / "settings_dialog.ui"
+        py = self.root / "src" / "my_app" / "settings_dialog_window.py"
+        ui = self.root / "src" / "my_app" / "ui" / "settings_dialog.ui"
         py_compile.compile(str(py), doraise=True, cfile=str(self.tmp / "x.pyc"))
         ET.parse(ui)
         text = py.read_text()
@@ -59,8 +59,8 @@ class AddTest(unittest.TestCase):
     def test_add_about(self):
         files, _ = add_piece(self.root, self.project, "about")
         self.assertEqual(len(files), 2)
-        source = self.root / "my_app" / "about.py"
-        ui = self.root / "my_app" / "ui" / "about.ui"
+        source = self.root / "src" / "my_app" / "about.py"
+        ui = self.root / "src" / "my_app" / "ui" / "about.ui"
         py_compile.compile(str(source), doraise=True, cfile=str(self.tmp / "about.pyc"))
         dialog = ET.parse(ui).find(".//object[@id='about_dialog']")
         self.assertEqual(dialog.get("class"), "GtkAboutDialog")
@@ -90,7 +90,7 @@ class AddTest(unittest.TestCase):
             self.assertEqual(main(["add", "about"]), 0)
         finally:
             os.chdir(cwd)
-        self.assertTrue((self.root / "my_app" / "about.py").is_file())
+        self.assertTrue((self.root / "src" / "my_app" / "about.py").is_file())
 
     def test_unknown_kind_and_bad_name(self):
         with self.assertRaises(QuicklyError):
@@ -100,13 +100,13 @@ class AddTest(unittest.TestCase):
 
     def test_add_via_cli_from_subdirectory(self):
         cwd = os.getcwd()
-        os.chdir(self.root / "my_app" / "ui")
+        os.chdir(self.root / "src" / "my_app" / "ui")
         try:
             code = main(["add", "window", "about"])
         finally:
             os.chdir(cwd)
         self.assertEqual(code, 0)
-        self.assertTrue((self.root / "my_app" / "about_window.py").is_file())
+        self.assertTrue((self.root / "src" / "my_app" / "about_window.py").is_file())
 
 
 if __name__ == "__main__":

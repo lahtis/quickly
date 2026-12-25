@@ -78,3 +78,16 @@ def load_project(root):
                 "Update Quickly before using this project."
             )
     return data
+
+
+def source_root(root, project):
+    """Return the directory containing the Python package."""
+    pkg = project["pkg"]
+    if (root / "src" / pkg).is_dir():
+        return root / "src"
+    return root
+
+
+def package_dir(root, project):
+    """Return the Python package directory for a project."""
+    return source_root(root, project) / project["pkg"]

@@ -6,7 +6,7 @@ import subprocess
 import sys
 
 from ..errors import QuicklyError
-from ..project import find_project_root, load_project
+from ..project import find_project_root, load_project, package_dir
 from ..results import complete, json_enabled
 
 FLATPAK_ID = "ar.xjuan.Cambalache"
@@ -52,7 +52,7 @@ def find_cambalache_project(root):
 
 def find_main_ui(root, project):
     """Find the template's UI file, including layouts outside the package root."""
-    expected = root / project["pkg"] / "ui" / "main.ui"
+    expected = package_dir(root, project) / "ui" / "main.ui"
     if expected.is_file():
         return expected
     files = sorted(

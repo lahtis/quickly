@@ -2,11 +2,12 @@
 """quickly run: start the project's app."""
 
 import argparse
+import os
 import signal
 import subprocess
 import sys
 
-from ..project import find_project_root, load_project
+from ..project import find_project_root, load_project, source_root
 from ..results import complete, json_enabled
 
 
@@ -31,7 +32,12 @@ def run(args):
     extra = [a for a in args.app_args if a != "--"]
     # Run from the project root so that 'python -m <pkg>' finds the package.
     options = {"stdout": sys.stderr} if json_enabled(args) else {}
-    process = subprocess.Popen(build_command(project, extra), cwd=root, **options)
+    env = os.environ.copy()
+    source = source_root(root, project)
+    if source != root:
+        existing = env.get("PYTHONPATH", "")
+        env["PYTHONPATH"] = str(source) + (os.pathsep + existing if existing else "")
+    process = subprocess.Popen(build_command(project, extra), cwd=root, env=env, **options)
     try:
         status = process.wait()
     except KeyboardInterrupt:

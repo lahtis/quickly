@@ -72,11 +72,11 @@ class ReleaseTest(unittest.TestCase):
 
     def test_export_only_committed_files(self):
         (self.root / ".git/info/exclude").write_text("ignored.py\n")
-        (self.root / "my_app/ignored.py").touch()
+        (self.root / "src" / "my_app" / "ignored.py").touch()
         with tempfile.TemporaryDirectory() as directory:
             snapshot = export_commit(self.root, clean_commit(self.root), Path(directory))
-            self.assertTrue((snapshot / "my_app/app.py").is_file())
-            self.assertFalse((snapshot / "my_app/ignored.py").exists())
+            self.assertTrue((snapshot / "src" / "my_app" / "app.py").is_file())
+            self.assertFalse((snapshot / "src" / "my_app" / "ignored.py").exists())
 
     def test_failed_build_does_not_tag(self):
         with patch("quickly.commands.release.build_deb", side_effect=QuicklyError("build failed")):
@@ -94,5 +94,5 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual(self.git("rev-parse", "release-1^{}"), commit)
         self.assertTrue((self.root / "dist/my-app_0.1.0_all.deb").is_file())
         with tarfile.open(self.root / "dist/my-app-0.1.0.tar.gz") as archive:
-            self.assertIn("my-app-0.1.0/my_app/app.py", archive.getnames())
+            self.assertIn("my-app-0.1.0/src/my_app/app.py", archive.getnames())
         self.assertEqual(self.cli("--yes", "--tag", "release-1")[0], 1)

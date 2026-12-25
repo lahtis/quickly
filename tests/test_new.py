@@ -36,11 +36,11 @@ class CreateProjectTest(unittest.TestCase):
             "README.md",
             "my-app.desktop",
             ".gitignore",
-            "my_app/__init__.py",
-            "my_app/__main__.py",
-            "my_app/app.py",
-            "my_app/window.py",
-            "my_app/ui/main.ui",
+            "src/my_app/__init__.py",
+            "src/my_app/__main__.py",
+            "src/my_app/app.py",
+            "src/my_app/window.py",
+            "src/my_app/ui/main.ui",
         ]:
             self.assertTrue((p / rel).is_file(), rel)
 
@@ -59,7 +59,7 @@ class CreateProjectTest(unittest.TestCase):
         p = create_project("ubuntu-application", "my-app", self.tmp, use_git=False)
         for py in p.rglob("*.py"):
             py_compile.compile(str(py), doraise=True, cfile=str(self.tmp / "x.pyc"))
-        ET.parse(p / "my_app/ui/main.ui")
+        ET.parse(p / "src/my_app/ui/main.ui")
 
     def test_generated_files_do_not_inherit_quickly_license(self):
         project = create_project("ubuntu-application", "my-app", self.tmp, use_git=False)
@@ -76,7 +76,7 @@ class CreateProjectTest(unittest.TestCase):
         project = create_project(
             "ubuntu-application", "my-app", self.tmp, use_git=False, license_identifier="MIT"
         )
-        for path in (project / "my_app").rglob("*"):
+        for path in (project / "src" / "my_app").rglob("*"):
             if path.is_file() and path.suffix in {".py", ".ui"}:
                 content = path.read_text(encoding="utf-8")
                 self.assertIn("SPDX-License-Identifier: MIT", content, path)
@@ -142,7 +142,7 @@ class CliTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             code = main(["new", "ubuntu-application", "demo", "--dir", d, "--no-git"])
             self.assertEqual(code, 0)
-            self.assertTrue((Path(d) / "demo" / "demo" / "app.py").is_file())
+            self.assertTrue((Path(d) / "demo" / "src" / "demo" / "app.py").is_file())
 
     def test_error_returns_1(self):
         with tempfile.TemporaryDirectory() as d:

@@ -27,7 +27,7 @@ class ProjectTest(unittest.TestCase):
         self._tmp.cleanup()
 
     def test_find_root_from_subdirectory(self):
-        sub = self.root / "my_app" / "ui"
+        sub = self.root / "src" / "my_app" / "ui"
         self.assertEqual(find_project_root(sub), self.root)
 
     def test_find_root_fails_outside_project(self):
@@ -54,7 +54,7 @@ class ProjectTest(unittest.TestCase):
 
     def test_run_calls_app_from_project_root(self):
         cwd = os.getcwd()
-        os.chdir(self.root / "my_app")
+        os.chdir(self.root / "src" / "my_app")
         try:
             with mock.patch("subprocess.Popen") as call:
                 call.return_value.wait.return_value = 3
@@ -116,7 +116,7 @@ class ProjectTest(unittest.TestCase):
 
     def test_design_finds_ui_in_another_layout(self):
         project = load_project(self.root)
-        expected = self.root / "my_app/ui/main.ui"
+        expected = self.root / "src" / "my_app" / "ui" / "main.ui"
         self.assertEqual(design.find_main_ui(self.root, project), expected)
         expected.unlink()
         alternate = self.root / "src/ui/main.ui"

@@ -5,7 +5,7 @@ import re
 from pathlib import Path
 
 from ..errors import QuicklyError
-from ..project import find_project_root, load_project
+from ..project import find_project_root, load_project, source_root
 from ..render import check_name, copy_tree, make_variables
 from ..results import complete
 from ..templates import discover_templates, resolve_template
@@ -62,7 +62,14 @@ def add_piece(root, project, kind, item=None):
         **make_item_variables(item),
     }
     template_root, _ = resolve_template(template)
-    files = copy_tree(template_root / "snippets" / template / kind, root, variables)
+    src = source_root(root, project)
+
+    def relative(path):
+        if src == root and path.parts[:1] == ("src",):
+            return Path(*path.parts[1:])
+        return path
+
+    files = copy_tree(template_root / "snippets" / template / kind, root, variables, relative=relative)
     if project.get("license") in LICENSE_FILES:
         mark_generated_files(files, project["license"])
     return files, variables

@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from ..errors import QuicklyError
-from ..project import find_project_root, load_project
+from ..project import find_project_root, load_project, package_dir
 from ..results import complete, json_enabled
 from . import package, release
 
@@ -103,8 +103,11 @@ def write_debian_files(source, config):
         f"{notes}\n -- {base.maintainer}  {date}\n", encoding="utf-8"
     )
     (directory / "copyright").write_text(package.copyright_text(base), encoding="utf-8")
-    if not (source / pkg).is_dir():
+    project = load_project(source)
+    pkg_source = package_dir(source, project)
+    if not pkg_source.is_dir():
         raise QuicklyError(f"Python package directory '{pkg}' not found")
+    pkg_relative = pkg_source.relative_to(source).as_posix()
     # Use make-safe package and module names validated by package_config.
     launcher = directory / "launcher"
     launcher.write_text(
@@ -117,7 +120,7 @@ def write_debian_files(source, config):
         "override_dh_auto_test:", "", "override_dh_auto_clean:", "",
         "override_dh_auto_install:",
         f"\tinstall -d debian/{base.name}/usr/lib/python3/dist-packages",
-        f"\tcp -a {pkg} debian/{base.name}/usr/lib/python3/dist-packages/",
+        f"\tcp -a {pkg_relative} debian/{base.name}/usr/lib/python3/dist-packages/",
         f"\tinstall -D -m 755 debian/launcher debian/{base.name}/usr/bin/{base.name}",
     ]
     if base.desktop:

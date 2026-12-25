@@ -43,7 +43,8 @@ class ProjectVersionTest(unittest.TestCase):
     def test_legacy_project_can_add_a_feature_without_migration(self):
         fixture = Path(__file__).parent / "fixtures/legacy-project/quickly.json"
         self.metadata.write_bytes(fixture.read_bytes())
-        (self.root / "my_app").rename(self.root / "legacy_app")
+        (self.root / "src" / "my_app").rename(self.root / "legacy_app")
+        (self.root / "src").rmdir()
         previous = Path.cwd()
         os.chdir(self.root)
         try:
@@ -68,7 +69,7 @@ class ProjectVersionTest(unittest.TestCase):
             os.chdir(previous)
         self.assertEqual(status, 1)
         self.assertIn("newer project schema", json.loads(output.getvalue())["message"])
-        self.assertFalse((self.root / "my_app/about.py").exists())
+        self.assertFalse((self.root / "src" / "my_app" / "about.py").exists())
 
     def test_newer_template_and_invalid_versions_are_rejected(self):
         data = load_project(self.root)

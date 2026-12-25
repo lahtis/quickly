@@ -21,7 +21,7 @@ except ModuleNotFoundError:  # Python 3.10
     import tomli as tomllib
 
 from ..errors import QuicklyError
-from ..project import find_project_root, load_project
+from ..project import find_project_root, load_project, package_dir
 from ..results import complete
 
 
@@ -260,7 +260,7 @@ def fix_permissions(tree):
 
 def stage(root, project, staging, config, control):
     pkg = project["pkg"]
-    source = root / pkg
+    source = package_dir(root, project)
     if not source.is_dir():
         raise QuicklyError(f"package directory '{pkg}' not found in {root}")
     shutil.copytree(source, staging / "usr/lib/python3/dist-packages" / pkg,

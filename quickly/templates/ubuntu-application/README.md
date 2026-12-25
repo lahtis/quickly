@@ -19,10 +19,14 @@ On Ubuntu:
 
 ## Run
 
-    python3 -m $pkg
+    quickly run
+
+Or directly:
+
+    PYTHONPATH=src python3 -m $pkg
 
 ## Layout
 
-- `$pkg/app.py` - application setup
-- `$pkg/window.py` - main window code
-- `$pkg/ui/main.ui` - the user interface (GtkBuilder XML, editable with Cambalache)
+- `src/$pkg/app.py` - application setup
+- `src/$pkg/window.py` - main window code
+- `src/$pkg/ui/main.ui` - the user interface (GtkBuilder XML, editable with Cambalache)

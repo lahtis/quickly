@@ -30,15 +30,15 @@ class EditTest(unittest.TestCase):
         ignored.mkdir()
         (ignored / "ignored.py").touch()
         files = source_files(self.root)
-        self.assertIn(self.root / "my_app" / "app.py", files)
-        self.assertIn(self.root / "my_app" / "ui" / "main.ui", files)
+        self.assertIn(self.root / "src" / "my_app" / "app.py", files)
+        self.assertIn(self.root / "src" / "my_app" / "ui" / "main.ui", files)
         self.assertNotIn(ignored / "ignored.py", files)
         command = editor_command(f'{shlex.quote(sys.executable)} -X "dev"')
         self.assertEqual(command[1:], ["-X", "dev"])
 
     def test_cli_from_subdirectory(self):
         previous = Path.cwd()
-        os.chdir(self.root / "my_app" / "ui")
+        os.chdir(self.root / "src" / "my_app" / "ui")
         try:
             with patch.dict(os.environ, {"EDITOR": shlex.quote(sys.executable)}), patch(
                 "quickly.commands.edit.subprocess.run"
@@ -46,7 +46,7 @@ class EditTest(unittest.TestCase):
                 launch.return_value.returncode = 0
                 self.assertEqual(main(["edit"]), 0)
                 args, kwargs = launch.call_args
-                self.assertIn(str(self.root / "my_app" / "app.py"), args[0])
+                self.assertIn(str(self.root / "src" / "my_app" / "app.py"), args[0])
                 self.assertEqual(kwargs["cwd"], self.root)
         finally:
             os.chdir(previous)

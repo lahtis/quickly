@@ -16,6 +16,7 @@ dependencies = []
 $name = "$pkg.app:main"
 
 [tool.setuptools]
+package-dir = {"" = "src"}
 packages = ["$pkg"]
 
 [tool.setuptools.package-data]

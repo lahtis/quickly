@@ -73,7 +73,7 @@ def render_file(source, target, variables):
     shutil.copymode(source, target)
 
 
-def copy_tree(source_dir, target_dir, variables):
+def copy_tree(source_dir, target_dir, variables, *, relative=lambda path: path):
     """Copy all files from source_dir into target_dir, filling in placeholders.
 
     Refuses to overwrite: if any target file already exists, nothing is written.
@@ -82,8 +82,8 @@ def copy_tree(source_dir, target_dir, variables):
     pairs = []
     for source in sorted(source_dir.rglob("*")):
         if source.is_file() and "__pycache__" not in source.parts:
-            relative = substitute_path(source.relative_to(source_dir), variables)
-            pairs.append((source, target_dir / relative))
+            path = substitute_path(source.relative_to(source_dir), variables)
+            pairs.append((source, target_dir / relative(path)))
 
     existing = [target for _, target in pairs if target.exists()]
     if existing:

@@ -17,6 +17,12 @@ metadata fields. Quickly does not add version fields or migrate files when
 reading them. Commands may still require files or configuration appropriate to
 the feature being used.
 
+## Project layout
+
+New projects place the Python package under `src/<package>/`. Older flat-layout
+projects that keep the package directly in the project root remain supported.
+Quickly detects the package location automatically.
+
 When a project declares a newer metadata schema or a newer revision of a
 bundled template than the installed Quickly supports, commands that read the
 project metadata report an error. Update Quickly to a compatible release

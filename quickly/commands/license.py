@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 
 from ..errors import QuicklyError
-from ..project import PROJECT_FILE, find_project_root, load_project
+from ..project import PROJECT_FILE, find_project_root, load_project, package_dir
 from ..results import complete, json_enabled
 
 # License texts are sourced from the system's canonical common-licenses files.
@@ -76,7 +76,7 @@ def mark_generated_files(files, identifier):
 
 def refresh_license_notices(root, project, identifier):
     """Update only notices previously inserted by Quickly."""
-    package = root / project["pkg"]
+    package = package_dir(root, project)
     if not package.is_dir():
         return
     pattern = r'(?m)(^# Quickly license notice\n# SPDX-License-Identifier: |^<!-- Quickly license notice -->\n<!-- SPDX-License-Identifier: )[^\n]*?(?= -->|\n)'
@@ -204,7 +204,7 @@ def run(args):
     if json_enabled(args):
         project = load_project(root)
         candidates = [root / name for name in ("LICENSE", PROJECT_FILE, "pyproject.toml", "README.md")]
-        package = root / project["pkg"]
+        package = package_dir(root, project)
         if package.is_dir():
             candidates.extend(path for path in package.rglob("*")
                               if path.is_file() and path.suffix in {".py", ".ui"})
