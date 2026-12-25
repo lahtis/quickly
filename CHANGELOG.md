@@ -4,6 +4,11 @@ All notable changes to Quickly are recorded here.
 
 ## Unreleased
 
+### Fixed
+
+- Mark the GitHub Actions workspace as a safe Git directory in the Debian
+  container CI job.
+
 ### Added
 
 - Add `scripts/publish-ppa.sh` to build signed source packages for multiple
