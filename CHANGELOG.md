@@ -10,15 +10,6 @@ All notable changes to Quickly are recorded here.
 - Detail Phase 15 plan with localization scaffold and packaging steps.
 - Document in `AGENTS.md` that new plans are saved in `docs/en/plans/readme.md`.
 
-### Changed
-
-- Generate new `ubuntu-application` projects with a `src/<package>/` layout by
-  default.
-- Resolve project package paths from `src/` first and fall back to legacy
-  flat-layout projects.
-- Run src-layout projects with `PYTHONPATH` pointing at `src/` so `quickly run`
-  works without installation.
-
 ## [0.2.0] - 2026-12-25
 
 ### Fixed
@@ -39,6 +30,12 @@ All notable changes to Quickly are recorded here.
 
 ### Changed
 
+- Generate new `ubuntu-application` projects with a `src/<package>/` layout by
+  default.
+- Resolve project package paths from `src/` first and fall back to legacy
+  flat-layout projects.
+- Run src-layout projects with `PYTHONPATH` pointing at `src/` so `quickly run`
+  works without installation.
 - Mark Phase 13.1 complete after clean Debian installation verification and
   publication of the `quickly_0.1.2-1_all.deb` asset on Codeberg.
 - Mark Phase 13.2 complete after Launchpad PPA source uploads were published.
