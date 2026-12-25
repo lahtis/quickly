@@ -4,6 +4,8 @@ All notable changes to Quickly are recorded here.
 
 ## Unreleased
 
+## [0.3.0] - 2026-12-25
+
 ### Fixed
 
 - Retry Codeberg clone in the GitHub mirror workflow to handle transient 504
@@ -11,32 +13,16 @@ All notable changes to Quickly are recorded here.
 
 ### Added
 
-- Add Phase 15 plan for optional windows and localization in generated apps.
-- Detail Phase 15 plan with localization scaffold and packaging steps.
-- Document in `AGENTS.md` that new plans are saved in `docs/en/plans/readme.md`.
 - Add a default About dialog and gettext localization scaffold to generated
   `ubuntu-application` projects (`i18n.py`, translatable UI strings, and `po/`).
 - Install compiled locale catalogs from `po/locale` in generated Debian and PPA
   source packages when present.
-- Document the gettext domain and translation workflow for generated projects.
-- Make generated i18n locale lookup prefer the active language catalog and
-  document `LANGUAGE=... quickly run` for translation testing.
-- Add tests for generated i18n locale selection fallbacks.
-- Add Phase 16 plan for `quickly i18n` helper commands.
 - Add `quickly i18n compile` to build gettext `.mo` catalogs for generated
   projects.
+- Add tests for generated i18n locale selection fallbacks.
+- Document the gettext domain and translation workflow for generated projects.
 - Document that generated projects set GtkBuilder's translation domain in code
   instead of relying on Cambalache-exported `<interface domain="...">`.
-- Add Phase 17 plan for an optional SHL localization engine with explicit
-  same-author disclosure requirements.
-- Add SHL integration friction list to the Phase 17 plan, including a JSON to
-  gettext `.po` bridge option.
-- Record the Phase 17 decision: gettext stays default; SHL remains opt-in via
-  an explicit `--engine=shl` selection.
-- Document Phase 17 SHL integration constraints (library-level integration, no
-  SHL i18n build commands, JSON locale data packaging).
-- Note Phase 17 validation need and the possibility of extending SHL's scanner
-  for GtkBuilder `.ui` files in SHL itself.
 
 ### Changed
 
@@ -46,6 +32,8 @@ All notable changes to Quickly are recorded here.
   flat-layout projects.
 - Run src-layout projects with `PYTHONPATH` pointing at `src/` so `quickly run`
   works without installation.
+- Make generated i18n locale lookup prefer the active language catalog and
+  document `LANGUAGE=... quickly run` for translation testing.
 
 ## [0.2.0] - 2026-12-25 (interim tag)
 

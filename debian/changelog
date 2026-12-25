@@ -1,3 +1,12 @@
+quickly (0.3.0-1) unstable; urgency=medium
+
+  * Default new ubuntu-application projects to a src/<package>/ layout.
+  * Add a default About dialog and gettext localization scaffold.
+  * Add quickly i18n compile and locale catalog packaging support.
+  * Improve generated i18n locale lookup and localization documentation.
+
+ -- Tuomas Lähteenmäki <lahtis@gmail.com>  Fri, 25 Dec 2026 16:09:15 +0200
+
 quickly (0.1.2-1) unstable; urgency=medium
 
   * Refresh the Debian installation and CI documentation.

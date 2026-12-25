@@ -1,3 +1,18 @@
+# Quickly 0.3.0
+
+Default generated `ubuntu-application` projects to a `src/` layout, add a
+default About dialog with a gettext localization scaffold, and add
+`quickly i18n compile` for building locale catalogs.
+
+## Installation
+
+Download `quickly_0.3.0-1_all.deb` from the release assets and run
+
+```bash
+sudo apt install ./quickly_0.3.0-1_all.deb
+quickly --version
+```
+
 # Quickly 0.1.2
 
 Refresh Debian installation instructions, CI documentation and release
