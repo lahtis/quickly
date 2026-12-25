@@ -668,6 +668,29 @@ by the same author as Quickly.
 - Add tests/docs for opt-in behavior, disclosure text, and generated project
   behavior.
 
+### Friction list (kitkalista)
+
+- **GtkBuilder strings:** current UI uses `.ui` `translatable="yes"` strings
+  loaded by GtkBuilder; SHL does not translate GtkBuilder XML automatically.
+  Decide scope: code-only SHL strings, UI extraction, or a bridge.
+- **Two string sources:** Python `_()`/`ui_text()` can align with SHL, but UI
+  strings and Python strings must not diverge silently.
+- **Dependency/config visibility:** generated project must show the added SHL
+  dependency and config (`pyproject.toml`, README, command output). Default
+  must not enable network translation or require API keys.
+- **Packaging/data:** SHL JSON locale files/config must be included in package
+  data and source archives; current packaging assumes package/UI files and
+  compiled `.mo` catalogs.
+- **Runtime path:** local locale/config paths must work in `quickly run`
+  (source) and installed mode.
+- **API stability:** SHL is beta; pin/wrap behind a small generated wrapper so
+  upstream API changes do not leak through templates.
+- **Disclosure/licensing:** SHL is MIT and same-author; integration must still
+  be explicit and opt-in.
+- **Bridge option:** SHL JSON catalogs can be exported to gettext `.po`/`.mo`
+  files (and/or imported) to interoperate with the gettext workflow. Define this
+  mapping before implementation (key/id format, plural/forms, context, domain).
+
 Completion criteria
 
 - SHL is opt-in and clearly disclosed as a same-author separate project.
