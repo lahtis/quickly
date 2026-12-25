@@ -28,6 +28,8 @@ All notable changes to Quickly are recorded here.
   gettext `.po` bridge option.
 - Record the Phase 17 decision: gettext stays default; SHL remains opt-in via
   an explicit `--engine=shl` selection.
+- Document Phase 17 SHL integration constraints (library-level integration, no
+  SHL i18n build commands, JSON locale data packaging).
 
 ### Changed
 

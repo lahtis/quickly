@@ -669,6 +669,31 @@ by the same author as Quickly.
 - Add tests/docs for opt-in behavior, disclosure text, and generated project
   behavior.
 
+### SHL is a library (integration constraints)
+
+- **No `quickly i18n` commands for SHL.** `quickly i18n compile` is
+  gettext-specific (`.po` -> `.mo` build step). SHL stores translations in
+  `locales/<lang>.json` at runtime; there is no equivalent compile step. For
+  `engine=shl`, i18n commands are not applicable (or should report that
+  clearly).
+- **Integration is code-level, not a new CLI workflow.** `quickly add
+  localization --engine=shl` should add:
+  - `self-healing-localization` to generated project `pyproject.toml`
+    dependencies
+  - a small `i18n.py` wrapper that calls `LocalizationEngine`
+  - a `locales/` directory
+  - `localization.engine: "shl"` in `quickly.json`
+  It must not add new build commands or `.po` files.
+- **Packaging is simpler but different.** `quickly package` and `quickly share`
+  must include `locales/*.json` as application data (no `msgfmt`, no
+  `/usr/share/locale` catalog path).
+- **Runtime dependency.** SHL is a normal Python dependency of the generated
+  project (installed/vendored by the project), not a Quickly runtime
+  dependency.
+- **Scanning belongs to SHL.** SHL's own scanner recognizes `_()`, `gettext()`,
+  `ngettext()` etc. Quickly only wires the library in; it does not implement
+  scanning.
+
 ### Friction list (kitkalista)
 
 - **GtkBuilder strings:** current UI uses `.ui` `translatable="yes"` strings
