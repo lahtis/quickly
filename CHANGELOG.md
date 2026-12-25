@@ -4,6 +4,12 @@ All notable changes to Quickly are recorded here.
 
 ## Unreleased
 
+### Changed
+
+- Mark Phase 13.1 complete after clean Debian installation verification and
+  publication of the `quickly_0.1.2-1_all.deb` asset on Codeberg. Phase 13.2
+  (Launchpad PPA) is next.
+
 ## 0.1.2 - 2026-12-24
 
 ### Changed

@@ -414,9 +414,11 @@ maintained.
 
 ## Phase 13: distribute Quickly itself
 
-**Status: In progress, final distribution phase**
+**Status: In progress, final distribution phase (13.1 complete, 13.2 next)**
 
 ### 13.1: Codeberg Debian release
+
+**Status: Complete**
 
 Complete Debian packaging metadata, declare runtime dependencies, and install
 the CLI, bundled templates, snippets, and license notices. Keep the version
@@ -430,10 +432,12 @@ release asset.
 
 Debian packaging and the committed-source build script are implemented.
 The [release guide](../quickly-release.md) and [release notes](../release-notes.md)
-describe the initial package. Verify a clean system installation and publish
-the asset on Codeberg before marking this step complete.
+describe the initial package. A clean Debian/Ubuntu installation was verified
+and the `quickly_0.1.2-1_all.deb` release asset was published on Codeberg.
 
 ### 13.2: Launchpad PPA
+
+**Status: Next**
 
 After the Codeberg `.deb` release workflow is established, prepare Quickly's
 own Debian source package for Launchpad. Select supported Ubuntu series and
