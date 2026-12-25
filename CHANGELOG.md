@@ -4,6 +4,11 @@ All notable changes to Quickly are recorded here.
 
 ## Unreleased
 
+### Added
+
+- Add `scripts/publish-ppa.sh` to build signed source packages for multiple
+  Ubuntu series and optionally upload them to a Launchpad PPA.
+
 ### Changed
 
 - Mark Phase 13.1 complete after clean Debian installation verification and
