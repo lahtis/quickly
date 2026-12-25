@@ -108,12 +108,28 @@ application.
 
 ## Runtime lookup
 
-The generated app tries locale directories in this order:
+The generated app selects a locale directory in this order:
 
 1. `po/locale` in the project source tree (development)
 2. `/usr/share/locale` (installed system location)
 
-If no catalog is found, gettext falls back to the original English strings.
+It prefers a directory that contains a catalog for the active language, then a
+directory that contains any catalog for the domain. If no catalog is found,
+gettext falls back to the original English strings.
+
+## Test languages during development
+
+Run the app with a specific language:
+
+```sh
+LANGUAGE=fi quickly run
+LANGUAGE=en quickly run
+```
+
+`LANGUAGE` is useful on a non-English desktop when you want to verify the
+English source strings or a specific translation. If a translation is only
+partially available, untranslated strings fall back to English (the `msgid`
+source text).
 
 ## Packaging
 

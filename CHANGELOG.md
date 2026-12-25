@@ -14,6 +14,8 @@ All notable changes to Quickly are recorded here.
 - Install compiled locale catalogs from `po/locale` in generated Debian and PPA
   source packages when present.
 - Document the gettext domain and translation workflow for generated projects.
+- Make generated i18n locale lookup prefer the active language catalog and
+  document `LANGUAGE=... quickly run` for translation testing.
 
 ### Changed
 
