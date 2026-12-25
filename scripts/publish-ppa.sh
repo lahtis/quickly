@@ -16,11 +16,12 @@ Options:
   --include-orig        Include original source tarball for all series (-sa).
   --no-orig             Do not include original source tarball (-sd), use when orig is already in PPA.
   --orig-file PATH      Use this existing orig tarball instead of generating one.
+  --git-ref REF         Git ref to archive (default: HEAD).
   --upload              Upload each built _source.changes with dput.
   --dry-run             Show actions without building or uploading.
   -h, --help            Show this help.
 
-The script builds from the committed Git HEAD, like scripts/build-debian.sh.
+The script builds from a committed Git ref (default: HEAD), like scripts/build-debian.sh.
 It does not modify the working tree or the current debian/changelog.
 EOF
 }
@@ -31,6 +32,7 @@ version_suffix="ppa1"
 key_id=""
 orig_mode="auto"
 orig_file=""
+git_ref="HEAD"
 upload=0
 dry_run=0
 
@@ -62,6 +64,10 @@ while [[ $# -gt 0 ]]; do
             ;;
         --orig-file)
             orig_file="${2:-}"
+            shift 2
+            ;;
+        --git-ref)
+            git_ref="${2:-}"
             shift 2
             ;;
         --upload)
@@ -138,7 +144,7 @@ if [[ -n "$orig_file" ]]; then
 else
     orig_source_dir="quickly-$version"
     mkdir -p "$orig_work/$orig_source_dir"
-    git archive HEAD | tar -x -C "$orig_work/$orig_source_dir"
+    git archive "$git_ref" | tar -x -C "$orig_work/$orig_source_dir" 
     tar -C "$orig_work" --exclude="$orig_source_dir/debian" -czf \
         "$orig_work/quickly_${version}.orig.tar.gz" "$orig_source_dir"
     rm -rf "$orig_work/$orig_source_dir"
@@ -169,7 +175,7 @@ for series in "${series_list[@]}"; do
     trap cleanup EXIT
     directory="quickly-$version"
     mkdir -p "$work/$directory"
-    git archive HEAD | tar -x -C "$work/$directory"
+    git archive "$git_ref" | tar -x -C "$work/$directory" 
     cp "$orig_work/quickly_${version}.orig.tar.gz" "$work/"
 
     (
