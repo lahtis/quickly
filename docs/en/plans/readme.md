@@ -453,6 +453,79 @@ packages per Ubuntu series and supports optional `dput` upload. The
 `0.1.2-1ppa1` source packages were uploaded to
 `ppa:lahtis/quickly` and published for the selected Ubuntu series.
 
+## Phase 14: src-layout for generated projects
+
+**Status: Next**
+
+Change the default generated project structure to a `src/` layout while keeping
+existing flat-layout projects working.
+
+Target structure for new projects:
+
+```text
+my-app/
+├── CHANGELOG.md
+├── .gitignore
+├── pyproject.toml
+├── quickly.json
+├── README.md
+├── my-app.desktop
+└── src/
+    └── my_app/
+        ├── __init__.py
+        ├── __main__.py
+        ├── app.py
+        ├── window.py
+        └── ui/
+            └── main.ui
+```
+
+### 14.1: package source resolution
+
+Add a shared helper in `quickly/project.py` (for example `package_dir` or
+`source_root`) that resolves the Python package directory. Resolution order:
+
+1. `root/src/<pkg>` (new default)
+2. `root/<pkg>` (legacy flat layout)
+
+Update commands to use the helper instead of `root / project["pkg"]`:
+`run`, `edit`, `design`, `add`, `license`, `package`, and `release`.
+
+### 14.2: template and metadata
+
+Move `quickly/templates/ubuntu-application/{{pkg}}/` to
+`quickly/templates/ubuntu-application/src/{{pkg}}/`. Update the template
+`pyproject.toml` for src-layout package discovery and package data. Update
+generated README text to match the new structure.
+
+Record layout metadata in `quickly.json` for new projects if needed (optional
+field, schema-compatible). Bump the template version because the generated
+structure changes.
+
+### 14.3: run behavior
+
+Keep `quickly run` working without installing the project. When the package is
+under `src/`, run with `PYTHONPATH` pointing at the source root (project root
+remains the working directory). Legacy flat-layout projects keep the current
+behavior.
+
+### 14.4: compatibility, tests, and docs
+
+- New projects use src-layout by default.
+- Existing flat-layout projects continue to work without migration.
+- Add tests for src-layout generation, command behavior, and legacy fallback.
+- Update `docs/en/templates.md`, `docs/en/commands.md` as needed, and
+  `docs/en/compatibility.md`.
+- Add a changelog entry.
+
+Completion criteria
+
+- `quickly new` creates `src/<pkg>/...` by default.
+- `quickly run/edit/design/add/license/package/release` work with src-layout
+  projects.
+- Existing flat-layout projects continue to work.
+- Documentation and tests cover the new default and legacy fallback.
+
 ## Out of scope for the initial plan
 
 - Restoring the historical Bazaar integration. Phase 7 covers the Git-based
