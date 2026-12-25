@@ -19,7 +19,7 @@ All notable changes to Quickly are recorded here.
 - Run src-layout projects with `PYTHONPATH` pointing at `src/` so `quickly run`
   works without installation.
 
-## [0.2.0] - 2026-12-25
+## [0.2.0] - 2026-12-25 (interim tag)
 
 ### Fixed
 
