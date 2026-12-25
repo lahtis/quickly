@@ -526,13 +526,34 @@ Completion criteria
 - Existing flat-layout projects continue to work.
 - Documentation and tests cover the new default and legacy fallback.
 
+## Phase 15: optional windows and localization in generated apps
+
+**Status: Next**
+
+Add support for generating optional windows and localization files in the
+`ubuntu-application` template.
+
+Plan details to define before implementation:
+
+- Which optional windows are included by default vs. added on demand.
+- Localization file layout and format (for example gettext/PO files) and how
+  generated code loads translations.
+- Template, snippet, and schema/version updates required.
+- Command behavior (`quickly new`, `quickly add`, packaging) and tests/docs.
+
+Completion criteria
+
+- The selected optional windows are generated and wired consistently.
+- Localization files are generated with the chosen layout and documented.
+- Packaging and runtime behavior include the generated localization assets.
+- Tests and documentation cover the new behavior.
+
 ## Out of scope for the initial plan
 
 - Restoring the historical Bazaar integration. Phase 7 covers the Git-based
   `quickly save` command.
 - Restoring the historical Ubuntu Software Center upload workflow.
 - Publishing targets beyond Launchpad PPA in Phase 6.
-- Adding every optional window and localization file to every generated app.
 
 ## License boundary for contributors
 

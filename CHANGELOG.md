@@ -21,6 +21,7 @@ All notable changes to Quickly are recorded here.
 - Document maintainer Debian and Launchpad PPA release scripts in
   `docs/en/quickly-release.md`.
 - Add Phase 14 plan for src-layout generated projects.
+- Add Phase 15 plan for optional windows and localization in generated apps.
 
 ### Changed
 
