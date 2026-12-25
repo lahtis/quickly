@@ -20,6 +20,8 @@ All notable changes to Quickly are recorded here.
 - Add Phase 16 plan for `quickly i18n` helper commands.
 - Add `quickly i18n compile` to build gettext `.mo` catalogs for generated
   projects.
+- Document that generated projects set GtkBuilder's translation domain in code
+  instead of relying on Cambalache-exported `<interface domain="...">`.
 
 ### Changed
 

@@ -59,6 +59,11 @@ matches the generated project structure.
 - Keep the application name/version/technical identifiers untranslated unless
   they are meant to be shown as natural-language text.
 
+The generated code sets the GtkBuilder translation domain with
+`Gtk.Builder.set_translation_domain(DOMAIN)` before loading UI files. This
+avoids depending on a `<interface domain="...">` attribute in the `.ui` file
+(Cambalache export may omit it).
+
 ## Translation workflow
 
 Quickly does not add a separate i18n command. The scaffold uses standard gettext
