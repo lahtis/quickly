@@ -26,6 +26,8 @@ All notable changes to Quickly are recorded here.
   same-author disclosure requirements.
 - Add SHL integration friction list to the Phase 17 plan, including a JSON to
   gettext `.po` bridge option.
+- Record the Phase 17 decision: gettext stays default; SHL remains opt-in via
+  an explicit `--engine=shl` selection.
 
 ### Changed
 

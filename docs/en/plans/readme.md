@@ -645,8 +645,9 @@ by the same author as Quickly.
 ### Disclosure and defaults (required)
 
 - Gettext remains the default localization model for generated projects.
-- SHL is opt-in only (for example `quickly add localization --engine=shl` or an
-  explicit template option). It must never be selected silently.
+- SHL is opt-in later, never the default. The planned interface is an explicit
+  `--engine=shl` selection (for example `quickly add localization --engine=shl`
+  or an explicit template option). It must never be selected silently.
 - Documentation must state clearly that SHL is a separate project by the same
   author as Quickly, and link to the SHL repository.
 - The CLI/docs must explain what SHL is for (automatic machine-translation of
