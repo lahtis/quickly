@@ -327,17 +327,17 @@ optional future choices.
 
 ## Phase 9: continuous integration
 
-**Status: Implemented, awaiting hosted verification**
+**Status: Complete**
 
-Plan to run CI on GitHub Actions through a GitHub mirror of the Codeberg
-repository. Codeberg remains the primary repository. The maintainer plans to
-create the mirror; document the synchronization direction and ownership once
-it is available. Evaluate Woodpecker as a fallback if needed, using the
+Run CI on GitHub Actions through a GitHub mirror of the Codeberg
+repository. Codeberg remains the primary repository. The GitHub mirror is
+configured and the mirror workflow keeps GitHub in sync with Codeberg.
+Evaluate Woodpecker as a fallback if needed, using the
 [Codeberg CI guide](https://docs.codeberg.org/ci/).
 
-Run checks on mirrored commits and on pull requests opened on GitHub. Verify
-that the mirror updates trigger the intended workflows. Document how results
-are surfaced to contributors working on Codeberg.
+Run checks on mirrored commits and on pull requests opened on GitHub. The
+mirror updates trigger the intended workflows. Results are visible in GitHub
+Actions for the mirrored repository.
 
 Cover supported Python versions, a Debian environment for package builds, and
 installation from the built wheel. Use simulated upload and signing tools for
@@ -345,8 +345,8 @@ PPA tests. Report skipped integration tests explicitly. Keep publishing outside
 ordinary CI jobs.
 
 The GitHub Actions workflow is in `.github/workflows/ci.yml`. It runs a Python
-version matrix and a Debian build-and-install job. Verify the first hosted
-run after the mirror is created. See the [CI guide](../ci.md).
+version matrix and a Debian build-and-install job. The first hosted run was
+verified after the mirror was created. See the [CI guide](../ci.md).
 
 Completion criteria
 

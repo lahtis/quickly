@@ -24,6 +24,8 @@ All notable changes to Quickly are recorded here.
 - Mark Phase 13.1 complete after clean Debian installation verification and
   publication of the `quickly_0.1.2-1_all.deb` asset on Codeberg.
 - Mark Phase 13.2 complete after Launchpad PPA source uploads were published.
+- Mark Phase 9 complete after verifying the first GitHub Actions CI run on the
+  Codeberg mirror.
 - Add Ubuntu PPA installation instructions to the README.
 
 ## 0.1.2 - 2026-12-24
