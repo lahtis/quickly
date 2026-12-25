@@ -414,7 +414,7 @@ maintained.
 
 ## Phase 13: distribute Quickly itself
 
-**Status: In progress, final distribution phase (13.1 complete, 13.2 next)**
+**Status: Complete (final distribution phase)**
 
 ### 13.1: Codeberg Debian release
 
@@ -437,7 +437,7 @@ and the `quickly_0.1.2-1_all.deb` release asset was published on Codeberg.
 
 ### 13.2: Launchpad PPA
 
-**Status: Next**
+**Status: Complete**
 
 After the Codeberg `.deb` release workflow is established, prepare Quickly's
 own Debian source package for Launchpad. Select supported Ubuntu series and
@@ -446,6 +446,12 @@ document versioning, signing, upload confirmation, and installation.
 Verify the source package locally before any authorized upload. Document the
 PPA release procedure and distinguish uploaded packages from published builds.
 Keep publishing outside ordinary CI jobs.
+
+The maintainer PPA script (`scripts/publish-ppa.sh`) builds signed source
+packages per Ubuntu series and supports optional `dput` upload. The
+[release guide](../quickly-release.md) documents the workflow. Quickly
+`0.1.2-1ppa1` source packages were uploaded to
+`ppa:lahtis/quickly` and published for the selected Ubuntu series.
 
 ## Out of scope for the initial plan
 
