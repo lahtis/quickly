@@ -75,6 +75,7 @@ Run `quickly tutorial` for a guided introduction that creates a sample project.
 - [Commands](docs/en/commands.md)
 - [Guided tutorial](docs/en/tutorial.md)
 - [Templates and generated projects](docs/en/templates.md)
+- [Localization](docs/en/localization.md)
 - [Custom template collections](docs/en/custom-templates.md)
 - [Versions and project compatibility](docs/en/compatibility.md)
 - [Git and project creation](docs/en/git.md)

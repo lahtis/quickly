@@ -1,0 +1,127 @@
+# Localization
+
+Generated `ubuntu-application` projects include a minimal gettext scaffold. It is
+dependency-light (Python standard library `gettext` and GTK Builder
+translations) and works without compiled catalogs.
+
+## Layout
+
+```text
+my-app/
+├── po/
+│   ├── LINGUAS          # language codes, one per line
+│   ├── POTFILES.in      # source files containing translatable strings
+│   └── locale/          # compiled catalogs for local runs (optional)
+└── src/my_app/
+    ├── i18n.py          # gettext setup
+    ├── app.py
+    ├── window.py
+    ├── about.py
+    └── ui/
+        ├── main.ui
+        └── about.ui
+```
+
+`POTFILES.in` lists the source files that contain translatable strings.
+`LINGUAS` lists available language codes (for example `fi`).
+
+## Translation domain
+
+The translation domain is the package name (`$pkg` in the template, for example
+`my_app`). It is the gettext text domain, not the application's display name.
+
+The same domain name is used in:
+
+- `src/<pkg>/i18n.py` (`DOMAIN`)
+- the installed catalog path:
+  `/usr/share/locale/<lang>/LC_MESSAGES/<domain>.mo`
+- the local development catalog path:
+  `po/locale/<lang>/LC_MESSAGES/<domain>.mo`
+- gettext calls/bindings (`bindtextdomain(DOMAIN, ...)`, `textdomain(DOMAIN)`)
+
+### Changing the domain
+
+Changing the domain later is error-prone. If you need a different domain,
+update all of these together:
+
+- `DOMAIN` in `src/<pkg>/i18n.py`
+- `.pot`/`.po` file names you generate under `po/`
+- compiled `.mo` file names under `po/locale/<lang>/LC_MESSAGES/`
+- any packaging/install scripts that copy locale catalogs
+
+Use the package name unless you have a specific reason not to. It is stable and
+matches the generated project structure.
+
+## String conventions
+
+- Python: mark user-visible strings with `_()` (from `gettext.gettext`).
+- GTK Builder UI: mark user-visible properties with `translatable="yes"`.
+- Keep the application name/version/technical identifiers untranslated unless
+  they are meant to be shown as natural-language text.
+
+## Translation workflow
+
+Quickly does not add a separate i18n command. The scaffold uses standard gettext
+tools so projects stay lightweight.
+
+Replace `<pkg>` with your package name and `<lang>` with a language code.
+
+### 1. Update the POT template
+
+```sh
+xgettext --from-code=UTF-8 -L Python --keyword=_ \
+  -o po/<pkg>.pot src/<pkg>/app.py src/<pkg>/window.py src/<pkg>/about.py src/<pkg>/i18n.py
+xgettext --from-code=UTF-8 -L Glade -j \
+  -o po/<pkg>.pot src/<pkg>/ui/main.ui src/<pkg>/ui/about.ui
+```
+
+The `-j` option joins UI strings into the same `.pot` file. If you add more
+source files, include them in the command and in `po/POTFILES.in`.
+
+### 2. Start a new language
+
+```sh
+msginit --locale=<lang> --input=po/<pkg>.pot --output-file=po/<lang>.po
+```
+
+Add the language code to `po/LINGUAS`:
+
+```text
+fi
+```
+
+### 3. Update an existing language
+
+```sh
+msgmerge --update po/<lang>.po po/<pkg>.pot
+```
+
+### 4. Compile a catalog for local runs
+
+```sh
+mkdir -p po/locale/<lang>/LC_MESSAGES
+msgfmt po/<lang>.po -o po/locale/<lang>/LC_MESSAGES/<pkg>.mo
+```
+
+`quickly run` can use catalogs from `po/locale/...` without installing the
+application.
+
+## Runtime lookup
+
+The generated app tries locale directories in this order:
+
+1. `po/locale` in the project source tree (development)
+2. `/usr/share/locale` (installed system location)
+
+If no catalog is found, gettext falls back to the original English strings.
+
+## Packaging
+
+`quickly package` and `quickly share` install compiled catalogs found under
+`po/locale/**/LC_MESSAGES/*.mo` into:
+
+```text
+/usr/share/locale/<lang>/LC_MESSAGES/<domain>.mo
+```
+
+Compile `.mo` files before building a package if you want translations included.

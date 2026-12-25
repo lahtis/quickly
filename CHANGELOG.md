@@ -13,6 +13,7 @@ All notable changes to Quickly are recorded here.
   `ubuntu-application` projects (`i18n.py`, translatable UI strings, and `po/`).
 - Install compiled locale catalogs from `po/locale` in generated Debian and PPA
   source packages when present.
+- Document the gettext domain and translation workflow for generated projects.
 
 ### Changed
 

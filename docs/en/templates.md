@@ -31,6 +31,12 @@ This creates a window module and a matching UI file under the application's
 package. Quickly prints an example of how to open the new window. Add that code
 to the application yourself.
 
+## Localization
+
+New projects include a gettext scaffold (`po/` and `src/<package>/i18n.py`).
+See [Localization](localization.md) for the domain name and translation
+workflow.
+
 ## Add an About dialog
 
 ```sh
