@@ -13,6 +13,8 @@ Options:
   --series SERIES       Comma- or space-separated Ubuntu series (for example noble,jammy).
   --version-suffix SFX  Debian version suffix before series suffix (default: ppa1).
   --key KEYID           GPG key ID to pass to dpkg-buildpackage (-kKEYID).
+  --include-orig        Include original source tarball for all series (-sa).
+  --no-orig             Do not include original source tarball (-sd), use when orig is already in PPA.
   --upload              Upload each built _source.changes with dput.
   --dry-run             Show actions without building or uploading.
   -h, --help            Show this help.
@@ -26,6 +28,7 @@ ppa=""
 series_raw=""
 version_suffix="ppa1"
 key_id=""
+orig_mode="auto"
 upload=0
 dry_run=0
 
@@ -46,6 +49,14 @@ while [[ $# -gt 0 ]]; do
         --key)
             key_id="${2:-}"
             shift 2
+            ;;
+        --include-orig)
+            orig_mode="sa"
+            shift
+            ;;
+        --no-orig)
+            orig_mode="sd"
+            shift
             ;;
         --upload)
             upload=1
@@ -109,12 +120,22 @@ if [[ "$upload" -eq 1 ]] && ! command -v dput >/dev/null 2>&1; then
     exit 1
 fi
 
+orig_work="$(mktemp -d)"
+cleanup_orig() { rm -rf "$orig_work"; }
+trap cleanup_orig EXIT
+orig_source_dir="quickly-$version"
+mkdir -p "$orig_work/$orig_source_dir"
+git archive HEAD | tar -x -C "$orig_work/$orig_source_dir"
+tar -C "$orig_work" --exclude="$orig_source_dir/debian" -czf \
+    "$orig_work/quickly_${version}.orig.tar.gz" "$orig_source_dir"
+rm -rf "$orig_work/$orig_source_dir"
+
 declare -a built_changes=()
+first_series=1
 for series in "${series_list[@]}"; do
     [[ -n "$series" ]] || continue
     ppa_version="${debian_version}${version_suffix}~${series}1"
     output="dist/ppa/$ppa_version"
-    changes="../quickly_${ppa_version}_source.changes"
     if [[ -e "$output" ]]; then
         echo "Output already exists: $output" >&2
         exit 1
@@ -125,23 +146,38 @@ for series in "${series_list[@]}"; do
     echo "  Output:  $output/"
 
     if [[ "$dry_run" -eq 1 ]]; then
+        first_series=0
         continue
     fi
 
     work="$(mktemp -d)"
-    cleanup() { rm -rf "$work"; }
+    cleanup() { rm -rf "$work" "$orig_work"; }
     trap cleanup EXIT
     directory="quickly-$version"
     mkdir -p "$work/$directory"
     git archive HEAD | tar -x -C "$work/$directory"
-    tar -C "$work" --exclude="$directory/debian" -czf \
-        "$work/quickly_${version}.orig.tar.gz" "$directory"
+    cp "$orig_work/quickly_${version}.orig.tar.gz" "$work/"
 
     (
         cd "$work/$directory"
         dch --distribution "$series" --newversion "$ppa_version" --force-distribution \
             "Build for Ubuntu ${series} PPA."
-        dpkg_buildpackage_args=(-S -sa)
+        dpkg_buildpackage_args=(-S)
+        case "$orig_mode" in
+            sa) dpkg_buildpackage_args+=(-sa) ;;
+            sd) dpkg_buildpackage_args+=(-sd) ;;
+            auto)
+                if [[ "$first_series" -eq 1 ]]; then
+                    dpkg_buildpackage_args+=(-sa)
+                else
+                    dpkg_buildpackage_args+=(-sd)
+                fi
+                ;;
+            *)
+                echo "Invalid orig mode: $orig_mode" >&2
+                exit 2
+                ;;
+        esac
         if [[ -n "$key_id" ]]; then
             dpkg_buildpackage_args+=("-k${key_id}")
         fi
@@ -152,8 +188,9 @@ for series in "${series_list[@]}"; do
     find "$work" -maxdepth 1 -type f -exec cp -t "$output" {} +
     built_changes+=("$output/quickly_${ppa_version}_source.changes")
     rm -rf "$work"
-    trap - EXIT
+    trap cleanup_orig EXIT
     echo "  Built: $output/quickly_${ppa_version}_source.changes"
+    first_series=0
 done
 
 if [[ "$upload" -eq 1 ]]; then
