@@ -5,6 +5,16 @@ application, open its UI in Cambalache, edit source files, add template-based
 windows and About dialogs, save Git commits, select a project license, build Debian packages,
 prepare local releases, and publish source packages to Launchpad PPAs.
 
+## Install on Ubuntu from the PPA
+
+```bash
+sudo add-apt-repository ppa:lahtis/quickly
+sudo apt update
+sudo apt install quickly
+quickly --version
+man quickly
+```
+
 ## Install from a Debian package
 
 Download the `quickly_0.1.2-1_all.deb` asset from
@@ -18,7 +28,7 @@ man quickly
 ```
 
 GTK application execution requires PyGObject and GTK 4. Cambalache is
-optional for UI editing. A Launchpad PPA is planned.
+optional for UI editing.
 
 ## Quick start
 
