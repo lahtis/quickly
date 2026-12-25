@@ -24,7 +24,15 @@ jobs:
       - name: Clone Codeberg repository
         run: |
           echo "=== Cloning Codeberg ==="
-          git clone --mirror https://codeberg.org/lahtis/quickly.git repo.git
+          for i in 1 2 3; do
+            rm -rf repo.git
+            if git clone --mirror https://codeberg.org/lahtis/quickly.git repo.git; then
+              exit 0
+            fi
+            echo "Clone failed (attempt $i), retrying in 15s..."
+            sleep 15
+          done
+          exit 1
 
       - name: Inspect repository
         run: |

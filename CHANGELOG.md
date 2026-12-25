@@ -4,6 +4,11 @@ All notable changes to Quickly are recorded here.
 
 ## Unreleased
 
+### Fixed
+
+- Retry Codeberg clone in the GitHub mirror workflow to handle transient 504
+  errors.
+
 ### Added
 
 - Add Phase 15 plan for optional windows and localization in generated apps.
