@@ -35,6 +35,7 @@ All notable changes to Quickly are recorded here.
   orig-content mismatches.
 - Document maintainer Debian and Launchpad PPA release scripts in
   `docs/en/quickly-release.md`.
+- Add a GitHub mirror workflow for the Codeberg repository.
 - Add Phase 14 plan for src-layout generated projects.
 
 ### Changed
