@@ -1,0 +1,107 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Compile translation catalogs for generated Quickly projects."""
+
+import shutil
+import subprocess
+from pathlib import Path
+
+from ..errors import QuicklyError
+from ..project import find_project_root, load_project
+from ..results import complete
+
+
+def register(subparsers):
+    parser = subparsers.add_parser("i18n", help="compile project translation catalogs")
+    subs = parser.add_subparsers(dest="i18n_command", metavar="<command>")
+    compile_parser = subs.add_parser("compile", help="compile .po files into .mo catalogs")
+    compile_parser.add_argument("--lang", help="compile only this language code")
+    compile_parser.add_argument("--dry-run", action="store_true", help="preview without writing files")
+    compile_parser.set_defaults(func=run)
+    parser.set_defaults(func=run)
+
+
+def _read_lines(path):
+    if not path.is_file():
+        return []
+    lines = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if line and not line.startswith("#"):
+            lines.append(line)
+    return lines
+
+
+def _languages(root, requested=None):
+    if requested:
+        return [requested]
+    linguas = _read_lines(root / "po" / "LINGUAS")
+    if linguas:
+        return linguas
+    po_dir = root / "po"
+    if po_dir.is_dir():
+        return sorted(path.stem for path in po_dir.glob("*.po"))
+    return []
+
+
+def compile_catalogs(root, project, language=None, dry_run=False):
+    po_dir = root / "po"
+    if not po_dir.is_dir():
+        raise QuicklyError(f"no po/ directory found in {root}. Add a localization scaffold first.")
+    domain = project["pkg"]
+    languages = _languages(root, language)
+    if not languages:
+        raise QuicklyError("no translation languages found. Add a language to po/LINGUAS or create po/<lang>.po.")
+    msgfmt = shutil.which("msgfmt")
+    if msgfmt is None:
+        raise QuicklyError("msgfmt not found. Install gettext tools (for example: sudo apt install gettext).")
+
+    planned = []
+    for lang in languages:
+        source = po_dir / f"{lang}.po"
+        target = po_dir / "locale" / lang / "LC_MESSAGES" / f"{domain}.mo"
+        if not source.is_file():
+            raise QuicklyError(f"translation file not found: {source}")
+        planned.append((lang, source, target))
+
+    created = []
+    for lang, source, target in planned:
+        if not dry_run:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            result = subprocess.run(
+                [msgfmt, "-o", str(target), str(source)],
+                capture_output=True, text=True, check=False,
+            )
+            if result.returncode != 0:
+                detail = (result.stderr or result.stdout).strip()
+                raise QuicklyError(f"msgfmt failed for {source.name}: {detail}")
+        created.append(str(target))
+
+    return {
+        "domain": domain,
+        "languages": [lang for lang, _, _ in planned],
+        "compiled": created,
+        "dry_run": dry_run,
+    }
+
+
+def run(args):
+    if getattr(args, "i18n_command", None) != "compile":
+        raise QuicklyError("usage: quickly i18n compile [--lang LANG] [--dry-run]")
+    root = find_project_root()
+    project = load_project(root)
+    data = compile_catalogs(root, project, language=args.lang, dry_run=args.dry_run)
+    if args.dry_run:
+        for path in data["compiled"]:
+            print(f"Would compile {Path(path).relative_to(root)}")
+        return complete(args, message="Would compile translation catalogs.", data=data, next_steps=[
+            "quickly i18n compile        # compile the catalogs",
+        ])
+    for path in data["compiled"]:
+        print(f"Compiled {Path(path).relative_to(root)}")
+    return complete(
+        args,
+        message="Compiled translation catalogs.",
+        created=data["compiled"],
+        data=data,
+        next_steps=["quickly run      # run the app with local translations"],
+    )

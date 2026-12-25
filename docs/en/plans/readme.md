@@ -593,7 +593,7 @@ Completion criteria
 
 ## Phase 16: i18n helper commands
 
-**Status: Next**
+**Status: Complete (compile; update remains documented-only)**
 
 Add optional helper commands for the generated project's gettext workflow.
 Keep the workflow usable without these commands; the commands should wrap the

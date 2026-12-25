@@ -18,6 +18,8 @@ All notable changes to Quickly are recorded here.
   document `LANGUAGE=... quickly run` for translation testing.
 - Add tests for generated i18n locale selection fallbacks.
 - Add Phase 16 plan for `quickly i18n` helper commands.
+- Add `quickly i18n compile` to build gettext `.mo` catalogs for generated
+  projects.
 
 ### Changed
 

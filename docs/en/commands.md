@@ -67,6 +67,9 @@ Run these commands from inside a Quickly project or one of its subdirectories:
 - `quickly share ppa [--dry-run] [--yes]` prepares and uploads a source package
   to the configured Launchpad PPA. `quickly share --ppa` is equivalent.
   See the [PPA guide](ppa.md) for configuration, signing, and recovery.
+- `quickly i18n compile [--lang LANG] [--dry-run]` compiles `po/<lang>.po` files
+  into `po/locale/<lang>/LC_MESSAGES/<domain>.mo`. See the
+  [localization guide](localization.md).
 
 # Interrupting an application
 

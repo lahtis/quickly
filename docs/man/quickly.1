@@ -80,6 +80,14 @@ Use
 .B \-\-dry\-run
 to preview without uploading. A clean working tree and commit are required.
 See command help for distribution, signing key and version overrides.
+.TP
+.B i18n compile [\-\-lang CODE] [\-\-dry\-run]
+Compile translation catalogs from
+.B po/<lang>.po
+files into
+.B po/locale/<lang>/LC_MESSAGES/<domain>.moR.
+Requires
+.BR msgfmt .
 .SH OPTIONS
 .TP
 .BR \-h , " " \-\-help

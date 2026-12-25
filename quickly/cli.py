@@ -8,7 +8,7 @@ import json
 import sys
 
 from . import __developer__, __version__
-from .commands import add, design, edit, license, new, package, release, run, save, share, tutorial
+from .commands import add, design, edit, i18n, license, new, package, release, run, save, share, tutorial
 from .errors import QuicklyError
 from .results import CommandResult
 
@@ -36,6 +36,7 @@ def build_parser():
     save.register(subparsers)
     share.register(subparsers)
     license.register(subparsers)
+    i18n.register(subparsers)
     tutorial.register(subparsers)
 
     for subparser in subparsers.choices.values():

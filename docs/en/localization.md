@@ -98,6 +98,14 @@ msgmerge --update po/<lang>.po po/<pkg>.pot
 
 ### 4. Compile a catalog for local runs
 
+With Quickly:
+
+```sh
+quickly i18n compile --lang <lang>
+```
+
+Or with gettext tools directly:
+
 ```sh
 mkdir -p po/locale/<lang>/LC_MESSAGES
 msgfmt po/<lang>.po -o po/locale/<lang>/LC_MESSAGES/<pkg>.mo
