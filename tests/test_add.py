@@ -57,6 +57,8 @@ class AddTest(unittest.TestCase):
             add_piece(self.root, self.project, "window", "settings")
 
     def test_add_about(self):
+        for rel in ["src/my_app/about.py", "src/my_app/ui/about.ui"]:
+            (self.root / rel).unlink()
         files, _ = add_piece(self.root, self.project, "about")
         self.assertEqual(len(files), 2)
         source = self.root / "src" / "my_app" / "about.py"
@@ -72,6 +74,8 @@ class AddTest(unittest.TestCase):
 
     def test_about_respects_project_license(self):
         self.project["license"] = "MIT"
+        for rel in ["src/my_app/about.py", "src/my_app/ui/about.ui"]:
+            (self.root / rel).unlink()
         files, _ = add_piece(self.root, self.project, "about")
         for path in files:
             self.assertIn("SPDX-License-Identifier: MIT", path.read_text())
@@ -84,6 +88,8 @@ class AddTest(unittest.TestCase):
             add_piece(self.root, self.project, "about", "custom")
 
     def test_about_cli(self):
+        for rel in ["src/my_app/about.py", "src/my_app/ui/about.ui"]:
+            (self.root / rel).unlink()
         cwd = os.getcwd()
         os.chdir(self.root)
         try:
@@ -102,11 +108,11 @@ class AddTest(unittest.TestCase):
         cwd = os.getcwd()
         os.chdir(self.root / "src" / "my_app" / "ui")
         try:
-            code = main(["add", "window", "about"])
+            code = main(["add", "window", "settings"])
         finally:
             os.chdir(cwd)
         self.assertEqual(code, 0)
-        self.assertTrue((self.root / "src" / "my_app" / "about_window.py").is_file())
+        self.assertTrue((self.root / "src" / "my_app" / "settings_window.py").is_file())
 
 
 if __name__ == "__main__":

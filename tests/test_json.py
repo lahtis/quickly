@@ -36,6 +36,8 @@ class JsonCliTest(unittest.TestCase):
 
     def test_create_add_and_errors(self):
         self.create()
+        for rel in ["src/my_app/about.py", "src/my_app/ui/about.ui"]:
+            (self.root / rel).unlink()
         process, result = self.cli("--json", "add", "about", cwd=self.root)
         self.assertEqual(process.returncode, 0)
         self.assertEqual(len(result["created"]), 2)

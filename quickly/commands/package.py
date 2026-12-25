@@ -269,6 +269,12 @@ def stage(root, project, staging, config, control):
         target = staging / "usr/share/applications"
         target.mkdir(parents=True)
         shutil.copyfile(config.desktop, target / f"{config.name}.desktop")
+    locale_root = root / "po" / "locale"
+    if locale_root.is_dir():
+        for mo in sorted(locale_root.rglob("*.mo")):
+            target = staging / "usr/share/locale" / mo.relative_to(locale_root)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(mo, target)
     docs = staging / "usr/share/doc" / config.name
     docs.mkdir(parents=True)
     (docs / "copyright").write_text(copyright_text(config), encoding="utf-8")

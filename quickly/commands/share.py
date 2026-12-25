@@ -135,6 +135,14 @@ def write_debian_files(source, config):
             f"\tinstall -D -m 644 {shlex.quote(license_path).replace('$', '$$')} "
             f"debian/{base.name}/usr/share/doc/{base.name}/LICENSE"
         )
+    locale_root = source / "po" / "locale"
+    if locale_root.is_dir():
+        for mo in sorted(locale_root.rglob("*.mo")):
+            rel = mo.relative_to(locale_root).as_posix()
+            rules.append(
+                f"\tinstall -D -m 644 {shlex.quote('po/locale/' + rel).replace('$', '$$')} "
+                f"debian/{base.name}/usr/share/locale/{rel}"
+            )
     rule_file = directory / "rules"
     rule_file.write_text("\n".join(rules) + "\n", encoding="utf-8")
     rule_file.chmod(0o755)

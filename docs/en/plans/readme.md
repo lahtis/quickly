@@ -528,7 +528,7 @@ Completion criteria
 
 ## Phase 15: optional windows and localization in generated apps
 
-**Status: Next**
+**Status: Complete**
 
 Add optional windows and localization scaffolding to the generated
 `ubuntu-application` template. The goal is a ready-to-extend app with common

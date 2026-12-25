@@ -1,7 +1,7 @@
 {
   "_quickly_template_notice": "SPDX-License-Identifier: GPL-3.0-or-later; Quickly template source. Emitted files use the selected project license, if any.",
   "template": "ubuntu-application",
-  "template_version": 3,
+  "template_version": 4,
   "name": "$name",
   "pkg": "$pkg"
 }

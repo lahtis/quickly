@@ -10,12 +10,12 @@
     <property name="valign">center</property>
     <child>
       <object class="GtkLabel" id="hello_label">
-        <property name="label">Hello from $title!</property>
+        <property name="label" translatable="yes">Hello from $title!</property>
       </object>
     </child>
     <child>
       <object class="GtkButton" id="hello_button">
-        <property name="label">Click me</property>
+        <property name="label" translatable="yes">Click me</property>
       </object>
     </child>
   </object>

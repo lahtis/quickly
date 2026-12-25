@@ -9,6 +9,10 @@ All notable changes to Quickly are recorded here.
 - Add Phase 15 plan for optional windows and localization in generated apps.
 - Detail Phase 15 plan with localization scaffold and packaging steps.
 - Document in `AGENTS.md` that new plans are saved in `docs/en/plans/readme.md`.
+- Add a default About dialog and gettext localization scaffold to generated
+  `ubuntu-application` projects (`i18n.py`, translatable UI strings, and `po/`).
+- Install compiled locale catalogs from `po/locale` in generated Debian and PPA
+  source packages when present.
 
 ### Changed
 

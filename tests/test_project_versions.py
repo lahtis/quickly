@@ -49,11 +49,11 @@ class ProjectVersionTest(unittest.TestCase):
         os.chdir(self.root)
         try:
             with contextlib.redirect_stdout(io.StringIO()):
-                status = main(["add", "about", "--json"])
+                status = main(["add", "window", "settings", "--json"])
         finally:
             os.chdir(previous)
         self.assertEqual(status, 0)
-        self.assertTrue((self.root / "legacy_app/about.py").is_file())
+        self.assertTrue((self.root / "legacy_app/settings_window.py").is_file())
         self.assertEqual(self.metadata.read_bytes(), fixture.read_bytes())
 
     def test_newer_schema_is_rejected_with_json_error(self):
@@ -69,7 +69,7 @@ class ProjectVersionTest(unittest.TestCase):
             os.chdir(previous)
         self.assertEqual(status, 1)
         self.assertIn("newer project schema", json.loads(output.getvalue())["message"])
-        self.assertFalse((self.root / "src" / "my_app" / "about.py").exists())
+        self.assertFalse((self.root / "src" / "my_app" / "settings_window.py").exists())
 
     def test_newer_template_and_invalid_versions_are_rejected(self):
         data = load_project(self.root)

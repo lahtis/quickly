@@ -29,4 +29,8 @@ Or directly:
 
 - `src/$pkg/app.py` - application setup
 - `src/$pkg/window.py` - main window code
+- `src/$pkg/about.py` - about dialog
+- `src/$pkg/i18n.py` - gettext localization setup
 - `src/$pkg/ui/main.ui` - the user interface (GtkBuilder XML, editable with Cambalache)
+- `src/$pkg/ui/about.ui` - about dialog UI
+- `po/` - gettext translation files (`POTFILES.in`, `LINGUAS`)

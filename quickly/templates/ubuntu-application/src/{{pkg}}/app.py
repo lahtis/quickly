@@ -6,20 +6,41 @@ import sys
 import gi
 
 gi.require_version("Gtk", "4.0")
-from gi.repository import GLib, Gtk  # noqa: E402
+from gi.repository import Gio, GLib, Gtk  # noqa: E402
 
+from .i18n import setup as setup_i18n  # noqa: E402
 from .window import MainWindow  # noqa: E402
+
+_ = setup_i18n()
 
 
 class Application(Gtk.Application):
     def __init__(self):
         super().__init__(application_id="$app_id")
 
+    def do_startup(self):
+        Gtk.Application.do_startup(self)
+        self.set_accels_for_action("app.quit", ["<Control>q"])
+
+        about = Gio.SimpleAction.new("about", None)
+        about.connect("activate", self.on_about)
+        self.add_action(about)
+
+        quit_action = Gio.SimpleAction.new("quit", None)
+        quit_action.connect("activate", lambda *_args: self.quit())
+        self.add_action(quit_action)
+
     def do_activate(self):
         window = self.props.active_window
         if window is None:
             window = MainWindow(application=self)
         window.present()
+
+    def on_about(self, _action, _param):
+        from .about import create_about_dialog
+
+        dialog = create_about_dialog(parent=self.props.active_window)
+        dialog.present()
 
 
 def main():

@@ -1,0 +1,5 @@
+src/$pkg/app.py
+src/$pkg/window.py
+src/$pkg/about.py
+src/$pkg/ui/main.ui
+src/$pkg/ui/about.ui

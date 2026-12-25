@@ -40,7 +40,12 @@ class CreateProjectTest(unittest.TestCase):
             "src/my_app/__main__.py",
             "src/my_app/app.py",
             "src/my_app/window.py",
+            "src/my_app/about.py",
+            "src/my_app/i18n.py",
             "src/my_app/ui/main.ui",
+            "src/my_app/ui/about.ui",
+            "po/POTFILES.in",
+            "po/LINGUAS",
         ]:
             self.assertTrue((p / rel).is_file(), rel)
 
