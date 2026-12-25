@@ -16,6 +16,7 @@ All notable changes to Quickly are recorded here.
 - Document the gettext domain and translation workflow for generated projects.
 - Make generated i18n locale lookup prefer the active language catalog and
   document `LANGUAGE=... quickly run` for translation testing.
+- Add tests for generated i18n locale selection fallbacks.
 
 ### Changed
 
