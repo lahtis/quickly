@@ -4,6 +4,7 @@
 import contextlib
 import io
 
+from ..errors import QuicklyError
 from ..project import find_project_root, load_project
 from ..results import complete
 from ..snippets_core import (  # noqa: F401
@@ -57,13 +58,9 @@ def run(args):
     plan = plan_snippet(root, project, args.kind, args.item)
     snippet, v, files, modified = plan.snippet, plan.variables, plan.created, list(plan.updates)
     if args.dry_run:
-        for path in files:
-            print(f"Would create {path.relative_to(root)}")
-        for path in modified:
-            print(f"Would update {path.relative_to(root)}")
-        return complete(args, data={"snippet": snippet.name, "template": template, "dry_run": True,
-                                    "planned_outputs": [str(path) for path in files],
-                                    "planned_updates": [str(path) for path in modified]})
+        return show_plan(args, root, plan)
+    if plan.conflicts:
+        raise QuicklyError(plan.problem(root))
     apply_snippet(plan)
 
     for path in files:
@@ -75,6 +72,27 @@ def run(args):
     print_guidance(usage, notes)
     return complete(args, created=[str(path) for path in files], modified=[str(path) for path in modified],
                     next_steps=[*usage, *notes], data={"snippet": snippet.name, "template": template})
+
+
+def show_plan(args, root, plan):
+    """Show everything the addition would do. Return an error when it cannot be done."""
+    for path in plan.created:
+        print(f"Would create {path.relative_to(root)}")
+    for path in plan.updates:
+        print(f"Would update {path.relative_to(root)}")
+    for path, reason in plan.skipped.items():
+        print(f"Would skip {path.relative_to(root)} ({reason})")
+    for path in plan.conflicts:
+        print(f"Conflict: {path.relative_to(root)} already exists")
+    problem = plan.problem(root)
+    if problem:
+        print("Nothing would be changed because of the conflicts.")
+    return complete(args, exit_code=1 if problem else 0, message=problem, data={
+        "snippet": plan.snippet.name, "template": plan.snippet.template, "dry_run": True,
+        "planned_outputs": [str(path) for path in plan.created],
+        "planned_updates": [str(path) for path in plan.updates],
+        "skipped": [str(path) for path in plan.skipped],
+        "conflicts": [str(path) for path in plan.conflicts]})
 
 
 def print_guidance(usage, notes):

@@ -97,6 +97,9 @@ All notable changes to Quickly are recorded here.
 - Reopen Phase 22 in the development plans: Phase 22.4 adds automatic wiring, a complete
   preview, and the `treeview`, `help-guide`, `desktop-entry`, `autostart`, and `indicator`
   snippets.
+- `quickly add --dry-run` lists every file to create, update, or skip and every conflict,
+  instead of stopping at the first problem. Test the catalog, failures, and rollback of
+  `quickly add` in JSON mode too.
 
 ## 1.0.1 - 2026-12-27
 

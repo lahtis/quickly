@@ -49,7 +49,8 @@ Error messages may include details reported by external tools (for example
 
 - `--version` and `--about` return `version` and, for `--about`, `developer`.
 - `add` returns `snippet` and `template`. A dry run also returns `dry_run`,
-  `planned_outputs`, and `planned_updates`, and leaves `created` and `modified` empty.
+  `planned_outputs`, `planned_updates`, `skipped`, and `conflicts`, and leaves `created`
+  and `modified` empty. With conflicts, its status is `error`.
 - `upgrade` returns `template`, `old_revision`, `new_revision`, `dry_run`, and `changes`.
   Each change has a `path`, an `action` (`update`, `merge`, `add`, `conflict`, `deleted`,
   or `exists`), and a `reason`. `--diff` adds `diff`.

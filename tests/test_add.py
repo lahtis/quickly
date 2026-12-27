@@ -114,6 +114,55 @@ class AddTest(unittest.TestCase):
         self.assertEqual(self.cli("window", "settings", "--json")[0], 1)
         self.assertEqual(self.snapshot(), before)
 
+    def test_preview_lists_conflicts_and_skipped_files(self):
+        ui = self.root / "src/my_app/ui/about.ui"
+        ui.unlink()
+        before = self.snapshot()
+        self.assertEqual(self.cli("about", "--dry-run"), (1, (
+            "Would create src/my_app/ui/about.ui\n"
+            "Would skip po/POTFILES.in (already lists the files)\n"
+            "Conflict: src/my_app/about.py already exists\n"
+            "Nothing would be changed because of the conflicts.\n")))
+        code, text = self.cli("about", "--dry-run", "--json")
+        result = json.loads(text)
+        self.assertEqual((code, result["status"]), (1, "error"))
+        self.assertIn("refusing to overwrite existing files: src/my_app/about.py", result["message"])
+        self.assertEqual(result["data"]["planned_outputs"], [str(ui)])
+        self.assertEqual(result["data"]["skipped"], [str(self.root / "po/POTFILES.in")])
+        self.assertEqual(result["data"]["conflicts"], [str(self.root / "src/my_app/about.py")])
+        self.assertEqual(self.cli("about")[0], 1)
+        self.assertEqual(self.snapshot(), before)
+
+    def test_catalog_is_shown_without_a_snippet_name(self):
+        text = self.cli()[1]
+        self.assertEqual(self.cli("--list")[1], text)
+        for snippet in discover_snippets("ubuntu-application"):
+            self.assertIn(f"{snippet.name} - {snippet.description}\n", text)
+        listed = json.loads(self.cli("--json")[1])["data"]["snippets"]
+        self.assertEqual([item["name"] for item in listed],
+                         [snippet.name for snippet in discover_snippets("ubuntu-application")])
+
+    def test_errors_are_reported_as_json_and_change_nothing(self):
+        outside = self.tmp / "outside"
+        outside.mkdir()
+        before = self.snapshot()
+
+        def failure(*arguments):
+            code, text = self.cli(*arguments, "--json")
+            result = json.loads(text)
+            self.assertEqual((code, result["status"], result["created"], result["modified"]), (1, "error", [], []))
+            return result["message"]
+
+        self.assertIn("Available: about", failure("banana"))
+        with mock.patch("quickly.snippets_core.render_file", side_effect=[None, OSError("disk full")]):
+            self.assertIn("disk full", failure("window", "settings"))
+        self.assertEqual(self.snapshot(), before)
+        (self.root / "src/linked").symlink_to(outside, target_is_directory=True)
+        with mock.patch("quickly.commands.add.load_project", return_value=dict(self.project, pkg="linked")):
+            self.assertIn("outside project", failure("window", "settings"))
+            self.assertIn("outside project", failure("window", "settings", "--dry-run"))
+        self.assertEqual(list(outside.iterdir()), [])
+
     def test_help_describes_a_snippet(self):
         before = self.snapshot()
         code, text = self.cli("window", "--help")

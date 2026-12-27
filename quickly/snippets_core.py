@@ -190,7 +190,7 @@ def describe_snippet(root: Path, project: dict, kind: str, item: str | None = No
 
 
 def _plan_files(root: Path, project: dict, snippet: Snippet, variables: dict[str, str]) -> list[tuple[Path, Path]]:
-    """Return (source, destination) pairs, rejecting conflicts and paths outside the project."""
+    """Return (source, destination) pairs, rejecting paths outside the project."""
     pairs = []
     for path, rendered in _rendered_paths(root, project, snippet, variables):
         target = root / rendered
@@ -200,23 +200,26 @@ def _plan_files(root: Path, project: dict, snippet: Snippet, variables: dict[str
         if target.suffix == ".py" and keyword.iskeyword(target.stem):
             raise QuicklyError(f"'{target.stem}' is a reserved word in Python and cannot name a module")
         pairs.append((path, target))
-    conflicts = [target for _, target in pairs if target.exists()]
-    if conflicts:
-        names = ", ".join(str(p.relative_to(root)) for p in conflicts[:5])
-        raise QuicklyError(f"refusing to overwrite existing files: {names}")
     return pairs
+
+
+def _translatable(root: Path, project: dict, files: list[Path]) -> list[bytes]:
+    """Return the files that belong in po/POTFILES.in, if the project has one."""
+    potfiles = root / POTFILES
+    if not potfiles.is_file() or not potfiles.resolve().is_relative_to(root.resolve()):
+        return []
+    package = package_dir(root, project)
+    return [path.relative_to(root).as_posix().encode() for path in files
+            if path.suffix in (".py", ".ui") and path.is_relative_to(package)]
 
 
 def _plan_potfiles(root: Path, project: dict, files: list[Path]) -> bytes | None:
     """Return the new po/POTFILES.in content, or None when it needs no change."""
-    potfiles = root / POTFILES
-    if not potfiles.is_file() or not potfiles.resolve().is_relative_to(root.resolve()):
+    names = _translatable(root, project, files)
+    if not names:
         return None
-    content = potfiles.read_bytes()
+    content = (root / POTFILES).read_bytes()
     listed = {line.strip() for line in content.splitlines()}
-    package = package_dir(root, project)
-    names = [path.relative_to(root).as_posix().encode() for path in files
-             if path.suffix in (".py", ".ui") and path.is_relative_to(package)]
     missing = [name for name in names if name not in listed]
     if not missing:
         return None
@@ -233,20 +236,35 @@ class Plan:
     license: str | None
     files: list[tuple[Path, Path]]  # (snippet source, project destination)
     updates: dict[Path, bytes]  # existing project file -> new content
+    skipped: dict[Path, str]  # existing project file -> why it needs no change
+    conflicts: list[Path]  # existing files that the snippet would have to replace
 
     @property
     def created(self) -> list[Path]:
         return [target for _, target in self.files]
 
+    def problem(self, root: Path) -> str:
+        """Return why the plan cannot be carried out, or an empty string."""
+        if not self.conflicts:
+            return ""
+        return "refusing to overwrite existing files: " + ", ".join(
+            path.relative_to(root).as_posix() for path in self.conflicts)
+
 
 def plan_snippet(root: Path, project: dict, kind: str, item: str | None = None) -> Plan:
-    """Validate an addition and return what it would change."""
+    """Return what an addition would change, including conflicts with existing files."""
     snippet = get_snippet(project.get("template", ""), kind)
     variables = variables_for(project, snippet, item)
-    files = _plan_files(root, project, snippet, variables)
-    potfiles = _plan_potfiles(root, project, [target for _, target in files])
-    updates = {} if potfiles is None else {root / POTFILES: potfiles}
-    return Plan(snippet, variables, project.get("license"), files, updates)
+    pairs = _plan_files(root, project, snippet, variables)
+    conflicts = [target for _, target in pairs if target.exists()]
+    files = [(source, target) for source, target in pairs if target not in conflicts]
+    updates, skipped = {}, {}
+    potfiles = _plan_potfiles(root, project, [target for _, target in pairs])
+    if potfiles is not None:
+        updates[root / POTFILES] = potfiles
+    elif _translatable(root, project, [target for _, target in pairs]):
+        skipped[root / POTFILES] = "already lists the files"
+    return Plan(snippet, variables, project.get("license"), files, updates, skipped, conflicts)
 
 
 def apply_snippet(plan: Plan) -> None:
@@ -281,5 +299,7 @@ def apply_snippet(plan: Plan) -> None:
 def add_piece(root: Path, project: dict, kind: str, item: str | None = None):
     """Add snippet to project. Returns (files created, variables)."""
     plan = plan_snippet(root, project, kind, item)
+    if plan.conflicts:
+        raise QuicklyError(plan.problem(root))
     apply_snippet(plan)
     return plan.created, plan.variables
