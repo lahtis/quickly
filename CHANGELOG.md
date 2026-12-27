@@ -38,6 +38,7 @@ All notable changes to Quickly are recorded here.
 - Explain in `quickly design` that a command-line project has no user interface instead of
   opening Cambalache.
 - Check in CI that an installed `ubuntu-cli` program works without GTK.
+- Add the `python-library` template plan.
 
 ### Fixed
 

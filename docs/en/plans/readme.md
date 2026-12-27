@@ -974,7 +974,7 @@ CouchDB and Ubuntu Touch/Qt-specific snippets as legacy/low priority.
 **Status: Next** (`ubuntu-cli` is complete; choose the next template below)
 
 - Add bundled templates beyond `ubuntu-application` (candidates: `ubuntu-cli`,
-  `ubuntu-touch`, `python-create`/library-style template), with tests and docs.
+  `ubuntu-touch`, `python-library`), with tests and docs.
 - Keep template packaging/install rules and template-license boundaries explicit.
 
 #### 22.2.1: `ubuntu-cli` template
@@ -1008,6 +1008,34 @@ Completion criteria:
 - The generated program works and its own tests pass.
 - The program installed from its `.deb` package works without GTK.
 - Existing `ubuntu-application` projects behave as before.
+
+#### 22.2.2: `python-library` template
+
+**Status: In progress**
+
+A library that other Python programs import. It has no command of its own and needs
+only Python. The working example, `make_slug("Hyvää päivää!")`, returns
+`"hyvaa-paivaa"` and raises `ValueError` when no usable text remains.
+
+- Files: `src/<pkg>/{__init__,slug}.py`, `src/<pkg>/py.typed`, `tests/test_slug.py`,
+  `pyproject.toml`, `quickly.json`, `README.md`, `CHANGELOG.md`, and `.gitignore`.
+
+Steps, one commit each:
+
+1. Let `package`, `release`, and `share` build a library without a launcher when
+   `[tool.quickly.debian]` has `library = true`. The Debian package is named
+   `python3-<package>`. A missing entry point stays an error for other projects.
+2. Add the template. Make `run` explain that the project has no program to start.
+3. Add the `module` and `test` snippets for it.
+4. Update the guides, the Finnish plan, and CI.
+
+`i18n`, `tutorial`, and publishing to PyPI are not part of this template.
+
+Completion criteria:
+
+- The generated library's own tests pass.
+- `import <pkg>` works from the installed `.deb` and after `pip install`.
+- The other templates behave as before.
 
 ### 22.3: Project upgrade
 
