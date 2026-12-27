@@ -1,5 +1,4 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-import subprocess
 import tempfile
 import unittest
 from pathlib import Path

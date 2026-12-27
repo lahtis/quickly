@@ -6,7 +6,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 from quickly.commands.new import create_project
-from quickly.commands.release import export_commit, run, validate_tag
+from quickly.commands.release import export_commit, run
 from quickly.errors import QuicklyError
 from quickly.project import load_project
 

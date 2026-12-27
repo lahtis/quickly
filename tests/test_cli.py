@@ -7,7 +7,6 @@ from unittest import mock
 
 from quickly.cli import main
 from quickly.errors import QuicklyError
-from quickly.results import CommandResult
 
 
 class CliTest(unittest.TestCase):
