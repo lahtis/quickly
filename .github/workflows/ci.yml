@@ -32,7 +32,7 @@ jobs:
       - name: Install Debian build tools
         run: |
           apt-get update
-          apt-get install -y ca-certificates libstdc++6 git python3 python3-venv dpkg-dev debhelper make dh-python pybuild-plugin-pyproject python3-all python3-setuptools python3-wheel
+          apt-get install -y ca-certificates libstdc++6 git gettext python3 python3-venv dpkg-dev debhelper make dh-python pybuild-plugin-pyproject python3-all python3-setuptools python3-wheel
       - uses: actions/checkout@v7
       - name: Mark workspace as safe for Git
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
@@ -49,6 +49,20 @@ jobs:
           quickly add window settings
           test -f src/deb_app/settings_window.py
           test -f src/deb_app/ui/settings.ui
+          printf 'en\n' > po/LINGUAS
+          cat > po/en.po <<'PO'
+          msgid ""
+          msgstr "Content-Type: text/plain; charset=UTF-8\n"
+          msgid "Button clicked!"
+          msgstr "Button clicked!"
+          PO
+          quickly i18n compile --lang en
+          test -f po/locale/en/LC_MESSAGES/deb_app.mo
+          git init -q
+          git config user.name "CI"
+          git config user.email "ci@example.com"
+          quickly save "Initial commit"
+          git rev-parse --verify HEAD
       - name: Create build environment
         run: |
           python3 -m venv /tmp/quickly-build
