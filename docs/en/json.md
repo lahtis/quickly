@@ -42,6 +42,8 @@ codes, with signal termination represented as 128 plus the signal number.
 An interrupted command returns exit code 130 and a JSON error result with the
 message `Interrupted.`. Output from launched applications, editors, and
 Cambalache goes to stderr in JSON mode. It is not part of the JSON result.
+Error messages may include details reported by external tools (for example
+`git`, `msgfmt`, `dpkg-buildpackage`, or `dput`) to make failures actionable.
 
 ## Command-specific data
 

@@ -91,6 +91,12 @@ class ShareTest(unittest.TestCase):
         build.assert_not_called()
         self.assertFalse((self.root / "dist").exists())
 
+    def test_invalid_config_returns_json_error(self):
+        code, result = self.cli("ppa", "--dry-run", "--ppa", "bad")
+        self.assertEqual(code, 1)
+        self.assertEqual(result["status"], "error")
+        self.assertIn("PPA name must be OWNER/NAME", result["message"])
+
     def test_missing_upload_tool_is_reported(self):
         which = shutil.which
         with patch("quickly.commands.share.shutil.which",
