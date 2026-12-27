@@ -13,6 +13,11 @@ All notable changes to Quickly are recorded here.
 - Harden existing ubuntu-application template and window/about snippets with safe UI loading checks and smoke tests.
 - Skip in-process i18n missing-source test when `msgfmt` is unavailable.
 
+### Fixed
+
+- Fix the tutorial run step for `src/` layout projects and show the correct
+  source file paths.
+
 ## 1.0.1 - 2026-12-27
 
 ### Fixed

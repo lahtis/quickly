@@ -26,17 +26,23 @@ def build_command(project, extra_args=()):
     return [sys.executable, "-m", project["pkg"], *extra_args]
 
 
+def app_environment(root, project):
+    """Return the environment that lets Python find the project's package."""
+    env = os.environ.copy()
+    source = source_root(root, project)
+    if source != root:
+        existing = env.get("PYTHONPATH", "")
+        env["PYTHONPATH"] = str(source) + (os.pathsep + existing if existing else "")
+    return env
+
+
 def run(args):
     root = find_project_root()
     project = load_project(root)
     extra = [a for a in args.app_args if a != "--"]
     # Run from the project root so that 'python -m <pkg>' finds the package.
     options = {"stdout": sys.stderr} if json_enabled(args) else {}
-    env = os.environ.copy()
-    source = source_root(root, project)
-    if source != root:
-        existing = env.get("PYTHONPATH", "")
-        env["PYTHONPATH"] = str(source) + (os.pathsep + existing if existing else "")
+    env = app_environment(root, project)
     process = subprocess.Popen(build_command(project, extra), cwd=root, env=env, **options)
     try:
         status = process.wait()

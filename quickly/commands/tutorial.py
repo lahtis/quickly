@@ -7,12 +7,12 @@ import tempfile
 from pathlib import Path
 
 from ..errors import QuicklyError
-from ..project import load_project
+from ..project import load_project, package_dir
 from ..render import check_name
 from ..results import json_enabled
 from .license import LICENSE_FILES, license_text
 from .new import NO_LICENSE, create_project
-from .run import build_command
+from .run import app_environment, build_command
 
 TUTORIAL_TEMPLATE = "ubuntu-application"
 DEFAULT_NAME = "tutorial-app"
@@ -114,9 +114,10 @@ def run(args):
         project = create_project(TUTORIAL_TEMPLATE, name, parent, use_git=False,
                                  license_identifier=identifier).resolve()
         settings = load_project(project)
+        package = package_dir(project, settings).relative_to(project)
         step = 0
         while True:
-            show_step(step, project, settings["pkg"])
+            show_step(step, project, package)
             print("Enter: continue, b: back, c: copy project, q: quit" + (", r: run" if step == 2 else ""))
             action = input("> ").strip().lower()
             if action == "q":
@@ -132,7 +133,8 @@ def run(args):
                         print(error)
             elif action == "r" and step == 2:
                 try:
-                    status = subprocess.call(build_command(settings), cwd=project)
+                    status = subprocess.call(build_command(settings), cwd=project,
+                                             env=app_environment(project, settings))
                     if status:
                         print(f"Application exited with status {status}.")
                 except OSError as error:

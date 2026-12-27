@@ -4,6 +4,7 @@
 import contextlib
 import io
 import json
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -46,8 +47,25 @@ class TutorialTest(unittest.TestCase):
         self.assertEqual(code, 0)
         run.assert_called_once()
         self.assertEqual(run.call_args.kwargs["cwd"], self.root / "demo")
+        self.assertIn("src/demo/window.py", self.output.getvalue())
         self.assertTrue((destination / "demo" / "LICENSE").is_file())
         self.assertEqual(json.loads((self.root / "demo" / "quickly.json").read_text())["license"], "MIT")
+
+    def test_run_step_finds_the_generated_package(self):
+        real_call = subprocess.call
+
+        def find_package(command, **options):
+            # Locate the package as "python -m" would, without importing GTK.
+            code = "import importlib.util, sys; sys.exit(importlib.util.find_spec(sys.argv[1]) is None)"
+            return real_call([command[0], "-c", code, command[2]], **options)
+
+        with mock.patch("builtins.input", side_effect=["", "", "r", "q"]), \
+             mock.patch("quickly.commands.tutorial.subprocess.call", side_effect=find_package) as run, \
+             contextlib.redirect_stdout(self.output):
+            code = main(["tutorial", "--dir", str(self.root), "--name", "demo", "--license", "none"])
+        self.assertEqual(code, 0)
+        run.assert_called_once()
+        self.assertNotIn("Application exited with status", self.output.getvalue())
 
     def test_copy_refuses_existing_or_nested_destination(self):
         project = self.root / "demo"
