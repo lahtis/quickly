@@ -91,6 +91,33 @@ class JsonCliTest(unittest.TestCase):
         self.assertTrue(result["next_steps"])
         self.assertIn("launcher-output", process.stderr)
 
+    def test_keyboard_interrupt_returns_json_error(self):
+        import io
+        from unittest import mock
+        from quickly.cli import main
+
+        with mock.patch("quickly.cli.build_parser") as build_parser:
+            parser = mock.Mock()
+            args = mock.Mock()
+            args.version = False
+            args.about = False
+            args.func = mock.Mock(side_effect=KeyboardInterrupt)
+            args.json = True
+            parser.parse_args.return_value = args
+            build_parser.return_value = parser
+            output = io.StringIO()
+            with mock.patch("sys.argv", ["quickly", "--json", "run"]):
+                with mock.patch("sys.stdout", output):
+                    code = main(["--json", "run"])
+        self.assertEqual(code, 130)
+        result = json.loads(output.getvalue())
+        self.assertEqual(result["status"], "error")
+        self.assertEqual(result["message"], "Interrupted.")
+        self.assertEqual(result["created"], [])
+        self.assertEqual(result["modified"], [])
+        self.assertEqual(result["next_steps"], [])
+        self.assertEqual(result["data"], {})
+
     @unittest.skipUnless(shutil.which("git") and shutil.which("dpkg-deb"), "git and dpkg-deb required")
     def test_package_and_release_preview(self):
         self.create()

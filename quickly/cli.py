@@ -95,6 +95,12 @@ def main(argv=None):
             emit_json(result)
             return result.exit_code
         return args.func(args) or 0
+    except KeyboardInterrupt:
+        if json_mode:
+            emit_json(CommandResult(130, message="Interrupted."))
+        else:
+            print("quickly: error: Interrupted.", file=sys.stderr)
+        return 130
     except (QuicklyError, OSError) as error:
         if json_mode:
             emit_json(CommandResult(1, message=str(error)))

@@ -39,8 +39,9 @@ For example, an error may look like this.
 Exit code 0 indicates success. A nonzero code indicates failure and corresponds
 to `status: "error"`. Application and editor commands propagate their exit
 codes, with signal termination represented as 128 plus the signal number.
-Output from launched applications, editors, and Cambalache goes to stderr in
-JSON mode. It is not part of the JSON result.
+An interrupted command returns exit code 130 and a JSON error result with the
+message `Interrupted.`. Output from launched applications, editors, and
+Cambalache goes to stderr in JSON mode. It is not part of the JSON result.
 
 ## Command-specific data
 
