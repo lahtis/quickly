@@ -24,13 +24,17 @@ jobs:
       - name: Clone Codeberg repository
         run: |
           echo "=== Cloning Codeberg ==="
-          for i in 1 2 3; do
+          git config --global http.version HTTP/1.1
+          git config --global http.lowSpeedLimit 1000
+          git config --global http.lowSpeedTime 60
+          for i in 1 2 3 4 5; do
             rm -rf repo.git
             if git clone --mirror https://codeberg.org/lahtis/quickly.git repo.git; then
               exit 0
             fi
-            echo "Clone failed (attempt $i), retrying in 15s..."
-            sleep 15
+            delay=$((i * 20))
+            echo "Clone failed (attempt $i), retrying in ${delay}s..."
+            sleep "$delay"
           done
           exit 1
 
