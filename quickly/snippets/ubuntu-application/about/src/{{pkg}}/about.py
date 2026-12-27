@@ -20,10 +20,6 @@ def create_about_dialog(parent=None):
     author = "$author"
     if author:
         dialog.set_authors([author])
-        dialog.set_copyright(f"© $year {author}")
-    website = "$website"
-    if website:
-        dialog.set_website(website)
     if parent is not None:
         dialog.set_transient_for(parent)
         dialog.set_modal(True)

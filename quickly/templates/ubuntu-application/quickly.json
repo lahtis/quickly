@@ -3,5 +3,8 @@
   "template": "ubuntu-application",
   "template_version": 4,
   "name": "$name",
-  "pkg": "$pkg"
+  "pkg": "$pkg",
+  "author": "$author",
+  "website": "$website",
+  "description": "$description"
 }

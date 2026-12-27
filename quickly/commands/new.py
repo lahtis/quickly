@@ -20,9 +20,7 @@ def register(subparsers):
     parser = subparsers.add_parser("new", help="create a new project from a template")
     parser.add_argument("template", help="template name, e.g. ubuntu-application")
     parser.add_argument("name", help="project name, e.g. my-app")
-    parser.add_argument(
-        "--dir", default=".", help="directory to create the project in (default: current)"
-    )
+    parser.add_argument("--dir", default=".", help="directory to create the project in (default: current)")
     parser.add_argument("--no-git", action="store_true", help="do not run 'git init'")
     parser.add_argument(
         "--license",
@@ -30,6 +28,9 @@ def register(subparsers):
         default=NO_LICENSE,
         help="select a license for the generated project (default: none)",
     )
+    parser.add_argument("--author", default="", help="project author name")
+    parser.add_argument("--website", default="", help="project website URL")
+    parser.add_argument("--description", default="", help="short project description")
     parser.set_defaults(func=run)
 
 
@@ -37,7 +38,8 @@ def available_templates():
     return sorted(discover_templates())
 
 
-def create_project(template, name, parent_dir, use_git=True, license_identifier=None):
+def create_project(template, name, parent_dir, use_git=True, license_identifier=None, *,
+                   author="", website="", description=""):
     """Create the project and return its path."""
     check_name(name, "project name")
     if license_identifier is not None:
@@ -56,8 +58,24 @@ def create_project(template, name, parent_dir, use_git=True, license_identifier=
 
     project_dir.mkdir(parents=True)
     variables = make_variables(name)
+    if description:
+        variables["description"] = description
+    if author:
+        variables["author"] = author
+    if website:
+        variables["website"] = website
     files = copy_tree(template_dir, project_dir, variables)
     write_creation_metadata(project_dir)
+    # store metadata values rendered into quickly.json (already rendered) - ensure they exist
+    from ..project import PROJECT_FILE
+    import json as _json
+    meta_path = project_dir / PROJECT_FILE
+    if meta_path.is_file():
+        meta = _json.loads(meta_path.read_text(encoding="utf-8"))
+        meta.setdefault("author", variables["author"])
+        meta.setdefault("website", variables["website"])
+        meta.setdefault("description", variables["description"])
+        meta_path.write_text(_json.dumps(meta, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     if license_identifier is not None:
         set_project_license(project_dir, license_identifier)
         mark_generated_files(files, license_identifier)
@@ -88,6 +106,9 @@ def run(args):
     project_dir = create_project(
         args.template, args.name, args.dir, use_git=not args.no_git,
         license_identifier=None if args.license == NO_LICENSE else args.license,
+        author=getattr(args, "author", ""),
+        website=getattr(args, "website", ""),
+        description=getattr(args, "description", ""),
     )
     print(f"Created {project_dir}")
     print("Next steps:")

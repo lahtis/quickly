@@ -16,11 +16,15 @@ class GeneratedI18nContractTest(unittest.TestCase):
         data = json.loads((self.root / "quickly.json").read_text(encoding="utf-8"))
         self.assertEqual(
             set(data),
-            {"template", "template_version", "name", "pkg", "schema_version", "generator_version"},
+            {"template", "template_version", "name", "pkg", "schema_version", "generator_version",
+             "author", "website", "description"},
         )
         self.assertEqual(data["template"], "ubuntu-application")
         self.assertEqual(data["name"], "my-app")
         self.assertEqual(data["pkg"], "my_app")
+        self.assertEqual(data["author"], "")
+        self.assertEqual(data["website"], "")
+        self.assertEqual(data["description"], "My App is a GTK 4 application.")
         self.assertIsInstance(data["schema_version"], int)
         self.assertIsInstance(data["template_version"], int)
 

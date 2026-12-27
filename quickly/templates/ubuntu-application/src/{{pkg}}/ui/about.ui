@@ -7,6 +7,9 @@
     <property name="program-name" translatable="yes">$title</property>
     <property name="comments" translatable="yes">$description</property>
     <property name="logo-icon-name">$app_id</property>
+    <property name="website">$website</property>
+    <property name="website-label" translatable="yes">Project website</property>
+    <property name="copyright">© $year $author</property>
     <property name="modal">true</property>
     <property name="hide-on-close">true</property>
   </object>

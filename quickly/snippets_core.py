@@ -128,6 +128,10 @@ def _item_for(snippet: Snippet, project: dict, item: str | None) -> str | None:
 def variables_for(project: dict, snippet: Snippet, item: str | None) -> dict[str, str]:
     item = _item_for(snippet, project, item)
     variables = {**make_variables(project["name"]), "pkg": project["pkg"]}
+    for key in ("author", "website", "description", "license_name"):
+        value = project.get(key)
+        if isinstance(value, str) and value:
+            variables[key] = value
     if item is not None:
         variables.update(make_item_variables(item))
     return variables
