@@ -8,6 +8,7 @@ template (new), and the project's own file (mine).
 from __future__ import annotations
 
 import ast
+import contextlib
 import difflib
 import json
 import re
@@ -150,8 +151,8 @@ def choose_base(versions: list[dict[str, bytes]], mine: dict[str, bytes | None])
     def distance(version):
         changed = [(content, mine[name]) for name, content in version.items()
                    if mine.get(name) is not None and mine[name] != content]
-        lines = sum(line[:1] in "+-" for old, own in changed for line in difflib.ndiff(
-            old.decode("utf-8", "replace").splitlines(), own.decode("utf-8", "replace").splitlines()))
+        lines = sum(line[:1] in "+-" for old, own in changed for line in difflib.unified_diff(
+            old.decode("utf-8", "replace").splitlines(), own.decode("utf-8", "replace").splitlines(), n=0))
         return len(changed), lines
     return min(reversed(versions), key=distance)
 
@@ -246,3 +247,30 @@ def plan_upgrade(root: Path, project: dict) -> UpgradePlan:
     updated = json.dumps({**project, "template_version": current}, indent=2, ensure_ascii=False) + "\n"
     changes.append(Change(PROJECT_FILE, UPDATE, metadata_file, updated.encode()))
     return UpgradePlan(root, template, old, current, [change for change in changes if change])
+
+
+def apply_upgrade(plan: UpgradePlan) -> None:
+    """Write the planned files. On any failure, restore the project to its earlier state."""
+    for change in plan.writes:  # The user may have edited files while reading the plan.
+        if read_mine(plan.root, change.path) != change.original:
+            raise QuicklyError(f"{change.path} changed after the upgrade was planned. Run the command again.")
+    touched, directories = [], []
+    try:
+        for change in plan.writes:
+            path = plan.root / change.path
+            missing = [parent for parent in path.parents if not parent.exists()]
+            path.parent.mkdir(parents=True, exist_ok=True)
+            directories += reversed(missing)
+            touched.append(change)
+            path.write_bytes(change.content)
+    except BaseException:  # Also undo when the user presses Ctrl+C.
+        for change in touched:
+            path = plan.root / change.path
+            if change.original is None:
+                path.unlink(missing_ok=True)
+            else:
+                path.write_bytes(change.original)
+        for directory in reversed(directories):
+            with contextlib.suppress(OSError):
+                directory.rmdir()
+        raise

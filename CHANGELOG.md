@@ -51,6 +51,9 @@ All notable changes to Quickly are recorded here.
   template change. `ubuntu-application` is now revision 5.
 - Add `quickly upgrade --dry-run` to show what a newer template would change in a project.
   `--diff` also shows the changed lines.
+- Add `quickly upgrade` to merge template changes into a project after confirmation. It
+  requires a clean Git state, keeps the user's changes, and restores everything if it
+  fails. `--merge` writes conflicts into the files.
 
 ### Fixed
 

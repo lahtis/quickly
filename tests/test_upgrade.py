@@ -6,6 +6,7 @@ import io
 import json
 import os
 import shutil
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -185,6 +186,119 @@ class CommandTest(UpgradeTestCase):
         data = json.loads(self.quickly(root, "--dry-run", "--diff", "--json")[1])["data"]
         self.assertEqual((data["old_revision"], data["new_revision"], data["dry_run"]), (4, 5, True))
         self.assertTrue(all("diff" in change for change in data["changes"]))
+        self.assertEqual(self.snapshot(root), before)
+
+    def git_project(self, *arguments, **options):
+        root = self.old_project(*arguments, **options)
+        self.git(root, "init", "-q")
+        self.save(root)
+        return root
+
+    def git(self, root, *arguments):
+        return subprocess.run(["git", "-c", "user.name=Test", "-c", "user.email=t@example.com", *arguments],
+                              cwd=root, check=True, capture_output=True, text=True).stdout
+
+    def save(self, root):
+        self.git(root, "add", "-A")
+        self.git(root, "commit", "-qm", "Save")
+
+    def test_every_version_upgrades_once_without_a_commit(self):
+        for number, version in enumerate(OLD_VERSIONS):
+            with self.subTest(number=number, revision=version[0]):
+                root = self.git_project(version)
+                self.edit(root, "README.md", "## Layout", "My notes.\n\n## Layout")
+                self.save(root)
+                head = self.git(root, "rev-parse", "HEAD")
+                code, output, errors = self.quickly(root, "--yes")
+                self.assertEqual((code, errors), (0, ""), output)
+                self.assertIn("My notes.", (root / "README.md").read_text())
+                self.assertEqual(self.git(root, "rev-parse", "HEAD"), head)
+                for path in root.rglob("*.py"):
+                    compile(path.read_text(encoding="utf-8"), str(path), "exec")
+                after = self.snapshot(root)
+                self.assertIn("already uses the latest", self.quickly(root, "--yes")[1])
+                self.assertEqual(self.snapshot(root), after)
+
+    def test_question_and_undo(self):
+        root = self.git_project()
+        before = self.snapshot(root)
+        with mock.patch("builtins.input", return_value=""):
+            code, output, _ = self.quickly(root)
+        self.assertEqual((code, self.snapshot(root)), (0, before))
+        self.assertIn("cancelled", output)
+        with mock.patch("builtins.input", side_effect=EOFError):
+            self.assertIn("use --yes", self.quickly(root)[2])
+        self.assertIn("use --yes", self.quickly(root, "--json")[1])
+        self.assertEqual(self.snapshot(root), before)
+        with mock.patch("builtins.input", return_value="y"):
+            self.assertIn("git stash -u", self.quickly(root)[1])
+        self.assertNotEqual(self.snapshot(root), before)
+        self.git(root, "stash", "-u")
+        self.assertEqual(self.snapshot(root), before)
+
+    def test_unsaved_changes_stop_the_upgrade(self):
+        root = self.old_project()
+        self.assertIn("no Git repository", self.quickly(root, "--yes")[2])
+        self.git(root, "init", "-q")
+        self.assertIn("save your changes first", self.quickly(root, "--yes")[2])
+        self.save(root)
+        (root / "new.txt").write_text("unsaved")
+        before = self.snapshot(root)
+        code, _, errors = self.quickly(root, "--yes")
+        self.assertEqual(code, 1)
+        self.assertIn('quickly save "Before upgrade"', errors)
+        self.assertEqual(self.snapshot(root), before)
+
+    def test_conflicts_are_written_only_on_request(self):
+        root = self.git_project()
+        self.edit(root, WINDOW, *CONFLICTING_EDIT)
+        self.save(root)
+        before = self.snapshot(root)
+        self.assertEqual(self.quickly(root, "--dry-run")[0], 0)
+        code, output, _ = self.quickly(root, "--yes")
+        self.assertEqual((code, self.snapshot(root)), (1, before))
+        self.assertIn("Nothing was changed", output)
+        code, output, _ = self.quickly(root, "--yes", "--merge", "--json")
+        result = json.loads(output)
+        self.assertEqual((code, result["next_steps"][0]), (1, f"Resolve the conflict in {WINDOW}"))
+        self.assertIn(str(root / WINDOW), result["modified"])
+        text = (root / WINDOW).read_text(encoding="utf-8")
+        for expected in ("<<<<<<< your version", "MyBox(", ">>>>>>> new template"):
+            self.assertIn(expected, text)
+
+    def test_failed_upgrade_is_rolled_back(self):
+        root = self.git_project(OLD_VERSIONS[0])
+        before = self.snapshot(root)
+        directories = {path for path in root.rglob("*") if path.is_dir() and ".git" not in path.parts}
+        write_bytes = Path.write_bytes
+        for error in (OSError("disk full"), KeyboardInterrupt()):
+            for fail_at in (1, 5, 10):
+                calls = []
+
+                def failing(path, content):
+                    calls.append(path)
+                    if len(calls) == fail_at:
+                        write_bytes(path, content[:3])
+                        raise error
+                    return write_bytes(path, content)
+
+                plan = self.plan(root)
+                self.assertGreaterEqual(len(plan.writes), 10)
+                with self.subTest(error=error, fail_at=fail_at), \
+                     mock.patch.object(Path, "write_bytes", autospec=True, side_effect=failing), \
+                     self.assertRaises(type(error)):
+                    upgrade_core.apply_upgrade(plan)
+                self.assertEqual(self.snapshot(root), before)
+                self.assertEqual({path for path in root.rglob("*") if path.is_dir() and ".git" not in path.parts},
+                                 directories)
+
+    def test_file_edited_after_planning_is_kept(self):
+        root = self.git_project()
+        plan = self.plan(root)
+        self.edit(root, WINDOW, "class ", "NEW = 1\n\n\nclass ")
+        before = self.snapshot(root)
+        with self.assertRaisesRegex(QuicklyError, "changed after"):
+            upgrade_core.apply_upgrade(plan)
         self.assertEqual(self.snapshot(root), before)
 
 
