@@ -86,6 +86,17 @@ checkers that the library has type hints. Install it for your own programs with
 A library has no program or user interface, so `quickly run` and `quickly design` only
 explain that. `quickly i18n` does not apply to it either.
 
+Add modules and their tests with the snippets of this template:
+
+```sh
+quickly add module task-list
+quickly add test task-list
+```
+
+Quickly prints the line that makes the new class public. The test checks that the module
+can be imported and that its public functions and classes are documented. Add your own tests to
+the same file.
+
 ## Snippets for graphical applications
 
 The sections below describe the snippets of `ubuntu-application`.

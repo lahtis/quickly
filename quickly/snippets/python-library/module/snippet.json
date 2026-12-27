@@ -1,0 +1,12 @@
+{
+  "name": "module",
+  "version": 1,
+  "description": "Add a module to the library.",
+  "requires_item": true,
+  "usage": [
+    "from .${item} import ${item_class}"
+  ],
+  "post_notes": [
+    "Put the line in __init__.py and add \"${item_class}\" to __all__ to make it public. Then add a test: quickly add test ${item_name}"
+  ]
+}

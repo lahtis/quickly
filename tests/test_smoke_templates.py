@@ -128,7 +128,7 @@ BUNDLED = sorted(path.name for path in (PACKAGE_DIR / "templates").iterdir() if 
 class SnippetCatalogTest(unittest.TestCase):
     def test_every_snippet_meets_the_same_rules(self):
         snippets = [snippet for template in BUNDLED for snippet in discover_snippets(template)]
-        self.assertTrue(snippets)
+        self.assertEqual({snippet.template for snippet in snippets}, set(BUNDLED))
         for snippet in snippets:
             with self.subTest(snippet.name, template=snippet.template), tempfile.TemporaryDirectory() as tmp:
                 root = create_project(snippet.template, "smoke-app", tmp, use_git=False, license_identifier="MIT")

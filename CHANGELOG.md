@@ -43,6 +43,7 @@ All notable changes to Quickly are recorded here.
   `library = true` in `[tool.quickly.debian]`. The package is named `python3-<package>`.
 - Add the `python-library` template for libraries that other Python programs import.
 - Explain in `quickly run` when a project has no program to start.
+- Add the `module` and `test` snippets for `python-library` projects.
 
 ### Fixed
 

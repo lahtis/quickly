@@ -76,7 +76,7 @@ Run these commands from inside a Quickly project or one of its subdirectories:
 - `quickly add preferences`, `add test`, `add open-link`, `add dialog NAME`, and
   `add module NAME` are described in [Templates and generated projects](templates.md).
 - `quickly add command NAME` and `add module NAME` are the snippets for `ubuntu-cli`
-  projects.
+  projects, and `add module NAME` and `add test NAME` for `python-library` projects.
 - `quickly license SPDX` changes the project's `LICENSE` file and updates its
   `quickly.json` license identifier, managed README notice, and package
   metadata. It updates source notices previously inserted by Quickly.

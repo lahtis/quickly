@@ -1,0 +1,12 @@
+{
+  "name": "test",
+  "version": 1,
+  "description": "Add a test for a module of the library.",
+  "requires_item": true,
+  "usage": [
+    "python3 -m unittest discover -s tests"
+  ],
+  "post_notes": [
+    "The test checks src/${pkg}/${item}.py, so that module must exist. Add tests for its behavior to the same file."
+  ]
+}

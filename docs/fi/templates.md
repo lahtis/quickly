@@ -87,6 +87,17 @@ ohjelmillesi komennolla `python3 -m pip install /polku/my-lib` tai rakenna
 Kirjastossa ei ole ohjelmaa eikä käyttöliittymää, joten `quickly run` ja
 `quickly design` vain kertovat siitä. Myöskään `quickly i18n` ei koske sitä.
 
+Lisää moduuleja ja niiden testejä tämän mallipohjan snippeteillä:
+
+```sh
+quickly add module task-list
+quickly add test task-list
+```
+
+Quickly tulostaa rivin, joka tekee uudesta luokasta julkisen. Testi tarkistaa, että
+moduulin voi tuoda ja että sen julkiset funktiot ja luokat on dokumentoitu. Lisää omat
+testisi samaan tiedostoon.
+
 ## Graafisten sovellusten snippetit
 
 Alla olevat luvut kuvaavat `ubuntu-application`-mallipohjan snippetit.

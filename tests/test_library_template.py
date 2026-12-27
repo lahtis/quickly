@@ -67,6 +67,25 @@ class LibraryTemplateTest(unittest.TestCase):
         (self.root / "src/my_lib/__main__.py").write_text("print('started')\n", encoding="utf-8")
         self.assertEqual(self.quickly("run").stdout, "started\n")
 
+    def test_added_module_and_test_work_together(self):
+        steps = json.loads(self.quickly("add", "module", "task-list", "--json").stdout)["next_steps"]
+        self.assertIn("quickly add test task-list", steps[-1])
+        self.assertEqual(self.quickly("add", "test", "task-list").returncode, 0)
+        init = self.root / "src/my_lib/__init__.py"
+        init.write_text(init.read_text().replace("from .slug", f"{steps[0]}\nfrom .slug")
+                        .replace('"make_slug"]', '"make_slug", "TaskList"]'), encoding="utf-8")
+        result = self.run_tests(self.root)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Ran 4 tests", result.stderr)
+        # The new test notices real problems.
+        module = self.root / "src/my_lib/task_list.py"
+        module.write_text(module.read_text() + "\n\ndef undocumented():\n    return 1\n", encoding="utf-8")
+        self.assertIn("documentation string is missing", self.run_tests(self.root).stderr)
+        module.unlink()
+        self.assertEqual(self.run_tests(self.root).returncode, 1)
+        # The template already has a test for slug.
+        self.assertEqual(self.quickly("add", "test", "slug").returncode, 1)
+
     def test_new_shows_the_test_command(self):
         with contextlib.redirect_stdout(io.StringIO()) as output:
             self.assertEqual(main(["new", "python-library", "other-lib", "--dir", str(self.tmp),
