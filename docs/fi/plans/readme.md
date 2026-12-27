@@ -660,6 +660,19 @@ Laajenna Quickly nykyisen yhden templaten ja kahden snippetin yli.
   CouchDB-integraatio ja Ubuntu Touch/Qt -kohtaiset osat ovat todennäköisesti vanhentuneita.
 - Tee `quickly add` -komennosta snippettien löytäjä, joka listaa ja ohjeistaa vaihtoehdot.
 
+Viite (alkuperäisen Quicklyn snippetit, arvioitavaksi):
+
+- Pääikkuna/valikot: `dialog` (uusi dialogi + kytkentä), `indicator`
+  (AppIndicator), `help-guide` / `yelp` (ohjesivut/valikko).
+- GTK/UI: `treeview` (lista/taulukkonäkymä), `preferences` (asetusikkuna +
+  tallennus, esim. GSettings/dconf).
+- Järjestelmäintegraatio: `desktop-entry` (`.desktop`-asetukset), `autostart`
+  (käynnistys kirjautumisen yhteydessä).
+
+Huom: alkuperäiset Quickly-snippetit olivat pieniä koodigeneraattoreita, jotka
+saattoivat lisätä tiedostoja ja päivittää projektin kytkennät — eivät pelkkiä
+editorin tekstinpätkiä.
+
 ### 22.2: Template-katalogi
 
 - Lisää bundlattuja templateja `ubuntu-application`in rinnalle (ehdokkaita:

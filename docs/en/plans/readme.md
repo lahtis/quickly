@@ -869,6 +869,18 @@ Expand Quickly beyond the current single template and two snippets.
   and Ubuntu Touch/Qt-specific pieces are likely outdated.
 - Make `quickly add` discover available snippets and show help for them.
 
+Reference (original Quickly snippets, for evaluation):
+
+- Main window / menus: `dialog` (new dialog + wiring), `indicator` (AppIndicator),
+  `help-guide` / `yelp` (help pages/menu integration).
+- GTK/UI: `treeview` (list/table scaffold), `preferences` (settings window +
+  persistence, e.g. GSettings/dconf).
+- System integration: `desktop-entry` (`.desktop` file settings), `autostart`
+  (start at login).
+
+Note: original Quickly snippets were small code generators that could add files
+and update related project wiring, not just editor text fragments.
+
 ### 22.2: Template catalog
 
 - Add bundled templates beyond `ubuntu-application` (candidates: `ubuntu-cli`,
