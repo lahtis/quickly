@@ -46,6 +46,7 @@ All notable changes to Quickly are recorded here.
 - Add the `module` and `test` snippets for `python-library` projects.
 - Check in CI that a `python-library` project works from its `.deb` package and with pip,
   and update the Finnish plan.
+- Add the `quickly upgrade` plan.
 
 ### Fixed
 

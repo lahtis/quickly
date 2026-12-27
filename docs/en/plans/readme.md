@@ -1040,8 +1040,39 @@ Completion criteria:
 
 ### 22.3: Project upgrade
 
-- Add `quickly upgrade` to update an existing project to a newer template
-  version safely (dry-run/diff/backup or explicit conflict handling).
+**Status: In progress**
+
+`quickly upgrade` brings later template fixes into an existing project and keeps the
+user's own changes.
+
+- `--dry-run` shows the plan, `--diff` adds the changed lines, `--yes` skips the
+  question, and `--merge` writes conflicts with Git-style markers.
+- Each file is compared in three versions: the original template, the new template, and
+  the user's file. Unchanged files are replaced, separate changes are merged, and
+  overlapping changes are conflicts. Without `--merge`, a conflict stops the upgrade
+  before anything is written.
+- Files the user deleted stay deleted. New template files are added unless a file with
+  that name exists.
+- `LICENSE`, `CHANGELOG.md`, translations, added files, and the application's version,
+  ID, and license are never changed.
+- The project must be in Git without unsaved changes. Quickly does not commit.
+- Merged Python, UI, JSON, and TOML files are checked before writing, and a failed
+  upgrade restores every file.
+
+Template revision 4 of `ubuntu-application` has had several contents. Quickly stores
+the earlier contents and finds the best match for a project. A slightly wrong match can
+miss a fix or cause a needless conflict, but it never overwrites the user's change.
+
+Steps, one commit each:
+
+1. Store the template history, move `ubuntu-application` to revision 5, and add a test
+   that rejects template changes without a new revision.
+2. Add the comparison with `--dry-run` and `--diff`.
+3. Add writing, confirmation, `--merge`, and rollback.
+4. Update the guides, CI, and the plans.
+
+Not supported at first: revisions 1 and 2 and projects without a revision (they use the
+flat layout), and custom templates (their history is not stored).
 
 Completion criteria:
 
