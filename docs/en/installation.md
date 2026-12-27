@@ -63,7 +63,8 @@ package manager or pass `--no-git` to skip initialization. See the
 
 ## Generated application requirements
 
-The `ubuntu-application` template creates a GTK 4 application. On Ubuntu, its
+The `ubuntu-cli` template needs only Python. The `ubuntu-application` template creates
+a GTK 4 application. On Ubuntu, its
 runtime dependencies are installed with:
 
 ```sh

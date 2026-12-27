@@ -139,6 +139,7 @@ class TemplateDefaultsTest(unittest.TestCase):
         self.assertEqual(template_defaults({}, variables)["description"], "My App is a Python application.")
         given = template_defaults({"_quickly_defaults": {"summary": "$title tool"}}, variables)
         self.assertEqual((given["summary"], given["next_steps"]), ("My App tool", {"quickly run": "start the app"}))
-        for bad in ([], {"summary": 1}, {"description": ""}, {"next_steps": []}, {"next_steps": {"quickly run": 1}}):
+        for bad in ([], {"summary": 1}, {"description": ""}, {"next_steps": []}, {"next_steps": {"quickly run": 1}},
+                    {"interface": "no"}):
             with self.subTest(bad), self.assertRaisesRegex(QuicklyError, "_quickly_defaults"):
                 template_defaults({"_quickly_defaults": bad}, variables)

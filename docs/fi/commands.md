@@ -58,6 +58,8 @@ Aja nämä komennot Quickly-projektin sisältä tai sen alihakemistosta:
   aakkosjärjestyksessä ensimmäistä polkua. Jos tiedostoa ei ole, Quickly tulostaa
   ohjeet uuden luomiseen generoidun UI-tiedoston kanssa. Se etsii `main.ui`-tiedoston
   tavallisesta pakettisijainnista ja sitten alihakemistoista.
+  Jos projektissa ei ole käyttöliittymää, kuten `ubuntu-cli`-projektissa, se kertoo asian
+  ja lopettaa.
 - `quickly add` (tai `quickly add --list`) listaa nykyisen projektin templaten
   saatavilla olevat snippetit. `quickly add TYYPPI --help` näyttää, mitä tiedostoja
   snippet luo ja miten niitä käytetään. Lisää mihin tahansa lisäykseen `--dry-run`, niin näet

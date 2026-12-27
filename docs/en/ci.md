@@ -12,6 +12,9 @@ and runs a real (non-simulated) `msgfmt`/`quickly i18n compile` and Git
 `quickly save` smoke path. The job also builds a source distribution and wheel
 and checks an isolated wheel installation outside the checkout.
 
+It also creates an `ubuntu-cli` program, installs its `.deb` package in the container,
+and runs it there without GTK.
+
 The GTK job starts a generated application on a virtual display in Finnish. It
 checks that the main window, an added window, and the About dialog open and show
 translated text.

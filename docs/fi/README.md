@@ -1,6 +1,7 @@
 # Quickly-dokumentaatio
 
-Quickly on komentorivityökalu GTK 4 Python -sovellusprojektien luomiseen.
+Quickly on komentorivityökalu GTK 4 -sovellusten ja komentoriviohjelmien luomiseen
+Pythonilla.
 
 - [Asennus ja vaatimukset](installation.md)
 - [Quicklyn julkaisu](quickly-release.md)

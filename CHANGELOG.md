@@ -35,6 +35,9 @@ All notable changes to Quickly are recorded here.
   in its `quickly.json`.
 - Add the `command` and `module` snippets for `ubuntu-cli` projects, and the `$item_name`
   variable, such as `say-hello`, for all snippets.
+- Explain in `quickly design` that a command-line project has no user interface instead of
+  opening Cambalache.
+- Check in CI that an installed `ubuntu-cli` program works without GTK.
 
 ### Fixed
 

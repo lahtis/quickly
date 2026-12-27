@@ -58,6 +58,7 @@ Run these commands from inside a Quickly project or one of its subdirectories:
   file and then alphabetical path order. If none exists, Quickly prints
   instructions for creating one with the generated UI file. It looks for
   `main.ui` in the usual package location and then in subdirectories.
+  In a project without a user interface, such as `ubuntu-cli`, it says so and stops.
 - `quickly add` (or `quickly add --list`) lists available snippets for the
   current project template. `quickly add KIND --help` shows the files a snippet
   creates and how to use them. Add `--dry-run` to any addition to see the files it would

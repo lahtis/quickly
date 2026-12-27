@@ -11,8 +11,10 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from quickly.cli import main
+from quickly.commands import design
 from quickly.commands.license import set_project_license
 from quickly.commands.new import create_project
 from quickly.commands.package import build_deb, package_config
@@ -95,6 +97,21 @@ class CliTemplateTest(unittest.TestCase):
         self.assertEqual(self.quickly("run", "--", "count", "README.md").returncode, 0)
         self.assertEqual(self.quickly("add", "command", "say-hello").returncode, 1)
         self.assertIn("quickly run -- <name> --help", self.quickly("add", "command", "--help").stdout)
+
+    def test_design_explains_that_there_is_no_interface(self):
+        with mock.patch.object(design, "find_project_root", return_value=self.root), \
+             mock.patch.object(design, "find_cambalache", return_value=["cambalache"]), \
+             mock.patch.object(design.subprocess, "Popen") as start, \
+             contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as errors:
+            self.assertEqual(main(["design"]), 1)
+            self.assertIn("no user interface to design", errors.getvalue())
+            start.assert_not_called()
+            # The command works again when the user adds an interface.
+            (self.root / "window.ui").write_text("<interface/>", encoding="utf-8")
+            start.return_value.poll.return_value = None
+            start.return_value.pid = 1
+            self.assertEqual(main(["design"]), 0)
+            start.assert_called_once()
 
     def test_added_module_works(self):
         self.assertEqual(self.quickly("add", "module", "task-list").returncode, 0)

@@ -84,7 +84,8 @@ käyttää, kun käyttäjä ei anna omiaan. Sitä ei kopioida projekteihin:
 ```
 
 `next_steps` sisältää komennot, jotka näytetään `quickly new` -komennon jälkeen, ja
-niiden lyhyet selitykset.
+niiden lyhyet selitykset. Aseta `"interface": false`, jos mallipohjassa ei ole
+käyttöliittymää `quickly design` -komennolle.
 
 ## Sijoitukset ja snippetit
 

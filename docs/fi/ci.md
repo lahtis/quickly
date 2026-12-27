@@ -13,6 +13,9 @@ simuloidun) `msgfmt`/`quickly i18n compile` - ja Git `quickly save` -savupolun.
 Jobi rakentaa myös lähdejakelun ja wheelin ja tarkistaa eristetyn wheel-asennuksen
 checkoutin ulkopuolella.
 
+Se luo myös `ubuntu-cli`-ohjelman, asentaa sen `.deb`-paketin konttiin ja ajaa ohjelman
+siellä ilman GTK:ta.
+
 GTK-jobi käynnistää luodun sovelluksen virtuaalinäytöllä suomeksi. Se tarkistaa,
 että pääikkuna, lisätty ikkuna ja Tietoja-ikkuna avautuvat ja näyttävät
 käännetyn tekstin.

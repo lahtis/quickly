@@ -82,13 +82,14 @@ def template_defaults(metadata, variables):
         "description": f"{title} is a Python application.",
         "summary": f"{title} Python application",
         "next_steps": {"quickly run": "start the app"},
+        "interface": True,  # False when 'quickly design' has nothing to open.
     }
     given = metadata.get(DEFAULTS_KEY, {})
     if not isinstance(given, dict):
         raise QuicklyError(f"{DEFAULTS_KEY} must be a JSON object")
     for key, fallback in defaults.items():
         value = given.get(key, fallback)
-        if type(value) is not type(fallback) or not value:
+        if type(value) is not type(fallback) or value in ("", {}):
             raise QuicklyError(f"{DEFAULTS_KEY}: '{key}' has an invalid value")
         defaults[key] = value
     for key in ("description", "summary"):

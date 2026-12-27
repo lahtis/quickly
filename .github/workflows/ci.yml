@@ -82,6 +82,17 @@ jobs:
           git config user.email "ci@example.com"
           quickly save "Initial commit"
           git rev-parse --verify HEAD
+          cd "$(mktemp -d)"
+          quickly new ubuntu-cli deb-tool --no-git
+          cd deb-tool
+          quickly add command say-hello
+          python3 -m unittest discover -s tests
+          quickly run -- count README.md
+          quickly package --maintainer "CI <ci@example.com>"
+          apt-get install -y --no-install-recommends ./dist/*.deb
+          cd /
+          if python3 -c 'import gi'; then echo 'GTK bindings are installed'; exit 1; fi
+          test "$(printf 'a b\n' | deb-tool count)" = "-: lines 1, words 2, characters 4"
       - name: Create build environment
         run: |
           python3 -m venv /tmp/quickly-build
@@ -104,3 +115,9 @@ jobs:
           quickly add window settings
           test -f src/ci_app/settings_window.py
           test -f src/ci_app/ui/settings.ui
+          cd "$(mktemp -d)"
+          quickly new ubuntu-cli ci-tool --no-git
+          cd ci-tool
+          quickly add command say-hello
+          python3 -m unittest discover -s tests
+          quickly run -- count README.md

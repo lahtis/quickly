@@ -7,7 +7,9 @@ import sys
 
 from ..errors import QuicklyError
 from ..project import find_project_root, load_project, package_dir
+from ..render import make_variables
 from ..results import complete, json_enabled
+from ..templates import discover_templates, resolve_template, template_defaults
 
 FLATPAK_ID = "ar.xjuan.Cambalache"
 
@@ -62,6 +64,17 @@ def find_main_ui(root, project):
     return files[0] if files else None
 
 
+def check_interface(root, project):
+    """Stop early when the template has no user interface and none has been added."""
+    template = project.get("template")
+    if template not in discover_templates():
+        return
+    defaults = template_defaults(resolve_template(template)[1], make_variables(project["name"]))
+    if not defaults["interface"] and not any(root.rglob("*.ui")):
+        raise QuicklyError(f"this '{template}' project has no user interface to design. "
+                           "Use 'quickly edit' to change the source code.")
+
+
 def build_command(launcher, cmb_file):
     return [*launcher, str(cmb_file)] if cmb_file else list(launcher)
 
@@ -69,8 +82,10 @@ def build_command(launcher, cmb_file):
 def run(args):
     root = find_project_root()
     project = load_project(root)
-    launcher = find_cambalache()
     cmb_file = find_cambalache_project(root)
+    if cmb_file is None:
+        check_interface(root, project)
+    launcher = find_cambalache()
 
     if cmb_file is None:
         ui_file = find_main_ui(root, project)

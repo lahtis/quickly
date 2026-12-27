@@ -82,7 +82,8 @@ the user gives none. It is not copied into projects:
 }
 ```
 
-`next_steps` maps the commands shown after `quickly new` to short explanations.
+`next_steps` maps the commands shown after `quickly new` to short explanations. Set
+`"interface": false` when the template has no user interface for `quickly design`.
 
 ## Substitutions and snippets
 

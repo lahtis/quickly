@@ -971,7 +971,7 @@ CouchDB and Ubuntu Touch/Qt-specific snippets as legacy/low priority.
 
 ### 22.2: Template catalog
 
-**Status: Next**
+**Status: Next** (`ubuntu-cli` is complete; choose the next template below)
 
 - Add bundled templates beyond `ubuntu-application` (candidates: `ubuntu-cli`,
   `ubuntu-touch`, `python-create`/library-style template), with tests and docs.
@@ -979,7 +979,7 @@ CouchDB and Ubuntu Touch/Qt-specific snippets as legacy/low priority.
 
 #### 22.2.1: `ubuntu-cli` template
 
-**Status: In progress**
+**Status: Complete**
 
 A command-line program that needs only Python: no GTK, desktop entry, or `po/`.
 The working example counts lines, words, and characters.
@@ -989,6 +989,9 @@ The working example counts lines, words, and characters.
 - Errors go to stderr. Exit codes: 0 for success, 1 for file errors, 2 for wrong usage.
 - Files: `src/<pkg>/{__init__,__main__,cli,core}.py`, `tests/test_cli.py`,
   `pyproject.toml`, `quickly.json`, `README.md`, `CHANGELOG.md`, and `.gitignore`.
+
+Templates define their default texts, next steps, and whether they have a user
+interface in `_quickly_defaults`, so commands do not check template names for these.
 
 Steps, one commit each:
 
