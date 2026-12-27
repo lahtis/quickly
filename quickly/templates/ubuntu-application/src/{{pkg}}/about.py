@@ -20,6 +20,13 @@ def create_about_dialog(parent=None):
     builder.add_from_file(str(UI_FILE))
     dialog = builder.get_object("about_dialog")
     dialog.set_version(__version__)
+    author = "$author"
+    if author:
+        dialog.set_authors([author])
+        dialog.set_copyright(f"© $year {author}")
+    website = "$website"
+    if website:
+        dialog.set_website(website)
     if parent is not None:
         dialog.set_transient_for(parent)
         dialog.set_modal(True)

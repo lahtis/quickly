@@ -41,13 +41,20 @@ def make_variables(name):
 
     my-app -> name: my-app, pkg: my_app, title: My App, class_name: MyApp
     """
+    from datetime import datetime
     words = re.split(r"[-_]+", name)
+    title = " ".join(w.capitalize() for w in words)
     return {
         "name": name,
         "pkg": "_".join(words),
-        "title": " ".join(w.capitalize() for w in words),
+        "title": title,
         "class_name": "".join(w.capitalize() for w in words),
         "app_id": "org.example." + "".join(w.capitalize() for w in words),
+        "author": "",
+        "year": str(datetime.now().year),
+        "website": "",
+        "description": f"{title} is a GTK 4 application.",
+        "license_name": "",
     }
 
 

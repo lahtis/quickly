@@ -5,6 +5,9 @@
   <requires lib="gtk" version="4.0"/>
   <object class="GtkAboutDialog" id="about_dialog">
     <property name="program-name" translatable="yes">$title</property>
-    <property name="comments" translatable="yes">A GTK 4 application created with Quickly.</property>
+    <property name="comments" translatable="yes">$description</property>
+    <property name="logo-icon-name">$app_id</property>
+    <property name="modal">true</property>
+    <property name="hide-on-close">true</property>
   </object>
 </interface>
