@@ -59,7 +59,7 @@ class PackageTest(unittest.TestCase):
     def test_reads_project_dependencies_and_version(self):
         path = self.root / "pyproject.toml"
         content = path.read_text().replace('version = "0.1.0"', 'version = "2.4.0"')
-        content = content.replace('"python3-gi", "gir1.2-gtk-4.0"', '"custom-runtime (>= 2)"')
+        content = content.replace('    "python3-gi",\n    "gir1.2-gtk-4.0"', '    "custom-runtime (>= 2)"')
         path.write_text(content)
         config = package_config(self.root, self.project, "Test <t@example.com>")
         self.assertEqual(config.version, "2.4.0")
@@ -144,8 +144,8 @@ class PackageTest(unittest.TestCase):
     def test_invalid_depends_type(self):
         path = self.root / "pyproject.toml"
         path.write_text(path.read_text().replace(
-            'depends = ["python3 (>= 3.10)", "python3-gi", "gir1.2-gtk-4.0"]',
-            'depends = "python3-gi"'))
+            'depends = [',
+            'depends = "python3-gi"\nunused = ['))
         with self.assertRaisesRegex(QuicklyError, "depends must be a list of strings"):
             package_config(self.root, self.project, "Test <t@example.com>")
 

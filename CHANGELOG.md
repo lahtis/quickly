@@ -56,6 +56,13 @@ All notable changes to Quickly are recorded here.
   fails. `--merge` writes conflicts into the files.
 - Add `quickly upgrade` to the guides, the manual page, and the CI checks.
 - Mark Phase 22 complete in the development plans and leave out the `ubuntu-touch` template.
+- Snippets can connect themselves to the application: `snippet.json` supports `operations`
+  that insert lines at markers such as `# quickly:startup`, `requires` for files that must
+  exist, and `vars` for values given with `quickly add --set NAME=VALUE`. If a marker is
+  missing, nothing existing is changed and the instructions are shown. `--no-wire` always
+  shows them.
+- Add the markers to the bundled templates: `ubuntu-application` revision 6, and `ubuntu-cli`
+  and `python-library` revision 2. `quickly upgrade` adds them to existing projects.
 
 ### Fixed
 

@@ -10,6 +10,7 @@ from gi.repository import Gio, GLib, Gtk  # noqa: E402
 
 from .i18n import setup as setup_i18n  # noqa: E402
 from .window import MainWindow  # noqa: E402
+# quickly:imports
 
 _ = setup_i18n()
 
@@ -29,6 +30,7 @@ class Application(Gtk.Application):
         quit_action = Gio.SimpleAction.new("quit", None)
         quit_action.connect("activate", lambda *_args: self.quit())
         self.add_action(quit_action)
+        # quickly:startup
 
     def do_activate(self):
         window = self.props.active_window

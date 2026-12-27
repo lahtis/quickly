@@ -177,14 +177,14 @@ class CommandTest(UpgradeTestCase):
         before = self.snapshot(root)
         code, output, _ = self.quickly(root, "--dry-run")
         self.assertEqual(code, 0)
-        self.assertIn("from revision 4 to 5", output)
+        self.assertIn(f"from revision 4 to {resolve_template(TEMPLATE)[1]['template_version']}", output)
         self.assertIn(f"Merge    {WINDOW}  (keeps your changes)", output)
         self.assertNotIn("+++", output)
         output = self.quickly(root, "--dry-run", "--diff")[1]
         self.assertIn(f"+++ b/{WINDOW}", output)
         self.assertNotIn("-MY_SETTING", output)
         data = json.loads(self.quickly(root, "--dry-run", "--diff", "--json")[1])["data"]
-        self.assertEqual((data["old_revision"], data["new_revision"], data["dry_run"]), (4, 5, True))
+        self.assertEqual((data["old_revision"], data["new_revision"], data["dry_run"]), (4, resolve_template(TEMPLATE)[1]["template_version"], True))
         self.assertTrue(all("diff" in change for change in data["changes"]))
         self.assertEqual(self.snapshot(root), before)
 

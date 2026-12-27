@@ -189,10 +189,10 @@ class AddTest(unittest.TestCase):
         for snippet in discover_snippets("ubuntu-application"):
             with self.subTest(snippet.name):
                 self.assertTrue(snippet.description)
-                usage, notes = snippet.notes_for(variables_for(
+                usage, notes, wired_notes = snippet.notes_for(variables_for(
                     self.project, snippet, "sample" if snippet.requires_item else None))
                 self.assertTrue(usage)
-                self.assertNotIn("$", "".join(usage + notes))
+                self.assertNotIn("$", "".join(usage + notes + wired_notes))
 
     def test_module_works_and_cannot_use_a_reserved_word(self):
         add_piece(self.root, self.project, "module", "task-list")

@@ -35,3 +35,6 @@ Python instead.
 - `src/$pkg/slug.py` - the example function
 - `src/$pkg/py.typed` - tells type checkers that the library has type hints
 - `tests/test_slug.py` - tests
+
+Lines such as `# quickly:exports` mark where `quickly add` inserts code. If you remove
+one, Quickly shows the code for you to add instead.

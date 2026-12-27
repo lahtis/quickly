@@ -20,11 +20,19 @@ package-dir = {"" = "src"}
 packages = ["$pkg"]
 
 [tool.setuptools.package-data]
-$pkg = ["ui/*.ui"]
+$pkg = [
+    "ui/*.ui",
+    # quickly:package-data
+]
 
 [tool.quickly.debian]
 long-description = "$title is a GTK 4 Python application."
-depends = ["python3 (>= 3.10)", "python3-gi", "gir1.2-gtk-4.0"]
+depends = [
+    "python3 (>= 3.10)",
+    "python3-gi",
+    "gir1.2-gtk-4.0",
+    # quickly:depends
+]
 section = "utils"
 priority = "optional"
 architecture = "all"

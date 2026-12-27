@@ -34,3 +34,6 @@ Or directly:
 - `src/$pkg/ui/main.ui` - the user interface (GtkBuilder XML, editable with Cambalache)
 - `src/$pkg/ui/about.ui` - about dialog UI
 - `po/` - gettext translation files (`POTFILES.in`, `LINGUAS`)
+
+Lines such as `# quickly:startup` mark where `quickly add` inserts code. If you remove
+one, Quickly shows the code for you to add instead.

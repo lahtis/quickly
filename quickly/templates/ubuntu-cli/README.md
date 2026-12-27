@@ -38,3 +38,6 @@ read, and 2 for wrong usage.
 - `src/$pkg/cli.py` - commands, options, and messages
 - `src/$pkg/core.py` - the logic, without printing or argument parsing
 - `tests/test_cli.py` - tests for both
+
+Lines such as `# quickly:commands` mark where `quickly add` inserts code. If you remove
+one, Quickly shows the code for you to add instead.

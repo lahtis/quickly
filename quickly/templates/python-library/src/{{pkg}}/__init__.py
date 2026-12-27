@@ -3,6 +3,11 @@
 """$description"""
 
 from .slug import make_slug
+# quickly:imports
 
 __version__ = "0.1.0"
-__all__ = ["__version__", "make_slug"]
+__all__ = [
+    "__version__",
+    "make_slug",
+    # quickly:exports
+]

@@ -21,6 +21,7 @@ class MainWindow(Gtk.ApplicationWindow):
 
         header = Gtk.HeaderBar()
         menu = Gio.Menu()
+        # quickly:menu
         menu.append(_("_About $title"), "app.about")
         menu.append(_("_Quit"), "app.quit")
         menu_button = Gtk.MenuButton(icon_name="open-menu-symbolic")

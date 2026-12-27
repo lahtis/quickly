@@ -224,7 +224,7 @@ class JsonCliTest(unittest.TestCase):
             ('priority = "optional"', 'priority = "Bad"', "priority"),
             ('architecture = "all"', 'architecture = "??"', "architecture"),
             ('distribution = "unstable"', 'distribution = "Bad Dist"', "distribution"),
-            ('depends = ["python3 (>= 3.10)", "python3-gi", "gir1.2-gtk-4.0"]', 'depends = "nope"', "depends"),
+            ('depends = [', 'depends = "nope"\nunused = [', "depends"),
             ('source-exclude = [".env", ".env.*"]', 'source-exclude = "nope"', "source-exclude"),
         ]
         for old_text, new_text, expected in cases:

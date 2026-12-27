@@ -11,6 +11,7 @@ from pathlib import Path
 
 from . import __version__
 from .core import count_text
+# quickly:imports
 
 PROGRAM = "$name"
 
@@ -24,6 +25,7 @@ def build_parser():
     count.add_argument("files", nargs="*", metavar="FILE", help="text file, or - for standard input (the default)")
     count.add_argument("--json", action="store_true", help="write the result as JSON")
     count.set_defaults(run=run_count)
+    # quickly:commands
 
     return parser
 

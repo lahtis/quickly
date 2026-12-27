@@ -13,6 +13,18 @@
     "src/{{pkg}}/slug.py": "3277ad2b35937580",
     "tests/test_slug.py": "efd196bef0511e22"
    }
+  },
+  {
+   "revision": 2,
+   "files": {
+    "CHANGELOG.md": "22af5fea1c71216b",
+    "README.md": "03107392ab666833",
+    "pyproject.toml": "a75753fc7dbcd271",
+    "src/{{pkg}}/__init__.py": "b868d05a3cc89458",
+    "src/{{pkg}}/py.typed": "e3b0c44298fc1c14",
+    "src/{{pkg}}/slug.py": "3277ad2b35937580",
+    "tests/test_slug.py": "efd196bef0511e22"
+   }
   }
  ],
  "contents": {
@@ -22,6 +34,8 @@
   "0b50d48670afcb5e": "# SPDX-License-Identifier: GPL-3.0-or-later\n# Quickly template source. Emitted files use the selected project license, if any.\n\"\"\"$description\"\"\"\n\nfrom .slug import make_slug\n\n__version__ = \"0.1.0\"\n__all__ = [\"__version__\", \"make_slug\"]\n",
   "e3b0c44298fc1c14": "",
   "3277ad2b35937580": "# SPDX-License-Identifier: GPL-3.0-or-later\n# Quickly template source. Emitted files use the selected project license, if any.\n\"\"\"Turn text into short names for addresses and files.\"\"\"\n\nimport re\nimport unicodedata\n\n\ndef make_slug(text: str) -> str:\n    \"\"\"Return the text in lowercase ASCII letters and digits, separated by hyphens.\n\n    Accents are removed. Characters without an ASCII form are left out.\n    Raises ValueError when nothing remains.\n    \"\"\"\n    decomposed = unicodedata.normalize(\"NFKD\", text.casefold())\n    ascii_text = decomposed.encode(\"ascii\", \"ignore\").decode(\"ascii\")\n    slug = \"-\".join(re.findall(\"[a-z0-9]+\", ascii_text))\n    if not slug:\n        raise ValueError(f\"no letters or digits to use in {text!r}\")\n    return slug\n",
-  "efd196bef0511e22": "# SPDX-License-Identifier: GPL-3.0-or-later\n# Quickly template source. Emitted files use the selected project license, if any.\n\"\"\"Test the library. Run from the project directory:\n\n    python3 -m unittest discover -s tests\n\"\"\"\n\nimport sys\nimport unittest\nfrom pathlib import Path\n\nsys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"src\"))\n\nimport $pkg  # noqa: E402\nfrom $pkg import make_slug  # noqa: E402\n\n\nclass SlugTest(unittest.TestCase):\n    def test_makes_short_names(self):\n        for text, expected in (\n            (\"Hyvää päivää!\", \"hyvaa-paivaa\"),\n            (\"  Two   words  \", \"two-words\"),\n            (\"Straße 12\", \"strasse-12\"),\n            (\"already-done\", \"already-done\"),\n        ):\n            with self.subTest(text):\n                self.assertEqual(make_slug(text), expected)\n\n    def test_rejects_text_without_letters_or_digits(self):\n        for text in (\"\", \"  \", \"!?\"):\n            with self.subTest(text), self.assertRaises(ValueError):\n                make_slug(text)\n\n    def test_public_names_exist(self):\n        for name in $pkg.__all__:\n            self.assertTrue(hasattr($pkg, name), name)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+  "efd196bef0511e22": "# SPDX-License-Identifier: GPL-3.0-or-later\n# Quickly template source. Emitted files use the selected project license, if any.\n\"\"\"Test the library. Run from the project directory:\n\n    python3 -m unittest discover -s tests\n\"\"\"\n\nimport sys\nimport unittest\nfrom pathlib import Path\n\nsys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"src\"))\n\nimport $pkg  # noqa: E402\nfrom $pkg import make_slug  # noqa: E402\n\n\nclass SlugTest(unittest.TestCase):\n    def test_makes_short_names(self):\n        for text, expected in (\n            (\"Hyvää päivää!\", \"hyvaa-paivaa\"),\n            (\"  Two   words  \", \"two-words\"),\n            (\"Straße 12\", \"strasse-12\"),\n            (\"already-done\", \"already-done\"),\n        ):\n            with self.subTest(text):\n                self.assertEqual(make_slug(text), expected)\n\n    def test_rejects_text_without_letters_or_digits(self):\n        for text in (\"\", \"  \", \"!?\"):\n            with self.subTest(text), self.assertRaises(ValueError):\n                make_slug(text)\n\n    def test_public_names_exist(self):\n        for name in $pkg.__all__:\n            self.assertTrue(hasattr($pkg, name), name)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n",
+  "03107392ab666833": "<!-- SPDX-License-Identifier: GPL-3.0-or-later -->\n<!-- Quickly template source. Emitted files use the selected project license, if any. -->\n# $title\n\nA Python library created with Quickly. It needs only Python.\n\n## License\n\n<!-- quickly:license:start -->\nNo project license has been selected. Choose terms for your project before\ndistributing it.\n<!-- quickly:license:end -->\n\n## Use\n\n    from $pkg import make_slug\n\n    make_slug(\"Hyvää päivää!\")  # \"hyvaa-paivaa\"\n\nInstall the library for your own programs with pip, preferably in a virtual\nenvironment:\n\n    python3 -m pip install /path/to/$name\n\n`quickly package` builds a Debian package that makes it available to the system's\nPython instead.\n\n## Test\n\n    python3 -m unittest discover -s tests\n\n## Layout\n\n- `src/$pkg/__init__.py` - the version and the public functions\n- `src/$pkg/slug.py` - the example function\n- `src/$pkg/py.typed` - tells type checkers that the library has type hints\n- `tests/test_slug.py` - tests\n\nLines such as `# quickly:exports` mark where `quickly add` inserts code. If you remove\none, Quickly shows the code for you to add instead.\n",
+  "b868d05a3cc89458": "# SPDX-License-Identifier: GPL-3.0-or-later\n# Quickly template source. Emitted files use the selected project license, if any.\n\"\"\"$description\"\"\"\n\nfrom .slug import make_slug\n# quickly:imports\n\n__version__ = \"0.1.0\"\n__all__ = [\n    \"__version__\",\n    \"make_slug\",\n    # quickly:exports\n]\n"
  }
 }
