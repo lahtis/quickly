@@ -6,6 +6,7 @@ All notable changes to Quickly are recorded here.
 
 ### Added
 - Add Phase 22 plan for expanded snippet/template catalog and `quickly upgrade`.
+- Skip in-process i18n missing-source test when `msgfmt` is unavailable.
 
 ## 1.0.1 - 2026-12-27
 

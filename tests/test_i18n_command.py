@@ -219,6 +219,7 @@ class I18nInProcessTest(unittest.TestCase):
         with self.assertRaisesRegex(Exception, "no translation languages found"):
             compile_catalogs(self.root, load_project(self.root))
 
+    @unittest.skipUnless(shutil.which("msgfmt"), "msgfmt required")
     def test_compile_missing_source_file(self):
         from quickly.commands.i18n import compile_catalogs
         from quickly.project import load_project
