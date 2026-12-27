@@ -312,6 +312,134 @@ class PackageHelpersTest(unittest.TestCase):
             with self.assertRaisesRegex(QuicklyError, "dpkg-deb not found"):
                 build_deb(self.root, self.project, "Test <t@example.com>")
 
+    def test_git_maintainer_git_exists_but_no_identity(self):
+        from unittest import mock
+        from quickly.commands.package import git_maintainer
+        fake = mock.Mock(returncode=1, stdout="")
+        with mock.patch("quickly.commands.package.shutil.which", return_value="/usr/bin/git"):
+            with mock.patch("quickly.commands.package.subprocess.run", return_value=fake):
+                self.assertEqual(git_maintainer(self.root), "")
+
+    def test_project_file_none(self):
+        from quickly.commands.package import project_file
+        self.assertIsNone(project_file(self.root, None, "desktop-file"))
+
+    def test_invalid_long_description(self):
+        path = self.root / "pyproject.toml"
+        text = path.read_text().replace(
+            'long-description = "My App is a GTK 4 Python application."',
+            'long-description = ""')
+        path.write_text(text)
+        with self.assertRaisesRegex(QuicklyError, "long-description must contain text"):
+            package_config(self.root, self.project, "Test <t@example.com>")
+
+    def test_license_identifier_without_license_file(self):
+        # no LICENSE file, but project metadata declares a license string
+        path = self.root / "pyproject.toml"
+        path.write_text(path.read_text().replace('dependencies = []', 'dependencies = []\nlicense = "MIT"', 1))
+        if (self.root / "LICENSE").exists():
+            (self.root / "LICENSE").unlink()
+        with self.assertRaisesRegex(QuicklyError, "needs a LICENSE file for packaging"):
+            package_config(self.root, self.project, "Test <t@example.com>")
+
+    def test_copyright_fallback_to_authors_and_default(self):
+        path = self.root / "pyproject.toml"
+        # add authors, no copyright option
+        text = path.read_text().replace('description = "My App GTK 4 desktop application"',
+                                        'description = "My App GTK 4 desktop application"\nauthors = [{name = "Jane Doe"}]')
+        path.write_text(text)
+        config = package_config(self.root, self.project, "Test <t@example.com>")
+        self.assertEqual(config.copyright, "Jane Doe")
+        # no authors
+        text2 = (self.root / "pyproject.toml").read_text().replace('authors = [{name = "Jane Doe"}]', 'authors = []')
+        (self.root / "pyproject.toml").write_text(text2)
+        config2 = package_config(self.root, self.project, "Test <t@example.com>")
+        self.assertEqual(config2.copyright, "See source files for copyright holders")
+
+    def test_build_control_minimal(self):
+        from quickly.commands.package import build_control
+        text = build_control("my_app", "1.0", "Desc", "A <a@b.c>")
+        self.assertNotIn("Depends:", text)
+        self.assertIn("Description: Desc\n", text)
+
+    def test_release_notes_no_changelog(self):
+        from quickly.commands.package import release_notes
+        config = package_config(self.root, self.project, "Test <t@example.com>")
+        config = config.__class__(**{**config.__dict__, "changelog": None})
+        self.assertEqual(release_notes(config), ["Local package build."])
+
+    def test_copyright_text_gpl_common_license(self):
+        from quickly.commands.package import copyright_text as ctext
+        config = package_config(self.root, self.project, "Test <t@example.com>")
+        license_file = self.root / "LICENSE"
+        license_file.write_text("GPL text\n", encoding="utf-8")
+        config = config.__class__(**{**config.__dict__, "license": "GPL-3.0-or-later", "license_file": license_file})
+        text = ctext(config)
+        self.assertIn("License: GPL-3+", text)
+        self.assertIn("/usr/share/common-licenses/GPL-3", text)
+
+    def test_copyright_text_bad_license_name_becomes_custom(self):
+        from quickly.commands.package import copyright_text as ctext
+        config = package_config(self.root, self.project, "Test <t@example.com>")
+        config = config.__class__(**{**config.__dict__, "license": "Bad License!", "license_file": None})
+        text = ctext(config)
+        self.assertIn("License: custom", text)
+
+    def test_stage_missing_package_dir(self):
+        from quickly.commands.package import stage
+        config = package_config(self.root, self.project, "Test <t@example.com>")
+        bad_project = dict(self.project)
+        bad_project["pkg"] = "missing_pkg"
+        with tempfile.TemporaryDirectory() as tmp:
+            staging = Path(tmp) / "pkgroot"
+            staging.mkdir()
+            with self.assertRaisesRegex(QuicklyError, "package directory 'missing_pkg' not found"):
+                stage(self.root, bad_project, staging, config, "control")
+
+    def test_stage_copies_locale_and_license(self):
+        from quickly.commands.package import stage, build_control
+        # add license file and locale .mo
+        (self.root / "LICENSE").write_text("license\n", encoding="utf-8")
+        mo = self.root / "po" / "locale" / "fi" / "LC_MESSAGES" / "my_app.mo"
+        mo.parent.mkdir(parents=True, exist_ok=True)
+        mo.write_bytes(b"fake")
+        config = package_config(self.root, self.project, "Test <t@example.com>")
+        control = build_control(config.name, config.version, config.description, config.maintainer)
+        with tempfile.TemporaryDirectory() as tmp:
+            staging = Path(tmp) / "pkgroot"
+            staging.mkdir()
+            stage(self.root, self.project, staging, config, control)
+            self.assertTrue((staging / "usr/share/locale/fi/LC_MESSAGES/my_app.mo").is_file())
+            self.assertTrue((staging / "usr/share/doc/my-app/LICENSE").is_file())
+
+    def test_build_deb_failure(self):
+        from unittest import mock
+        from quickly.commands.package import build_deb
+        fake = mock.Mock(returncode=1, stderr="boom\n", stdout="")
+        with mock.patch("quickly.commands.package.shutil.which", return_value="/usr/bin/dpkg-deb"):
+            with mock.patch("quickly.commands.package.subprocess.run", return_value=fake):
+                with self.assertRaisesRegex(QuicklyError, "dpkg-deb failed"):
+                    build_deb(self.root, self.project, "Test <t@example.com>")
+
+    def test_run_without_source(self):
+        from io import StringIO
+        from unittest import mock
+        from types import SimpleNamespace
+        from contextlib import redirect_stdout
+        from quickly.commands.package import run
+
+        args = SimpleNamespace(json=False, maintainer="Test <t@example.com>", source=False)
+        deb = self.root / "dist" / "my-app_0.1.0_all.deb"
+        deb.parent.mkdir(exist_ok=True)
+        deb.write_text("deb")
+        with mock.patch("quickly.commands.package.find_project_root", return_value=self.root):
+            with mock.patch("quickly.commands.package.load_project", return_value=self.project):
+                with mock.patch("quickly.commands.package.build_deb", return_value=deb) as bdeb:
+                    with redirect_stdout(StringIO()):
+                        result = run(args)
+        self.assertEqual(result, 0)
+        bdeb.assert_called_once()
+
 
 if __name__ == "__main__":
     unittest.main()
