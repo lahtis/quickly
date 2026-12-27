@@ -855,6 +855,35 @@ Completion criteria:
 - Links and command names remain accurate.
 - English remains canonical; Finnish docs are kept in sync when updated.
 
+## Phase 22: More templates and snippets
+
+**Status: Planned**
+
+Expand Quickly beyond the current single template and two snippets.
+
+### 22.1: Snippet catalog
+
+- Add more `ubuntu-application` snippets (for example dialogs, preferences,
+  tests, URL handling, JSON/CouchDB helpers, sidebars, modules/help windows).
+- Make `quickly add` discover available snippets and show help for them.
+
+### 22.2: Template catalog
+
+- Add bundled templates beyond `ubuntu-application` (candidates: `ubuntu-cli`,
+  `ubuntu-touch`, `python-create`/library-style template), with tests and docs.
+- Keep template packaging/install rules and template-license boundaries explicit.
+
+### 22.3: Project upgrade
+
+- Add `quickly upgrade` to update an existing project to a newer template
+  version safely (dry-run/diff/backup or explicit conflict handling).
+
+Completion criteria:
+
+- New snippets/templates are bundled, documented, and covered by tests.
+- `quickly add` lists/selects the expanded snippet set.
+- `quickly upgrade` has a defined compatibility and safety contract.
+
 ## Out of scope for the initial plan
 
 - Restoring the historical Bazaar integration. Phase 7 covers the Git-based

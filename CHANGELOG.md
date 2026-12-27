@@ -4,6 +4,9 @@ All notable changes to Quickly are recorded here.
 
 ## Unreleased
 
+### Added
+- Add Phase 22 plan for expanded snippet/template catalog and `quickly upgrade`.
+
 ## 1.0.1 - 2026-12-27
 
 ### Fixed

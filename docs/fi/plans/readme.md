@@ -646,6 +646,35 @@ Valmistumiskriteerit:
 - Dry-run/JSON näyttävät kaikki suunnitellut sarjat.
 - Docs/changelog/testit päivitetty.
 
+## Vaihe 22: Lisää templateja ja snippettejä
+
+**Tila: Suunniteltu**
+
+Laajenna Quickly nykyisen yhden templaten ja kahden snippetin yli.
+
+### 22.1: Snippet-katalogi
+
+- Lisää `ubuntu-application`-snippettejä (esim. dialogit, asetukset,
+  testit, URL-käsittely, JSON/CouchDB-apurit, sivupalkit, moduulit/ohjeikkunat).
+- Tee `quickly add` -komennosta snippettien löytäjä, joka listaa ja ohjeistaa vaihtoehdot.
+
+### 22.2: Template-katalogi
+
+- Lisää bundlattuja templateja `ubuntu-application`in rinnalle (ehdokkaita:
+  `ubuntu-cli`, `ubuntu-touch`, `python-create`/kirjastotyyli), testein ja dokumentaatiolla.
+- Pidä template-paketointi/asennussäännöt ja template-lisenssiraja eksplisiittisinä.
+
+### 22.3: Projektin päivitys
+
+- Lisää `quickly upgrade` päivittämään olemassa oleva projekti uuteen
+  template-versioon turvallisesti (dry-run/diff/varmuuskopio tai selkeä konfliktien käsittely).
+
+Valmistumiskriteerit:
+
+- Uudet snippetit/templatet bundlattu, dokumentoitu ja testattu.
+- `quickly add` listaa/valitsee laajennetun snippet-joukon.
+- `quickly upgrade` -komennolla on määritelty yhteensopivuus- ja turvallisuussopimus.
+
 ## Alkuperäisen suunnitelman ulkopuolella
 
 - Historiallisen Bazaar-integraation palauttaminen. Vaihe 7 kattaa Git-pohjaisen
