@@ -33,6 +33,8 @@ All notable changes to Quickly are recorded here.
 - Add the `ubuntu-cli` template for command-line programs that need only Python.
 - Let each template define its default description and next steps with `_quickly_defaults`
   in its `quickly.json`.
+- Add the `command` and `module` snippets for `ubuntu-cli` projects, and the `$item_name`
+  variable, such as `say-hello`, for all snippets.
 
 ### Fixed
 

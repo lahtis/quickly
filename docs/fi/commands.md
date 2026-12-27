@@ -76,6 +76,7 @@ Aja nämä komennot Quickly-projektin sisältä tai sen alihakemistosta:
 - `quickly add preferences`, `add test`, `add open-link`, `add dialog NIMI` ja
   `add module NIMI` on kuvattu ohjeessa
   [Mallipohjat ja generoidut projektit](templates.md).
+- `quickly add command NIMI` ja `add module NIMI` ovat `ubuntu-cli`-projektien snippetit.
 - `quickly license SPDX` vaihtaa projektin `LICENSE`-tiedoston ja päivittää
   `quickly.json`-lisenssitunnisteen, hallitun README-merkinnän ja
   paketointimetatiedot. Se päivittää Quicklyn aiemmin lisäämät lähdemerkinnät.

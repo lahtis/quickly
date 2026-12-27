@@ -1,0 +1,14 @@
+{
+  "name": "module",
+  "version": 1,
+  "description": "Add a module for program logic.",
+  "requires_item": true,
+  "usage": [
+    "from .${item} import ${item_class}",
+    "${item} = ${item_class}()",
+    "${item}.add(\"First item\")"
+  ],
+  "post_notes": [
+    "Code that does not print is easy to test. Replace the example with your own data and rules."
+  ]
+}

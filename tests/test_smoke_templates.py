@@ -8,6 +8,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from quickly.commands.add import add_piece, discover_snippets
+from quickly.templates import PACKAGE_DIR
 from quickly.commands.package import package_config
 from quickly.commands.new import create_project
 from quickly.errors import QuicklyError
@@ -121,13 +122,18 @@ class TemplateSmokeTest(unittest.TestCase):
                 create_project("ubuntu-application", "smoke-app", tmp, use_git=False)
 
 
+BUNDLED = sorted(path.name for path in (PACKAGE_DIR / "templates").iterdir() if path.is_dir())
+
+
 class SnippetCatalogTest(unittest.TestCase):
     def test_every_snippet_meets_the_same_rules(self):
-        for snippet in discover_snippets("ubuntu-application"):
-            with self.subTest(snippet.name), tempfile.TemporaryDirectory() as tmp:
-                root = create_project("ubuntu-application", "smoke-app", tmp, use_git=False, license_identifier="MIT")
+        snippets = [snippet for template in BUNDLED for snippet in discover_snippets(template)]
+        self.assertEqual({snippet.template for snippet in snippets}, set(BUNDLED))
+        for snippet in snippets:
+            with self.subTest(snippet.name, template=snippet.template), tempfile.TemporaryDirectory() as tmp:
+                root = create_project(snippet.template, "smoke-app", tmp, use_git=False, license_identifier="MIT")
                 project = load_project(root)
-                if snippet.name == "about":  # New projects already have it.
+                if (snippet.template, snippet.name) == ("ubuntu-application", "about"):  # New projects already have it.
                     for name in ("about.py", "ui/about.ui"):
                         (root / "src/smoke_app" / name).unlink()
                 item = "my-item" if snippet.requires_item else None

@@ -99,7 +99,7 @@ Values are escaped for the file type. Put them inside quoted strings in `.py`,
 
 Each snippet directory is a feature name. Run
 `quickly add FEATURE NAME` inside the project. Snippets also receive
-`$item`, `$item_class` and `$item_title` and their path equivalents.
+`$item`, `$item_name`, `$item_class` and `$item_title` and their path equivalents.
 The bundled `ubuntu-application` additionally supports `quickly add about`
 without a name. Existing destination files are never overwritten.
 

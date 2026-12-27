@@ -50,6 +50,19 @@ looked up there, even when you call it from a subdirectory. `quickly package` bu
 `.deb` that depends only on Python. The template has no translation files, so
 `quickly i18n` does not apply to it.
 
+Add your own commands and logic with the snippets of this template:
+
+```sh
+quickly add command say-hello
+quickly add module task-list
+```
+
+The command file has its own options and a function that does the work. Quickly prints
+the two lines to add to `cli.py`. The module holds a small working class for logic
+without printing.
+
+The sections below describe the snippets of `ubuntu-application`.
+
 ## Add a window
 
 ```sh

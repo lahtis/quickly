@@ -84,6 +84,25 @@ class CliTemplateTest(unittest.TestCase):
             result = self.quickly(*step.split()[1:])
             self.assertEqual(result.returncode, 0, result.stderr)
 
+    def test_added_command_works_when_wired_as_instructed(self):
+        steps = json.loads(self.quickly("add", "command", "say-hello", "--json").stdout)["next_steps"]
+        cli = self.root / "src/my_tool/cli.py"
+        text = cli.read_text(encoding="utf-8")
+        text = text.replace("from . import __version__\n", f"from . import __version__\n{steps[0]}\n")
+        cli.write_text(text.replace("    return parser\n", f"    {steps[1]}\n    return parser\n"), encoding="utf-8")
+        result = self.quickly("run", "--", "say-hello", "Quickly", "--upper")
+        self.assertEqual((result.returncode, result.stdout), (0, "HELLO, QUICKLY!\n"), result.stderr)
+        self.assertEqual(self.quickly("run", "--", "count", "README.md").returncode, 0)
+        self.assertEqual(self.quickly("add", "command", "say-hello").returncode, 1)
+        self.assertIn("quickly run -- <name> --help", self.quickly("add", "command", "--help").stdout)
+
+    def test_added_module_works(self):
+        self.assertEqual(self.quickly("add", "module", "task-list").returncode, 0)
+        code = "from my_tool.task_list import TaskList; t = TaskList(); t.add(' a '); print(t.items)"
+        result = subprocess.run([sys.executable, "-c", code], cwd=self.root / "src",
+                                capture_output=True, text=True, check=False)
+        self.assertEqual(result.stdout, "['a']\n", result.stderr)
+
     @unittest.skipUnless(shutil.which("dpkg-deb"), "dpkg-deb is not installed")
     def test_debian_package_contains_a_working_program(self):
         deb = build_deb(self.root, load_project(self.root), MAINTAINER)

@@ -101,7 +101,7 @@ Arvot suojataan tiedostotyypin mukaan. Sijoita ne lainausmerkkeihin `.py`-,
 
 Jokainen snippet-hakemisto on ominaisuuden nimi. Aja
 `quickly add OMINAISUUS NIMI` projektin sisällä. Snippetit saavat myös muuttujat
-`$item`, `$item_class` ja `$item_title` sekä niiden polkuvastineet.
+`$item`, `$item_name`, `$item_class` ja `$item_title` sekä niiden polkuvastineet.
 Mukana tuleva `ubuntu-application` tukee lisäksi komentoa `quickly add about`
 ilman nimeä. Olemassa olevia kohdetiedostoja ei koskaan ylikirjoiteta.
 

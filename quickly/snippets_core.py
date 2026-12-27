@@ -119,6 +119,7 @@ def make_item_variables(item: str) -> dict[str, str]:
     words = re.split(r"[-_]+", item)
     return {
         "item": "_".join(words),
+        "item_name": "-".join(words),
         "item_class": "".join(w.capitalize() for w in words),
         "item_title": " ".join(w.capitalize() for w in words),
     }
@@ -182,7 +183,7 @@ def describe_snippet(root: Path, project: dict, kind: str, item: str | None = No
     snippet = get_snippet(project.get("template", ""), kind)
     if item is None and _needs_item(snippet):
         variables = {**variables_for(project, snippet, "name"),
-                     "item": "<name>", "item_class": "<Name>", "item_title": "<Name>"}
+                     "item": "<name>", "item_name": "<name>", "item_class": "<Name>", "item_title": "<Name>"}
     else:
         variables = variables_for(project, snippet, item)
     return snippet, [path.as_posix() for _, path in _rendered_paths(root, project, snippet, variables)], variables

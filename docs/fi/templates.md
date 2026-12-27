@@ -51,6 +51,19 @@ haetaan sieltä, vaikka ajaisit komennon alihakemistossa. `quickly package` rake
 `.deb`-paketin, joka tarvitsee vain Pythonin. Mallipohjassa ei ole käännöstiedostoja,
 joten `quickly i18n` ei koske sitä.
 
+Lisää omia komentoja ja logiikkaa tämän mallipohjan snippeteillä:
+
+```sh
+quickly add command say-hello
+quickly add module task-list
+```
+
+Komentotiedostossa on omat valitsimet ja työn tekevä funktio. Quickly tulostaa kaksi
+riviä, jotka lisäät tiedostoon `cli.py`. Moduulissa on pieni toimiva luokka logiikalle
+ilman tulostusta.
+
+Alla olevat luvut kuvaavat `ubuntu-application`-mallipohjan snippetit.
+
 ## Lisää ikkuna
 
 ```sh
