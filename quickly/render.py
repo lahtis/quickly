@@ -114,7 +114,7 @@ def escape_value(value, suffix):
         # Python and TOML basic strings accept the escapes that JSON uses.
         value = json.dumps(value, ensure_ascii=False)[1:-1]
         return value.replace("'", "\\'") if suffix == ".py" else value
-    if suffix in (".ui", ".xml", ".svg"):
+    if suffix in (".ui", ".xml", ".svg", ".page"):
         return escape(value, {'"': "&quot;", "'": "&apos;"})
     return value
 

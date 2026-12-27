@@ -179,7 +179,7 @@ def problem_in(name: str, content: bytes) -> str:
     try:
         if name.endswith(".py"):
             ast.parse(content)
-        elif name.endswith((".ui", ".xml", ".svg")):
+        elif name.endswith((".ui", ".xml", ".svg", ".page")):
             ET.fromstring(content)
         elif name.endswith(".json"):
             json.loads(content)

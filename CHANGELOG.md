@@ -66,6 +66,8 @@ All notable changes to Quickly are recorded here.
 - `quickly add` connects `window`, `dialog`, and `preferences` to the application's menu,
   `command` to the commands of `ubuntu-cli`, and `module` to the public names of
   `python-library`.
+- Add the `treeview` snippet, a window with a sortable and searchable table, and the
+  `help-guide` snippet, help pages that open in Yelp with F1.
 
 ### Fixed
 

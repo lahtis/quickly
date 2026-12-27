@@ -1,0 +1,66 @@
+{
+  "name": "help-guide",
+  "version": 1,
+  "description": "Add help pages that open with F1.",
+  "requires_item": false,
+  "operations": [
+    {
+      "operation": "insert",
+      "file": "src/{{pkg}}/app.py",
+      "marker": "quickly:imports",
+      "lines": [
+        "from .help_guide import open_help  # noqa: E402"
+      ]
+    },
+    {
+      "operation": "insert",
+      "file": "src/{{pkg}}/app.py",
+      "marker": "quickly:startup",
+      "lines": [
+        "",
+        "def show_help(*_args):",
+        "    open_help(parent=self.props.active_window)",
+        "",
+        "show_help_action = Gio.SimpleAction.new(\"help\", None)",
+        "show_help_action.connect(\"activate\", show_help)",
+        "self.add_action(show_help_action)",
+        "self.set_accels_for_action(\"app.help\", [\"F1\"])"
+      ]
+    },
+    {
+      "operation": "insert",
+      "file": "src/{{pkg}}/window.py",
+      "marker": "quickly:menu",
+      "lines": [
+        "menu.append(_(\"_Help\"), \"app.help\")"
+      ]
+    },
+    {
+      "operation": "insert",
+      "file": "pyproject.toml",
+      "marker": "quickly:package-data",
+      "lines": [
+        "\"help/*/*.page\","
+      ]
+    },
+    {
+      "operation": "insert",
+      "file": "pyproject.toml",
+      "marker": "quickly:depends",
+      "lines": [
+        "\"yelp\","
+      ]
+    }
+  ],
+  "usage": [
+    "from .help_guide import open_help",
+    "open_help(parent=self)",
+    "Add \"help/*/*.page\" to package-data and \"yelp\" to depends in pyproject.toml."
+  ],
+  "wired_notes": [
+    "Choose Help in the menu or press F1."
+  ],
+  "post_notes": [
+    "Write the pages in src/${pkg}/help/C/ (Mallard format). For a translation, copy them to help/LANGUAGE/, such as help/fi/."
+  ]
+}

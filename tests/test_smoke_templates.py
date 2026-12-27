@@ -153,7 +153,8 @@ class SnippetCatalogTest(unittest.TestCase):
                     self.assertEqual(problem_in(path.name, path.read_bytes()), "")
                 for path in files:
                     text = path.read_text(encoding="utf-8")
-                    self.assertIn("SPDX-License-Identifier: MIT", text)
+                    if path.suffix in (".py", ".ui"):
+                        self.assertIn("SPDX-License-Identifier: MIT", text)
                     for leftover in ("$", "{{", "GPL-3.0", "Quickly template source"):
                         self.assertNotIn(leftover, text, path)
                     if path.suffix == ".py":

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Quickly template source. Emitted files use the selected project license, if any. -->
+<interface>
+  <requires lib="gtk" version="4.0"/>
+  <object class="GtkBox" id="content">
+    <property name="orientation">vertical</property>
+    <property name="spacing">12</property>
+    <property name="margin-top">12</property>
+    <property name="margin-bottom">12</property>
+    <property name="margin-start">12</property>
+    <property name="margin-end">12</property>
+    <child>
+      <object class="GtkSearchEntry" id="search">
+        <property name="placeholder-text" translatable="yes">Search</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkScrolledWindow">
+        <property name="vexpand">true</property>
+        <property name="has-frame">true</property>
+        <child>
+          <object class="GtkColumnView" id="table">
+            <property name="show-row-separators">true</property>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="GtkButton" id="remove_button">
+        <property name="label" translatable="yes">_Remove</property>
+        <property name="use-underline">true</property>
+        <property name="halign">end</property>
+      </object>
+    </child>
+  </object>
+</interface>

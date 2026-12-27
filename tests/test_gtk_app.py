@@ -70,6 +70,7 @@ if sys.orig_argv[1:3] == ["-m", "gtk_demo"]:
             settings = SettingsWindow(transient_for=window)
             result["settings"] = [settings.get_title(), *labels(settings.get_child())]
             result["menu"] = menu_labels(window)
+            os.environ["PATH"] = os.environ["QUICKLY_PROBE_PATH"]
             for action in ACTIONS:
                 before = set(Gtk.Window.list_toplevels())
                 app.activate_action(action, None)
@@ -88,15 +89,19 @@ if sys.orig_argv[1:3] == ["-m", "gtk_demo"]:
 '''
 
 # Snippets that connect themselves, the menu they produce, and the window each action opens.
-WIRED = [("window", "settings"), ("dialog", "rename-item"), ("preferences", None)]
-MENU = ["Asetukset", "Rename Item…", "_Preferences", "_About Gtk Demo", "_Quit"]
-OPENS = {"show-settings": ["Asetukset"], "ask-rename-item": ["Rename Item"], "preferences": ["Preferences"]}
+WIRED = [("window", "settings"), ("dialog", "rename-item"), ("preferences", None), ("treeview", "fruit"),
+         ("help-guide", None)]
+MENU = ["Asetukset", "Rename Item…", "_Preferences", "Fruit", "_Help", "_About Gtk Demo", "_Quit"]
+OPENS = {"show-settings": ["Asetukset"], "ask-rename-item": ["Rename Item"], "preferences": ["Preferences"],
+         "show-fruit-table": ["Fruit"], "help": ["Help"]}
 
 SNIPPETS = [
     ("preferences", None),
     ("open-link", None),
     ("dialog", "rename-item"),
     ("module", "task-list"),
+    ("treeview", "fruit"),
+    ("help-guide", None),
     ("test", None),
 ]
 SNIPPET_CHECKS = '''
@@ -165,6 +170,47 @@ def accept(dialog):
 assert closes(accept) == ["New name"]
 assert closes(lambda dialog: dialog.cancel_button.emit("clicked")) == []
 assert closes(lambda dialog: dialog.on_escape()) == []
+
+# treeview: rows are sorted by the chosen column, searched, and removed.
+from gtk_demo.fruit_table import FruitTableWindow
+table = FruitTableWindow()
+def names():
+    return [table.selection.get_item(number).name for number in range(table.selection.get_n_items())]
+assert names() == ["Apples", "Oranges", "Pears"]
+table.add_row("bananas", 7)
+assert names() == ["Apples", "bananas", "Oranges", "Pears"]
+table.table.sort_by_column(table.table.get_columns().get_item(1), Gtk.SortType.DESCENDING)
+assert names() == ["Pears", "bananas", "Apples", "Oranges"]
+table.search.set_text(" AN ")
+table.search.emit("search-changed")
+assert names() == ["bananas", "Oranges"]
+table.selection.set_selected(0)
+table.remove_button.emit("clicked")
+assert names() == ["Oranges"] and table.rows.get_n_items() == 3
+table.search.set_text("nothing")
+table.search.emit("search-changed")
+assert names() == [] and not table.remove_button.get_sensitive()
+
+# help-guide: Yelp gets the pages in the user's language, and a missing Yelp is explained.
+import os, time
+from pathlib import Path
+from gtk_demo import help_guide
+assert help_guide.help_pages() == help_guide.HELP_DIR / "C"
+(help_guide.HELP_DIR / "fi").mkdir()
+(help_guide.HELP_DIR / "fi/index.page").write_text("<page/>")
+assert help_guide.help_pages() == help_guide.HELP_DIR / "fi"
+tools = Path.cwd() / "tools"
+tools.mkdir()
+os.environ["PATH"] = str(tools)
+before = len(Gtk.Window.list_toplevels())
+assert not help_guide.open_help(window) and len(Gtk.Window.list_toplevels()) == before + 1
+(tools / "yelp").write_text(f'#!/bin/sh\\necho "$1" > {tools}/part; /bin/mv {tools}/part {tools}/opened\\n')
+(tools / "yelp").chmod(0o755)
+assert help_guide.open_help()
+deadline = time.monotonic() + 10
+while not (tools / "opened").exists() and time.monotonic() < deadline:
+    time.sleep(0.02)
+assert (tools / "opened").read_text() == f"{help_guide.HELP_DIR / 'fi'}\\n"
 
 print("done")
 '''
@@ -240,6 +286,7 @@ class GtkApplicationTest(unittest.TestCase):
         (probe / "sitecustomize.py").write_text(PROBE, encoding="utf-8")
         result = self.tmp / "result.json"
         env = dict(self.environment(probe, Path(__file__).resolve().parents[1]), QUICKLY_PROBE_RESULT=str(result),
+                   QUICKLY_PROBE_PATH=str(self.tmp),  # Without Yelp, so the help shows a message.
                    QUICKLY_PROBE_ACTIONS=json.dumps(list(OPENS)))
         process = subprocess.run([sys.executable, "-m", "quickly", "run"], cwd=root, env=env,
                                  capture_output=True, text=True, timeout=60, check=False)

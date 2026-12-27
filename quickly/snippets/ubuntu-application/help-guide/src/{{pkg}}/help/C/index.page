@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Quickly template source. Emitted files use the selected project license, if any. -->
+<page xmlns="http://projectmallard.org/1.0/" type="guide" id="index">
+  <info>
+    <desc>Help for $title.</desc>
+  </info>
+  <title>$title</title>
+  <p>$description</p>
+  <section id="use" style="2column">
+    <title>Use the application</title>
+  </section>
+</page>

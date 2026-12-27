@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Quickly template source. Emitted files use the selected project license, if any. -->
+<page xmlns="http://projectmallard.org/1.0/" type="topic" id="first-steps">
+  <info>
+    <link type="guide" xref="index#use"/>
+    <desc>Start $title and find its main functions.</desc>
+  </info>
+  <title>First steps</title>
+  <steps>
+    <item><p>Start $title from the application overview.</p></item>
+    <item><p>Open the menu in the title bar to see what the application can do.</p></item>
+    <item><p>Press <key>F1</key> to come back to this help.</p></item>
+  </steps>
+</page>
