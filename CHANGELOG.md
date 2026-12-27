@@ -24,6 +24,8 @@ All notable changes to Quickly are recorded here.
   and reject control characters before creating files.
 - Fill in the year and project author in generated MIT, ISC, and BSD-2-Clause
   `LICENSE` files, and print a reminder when no author is set.
+- Use a generic BSD-3-Clause text with the project's copyright holder instead of
+  the system copy that names the University of California.
 
 ## 1.0.1 - 2026-12-27
 

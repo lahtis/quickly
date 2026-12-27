@@ -35,8 +35,8 @@ olemassa olevalle projektille.
 
 Käytä `quickly new --help` nähdäksesi nykyisessä järjestelmässä saatavilla olevat
 tunnisteet. Lisenssitekstit luetaan Debian-pohjaisissa järjestelmissä polusta
-`/usr/share/common-licenses`; MIT-, ISC- ja BSD-2-Clause-tekstit sisältyvät
-Quicklyyn. Näihin kolmeen Quickly täyttää kuluvan vuoden ja `quickly.json`-tiedoston
+`/usr/share/common-licenses`; MIT-, ISC-, BSD-2-Clause- ja
+BSD-3-Clause-tekstit sisältyvät Quicklyyn. Näihin neljään Quickly täyttää kuluvan vuoden ja `quickly.json`-tiedoston
 `author`-arvon:
 
 ```sh

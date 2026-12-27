@@ -36,7 +36,7 @@ project.
 
 Use `quickly new --help` to see IDs available on the current system. License
 texts are read from `/usr/share/common-licenses` on Debian-based systems; MIT,
-ISC, and BSD-2-Clause texts are included in Quickly. For these three, Quickly
+ISC, BSD-2-Clause, and BSD-3-Clause texts are included in Quickly. For these four, Quickly
 fills in the current year and the `author` value from `quickly.json`:
 
 ```sh

@@ -38,6 +38,13 @@ class LicenseCopyrightTest(unittest.TestCase):
                 self.assertRegex(text, rf"Copyright \(c\) {datetime.now().year},? Matti Meikäläinen\n")
                 self.assertNotIn("[", text)
 
+    def test_bsd_3_clause_names_the_project_author_only(self):
+        root = self.create(author="Matti", license_identifier="BSD-3-Clause")
+        text = (root / "LICENSE").read_text(encoding="utf-8")
+        self.assertNotIn("University", text)
+        self.assertNotIn("Regents", text)
+        self.assertIn("3. Neither the name of the copyright holder", text)
+
     def test_missing_author_is_reported_and_can_be_fixed(self):
         arguments = ("new", "ubuntu-application", "my-app", "--dir", self.temp.name, "--no-git",
                      "--license", "MIT")
