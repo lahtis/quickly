@@ -56,10 +56,15 @@ Open the project in Cambalache.
 Open project source files using the editor configured by
 .BR EDITOR .
 .TP
-.B add [\-\-list] [\-\-dry\-run] [KIND] [NAME]
+.B add [\-\-list] [\-\-dry\-run] [\-\-no\-wire] [\-\-set NAME=VALUE] [KIND] [NAME]
 Add a feature from the project's template, or list available snippets.
 .B \-\-dry\-run
 shows the changes without writing files.
+New pieces connect themselves to the application;
+.B \-\-no\-wire
+shows the code instead.
+.B \-\-set NAME=VALUE
+sets a value of the feature.
 .B add KIND \-\-help
 shows the files and usage of a feature.
 The bundled template supports
@@ -68,6 +73,11 @@ The bundled template supports
 .BR "add module NAME" ,
 .BR "add command NAME" ,
 .BR "add preferences" ,
+.BR "add treeview NAME" ,
+.BR "add help\-guide" ,
+.BR "add autostart" ,
+.BR "add indicator" ,
+.BR "add desktop\-entry" ,
 .BR "add open\-link" ,
 .BR "add test" ,
 and

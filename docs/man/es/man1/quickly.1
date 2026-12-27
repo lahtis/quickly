@@ -54,10 +54,15 @@ Abrir el proyecto en Cambalache.
 Abrir los archivos fuente del proyecto con el editor configurado en
 .BR EDITOR .
 .TP
-.B add [\-\-list] [\-\-dry\-run] [KIND] [NAME]
+.B add [\-\-list] [\-\-dry\-run] [\-\-no\-wire] [\-\-set NOMBRE=VALOR] [KIND] [NAME]
 Añadir una función desde la plantilla del proyecto o listar los snippets disponibles.
 .B \-\-dry\-run
 muestra los cambios sin escribir archivos.
+Las piezas nuevas se conectan solas a la aplicación;
+.B \-\-no\-wire
+muestra el código en su lugar.
+.B \-\-set NOMBRE=VALOR
+establece un valor de la función.
 .B add KIND \-\-help
 muestra los archivos y el uso de una función.
 Las plantillas incluidas admiten
@@ -66,6 +71,11 @@ Las plantillas incluidas admiten
 .BR "add module NOMBRE" ,
 .BR "add command NOMBRE" ,
 .BR "add preferences" ,
+.BR "add treeview NOMBRE" ,
+.BR "add help\-guide" ,
+.BR "add autostart" ,
+.BR "add indicator" ,
+.BR "add desktop\-entry" ,
 .BR "add open\-link" ,
 .B add test
 y

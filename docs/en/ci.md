@@ -18,7 +18,7 @@ its `.deb` package and again after installing it with pip. The installed Quickly
 upgrades a project from an earlier template revision.
 
 The GTK job starts a generated application on a virtual display in Finnish. It
-checks that the main window, an added window, and the About dialog open and show
+checks that the main window, every connected snippet, and the About dialog open and show
 translated text.
 
 The PPA tests use simulated signing and upload tools. CI does not publish to
@@ -50,7 +50,7 @@ but CI and contributor docs use `unittest` as the supported runner.
 For the Debian integration tests, install `dpkg-dev`, `debhelper`, `make`, Git,
 and `gettext` (for `msgfmt`). Tests requiring unavailable tools are skipped and
 the verbose test output reports the reason. The GTK test also needs PyGObject,
-GTK 4, Xvfb, and a UTF-8 locale. Set `QUICKLY_REQUIRE_GTK=1` to make it fail
+GTK 4, Xvfb, `dbus-daemon`, and a UTF-8 locale. Set `QUICKLY_REQUIRE_GTK=1` to make it fail
 instead of being skipped when something is missing.
 
 To check the wheel, install it in a second virtual environment and run

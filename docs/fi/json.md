@@ -50,7 +50,9 @@ jotta virheistä olisi mahdollista toipua.
 
 - `--version` ja `--about` palauttavat `version`-kentän ja `--about` myös
   `developer`-kentän.
-- `add` palauttaa `snippet`- ja `template`-kentät. Dry-run palauttaa lisäksi kentät
+- `add` palauttaa kentät `snippet`, `template`, `wired` ja `wiring_problem`. `wired` on
+  true, kun osa kytkettiin sovellukseen, false, kun `next_steps` kertoo, miten se tehdään, ja
+  null, kun kytkettävää ei ole. Dry-run palauttaa lisäksi kentät
   `dry_run`, `planned_outputs`, `planned_updates`, `skipped` ja `conflicts` ja jättää `created`- ja
   `modified`-kentät tyhjiksi.
 - `upgrade` palauttaa kentät `template`, `old_revision`, `new_revision`, `dry_run` ja

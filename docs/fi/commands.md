@@ -65,19 +65,24 @@ Aja nämä komennot Quickly-projektin sisältä tai sen alihakemistosta:
 - `quickly add` (tai `quickly add --list`) listaa nykyisen projektin templaten
   saatavilla olevat snippetit. `quickly add TYYPPI --help` näyttää, mitä tiedostoja
   snippet luo ja miten niitä käytetään. Lisää mihin tahansa lisäykseen `--dry-run`, niin näet
-  luotavat ja muuttuvat tiedostot ilman, että mitään kirjoitetaan. Jos lisäys
-  epäonnistuu, Quickly poistaa jo luomansa tiedostot.
+  luotavat ja muuttuvat tiedostot sekä ristiriidat ilman, että mitään kirjoitetaan. Jos
+  lisäys epäonnistuu, Quickly palauttaa projektin ennalleen.
+- `quickly add` kytkee uuden osan sovellukseen lisäämällä rivejä merkkien kohdalle, kuten
+  `# quickly:startup`. Jos merkki puuttuu, lähdetiedostoihisi ei kosketa ja saat lisättävät
+  rivit näkyviin. `--no-wire` toimii aina näin. `--set NIMI=ARVO` asettaa arvon, jonka
+  `quickly add TYYPPI --help` luettelee. Katso
+  [Näin snippetit kytkeytyvät](templates.md#näin-snippetit-kytkeytyvät).
 - `quickly snippet list` listaa nykyisen projektin templaten saatavilla olevat snippetit.
 - `quickly add window NIMI` luo ikkunaluokan ja GtkBuilder UI -tiedoston
-  mallipohjan snippetistä. Kehittäjän pitää yhdistää uusi ikkuna sovellukseen
-  koodissa. Uudet tiedostot lisätään myös `po/POTFILES.in`-luetteloon
-  kääntämistä varten.
+  mallipohjan snippetistä ja lisää valikkokohdan, joka avaa ikkunan. Uudet tiedostot
+  lisätään myös `po/POTFILES.in`-luetteloon kääntämistä varten.
 - `quickly add about` luo About-dialogimoduulin ja UI-tiedoston. Uusissa
   `ubuntu-application`-projekteissa About-dialogi on jo oletuksena; tämä komento
   on pääasiassa vanhemmille projekteille, joissa sitä ei ole. Se tulostaa
   esimerkin dialogin avaamisesta ja kieltäytyy ylikirjoittamasta olemassa olevia
   tiedostoja.
-- `quickly add preferences`, `add test`, `add open-link`, `add dialog NIMI` ja
+- `quickly add preferences`, `add dialog NIMI`, `add treeview NIMI`, `add help-guide`,
+  `add autostart`, `add indicator`, `add desktop-entry`, `add open-link`, `add test` ja
   `add module NIMI` on kuvattu ohjeessa
   [Mallipohjat ja generoidut projektit](templates.md).
 - `quickly add command NIMI` ja `add module NIMI` ovat `ubuntu-cli`-projektien snippetit,

@@ -57,10 +57,15 @@ Avaa projektin lähdetiedostot
 .BR EDITOR \-ympäristömuuttujassa
 määritetyllä editorilla.
 .TP
-.B add [\-\-list] [\-\-dry\-run] [TYYPPI] [NIMI]
+.B add [\-\-list] [\-\-dry\-run] [\-\-no\-wire] [\-\-set NIMI=ARVO] [TYYPPI] [NIMI]
 Lisää ominaisuus projektin mallipohjasta tai listaa saatavilla olevat snippetit.
 .B \-\-dry\-run
 näyttää muutokset kirjoittamatta tiedostoja.
+Uudet osat kytkeytyvät sovellukseen itse;
+.B \-\-no\-wire
+näyttää koodin sen sijaan.
+.B \-\-set NIMI=ARVO
+asettaa ominaisuuden arvon.
 .B add TYYPPI \-\-help
 näyttää ominaisuuden tiedostot ja käytön.
 Mukana tulevat mallipohjat tukevat komentoja
@@ -69,6 +74,11 @@ Mukana tulevat mallipohjat tukevat komentoja
 .BR "add module NIMI" ,
 .BR "add command NIMI" ,
 .BR "add preferences" ,
+.BR "add treeview NIMI" ,
+.BR "add help\-guide" ,
+.BR "add autostart" ,
+.BR "add indicator" ,
+.BR "add desktop\-entry" ,
 .BR "add open\-link" ,
 .B add test
 ja

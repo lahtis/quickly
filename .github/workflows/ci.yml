@@ -36,7 +36,7 @@ jobs:
       - name: Install GTK, a virtual display, and a Finnish locale
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends python3-gi gir1.2-gtk-4.0 xvfb gettext locales
+          sudo apt-get install -y --no-install-recommends python3-gi gir1.2-gtk-4.0 xvfb dbus gettext locales desktop-file-utils
           sudo locale-gen fi_FI.UTF-8
       - name: Start the application
         env:
@@ -68,6 +68,12 @@ jobs:
           quickly add window settings
           test -f src/deb_app/settings_window.py
           test -f src/deb_app/ui/settings.ui
+          grep -q 'app.show-settings' src/deb_app/window.py
+          for snippet in preferences "dialog rename-item" "treeview fruit" help-guide autostart indicator desktop-entry open-link test; do
+            quickly add $snippet
+          done
+          test -f src/deb_app/help/C/index.page
+          python3 -m unittest discover -s tests
           printf 'en\n' > po/LINGUAS
           cat > po/en.po <<'PO'
           msgid ""
@@ -91,6 +97,7 @@ jobs:
           quickly new ubuntu-cli deb-tool --no-git
           cd deb-tool
           quickly add command say-hello
+          test "$(quickly run -- say-hello)" = "Hello, world!"
           python3 -m unittest discover -s tests
           quickly run -- count README.md
           quickly package --maintainer "CI <ci@example.com>"
@@ -134,6 +141,7 @@ jobs:
           quickly new ubuntu-cli ci-tool --no-git
           cd ci-tool
           quickly add command say-hello
+          test "$(quickly run -- say-hello)" = "Hello, world!"
           python3 -m unittest discover -s tests
           quickly run -- count README.md
           cd "$(mktemp -d)"

@@ -51,7 +51,7 @@ mutta CI ja contributor-ohjeet käyttävät `unittest`iä tuettuna ajotapana.
 Debian-integraatiotestejä varten asenna `dpkg-dev`, `debhelper`, `make`, Git ja
 `gettext` (`msgfmt`-työkalua varten). Testit, jotka tarvitsevat puuttuvia työkaluja,
 ohitetaan ja verbose-tuloste kertoo syyn. GTK-testi tarvitsee lisäksi PyGObjectin,
-GTK 4:n, Xvfb:n ja UTF-8-lokaalin. Aseta `QUICKLY_REQUIRE_GTK=1`, niin testi
+GTK 4:n, Xvfb:n, `dbus-daemon`-ohjelman ja UTF-8-lokaalin. Aseta `QUICKLY_REQUIRE_GTK=1`, niin testi
 epäonnistuu ohittamisen sijaan, jos jotain puuttuu.
 
 Wheelin tarkistamiseksi asenna se toiseen virtuaaliympäristöön ja aja

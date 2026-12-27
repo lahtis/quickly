@@ -58,8 +58,8 @@ quickly add command say-hello
 quickly add module task-list
 ```
 
-The command file has its own options and a function that does the work. Quickly prints
-the two lines to add to `cli.py`. The module holds a small working class for logic
+The command file has its own options and a function that does the work. Quickly adds the
+command to `cli.py`, so `quickly run -- say-hello` works at once. The module holds a small working class for logic
 without printing.
 
 ## Create a library
@@ -93,13 +93,25 @@ quickly add module task-list
 quickly add test task-list
 ```
 
-Quickly prints the line that makes the new class public. The test checks that the module
+Quickly makes the new class public in `__init__.py`. The test needs the module and checks that the module
 can be imported and that its public functions and classes are documented. Add your own tests to
 the same file.
 
 ## Snippets for graphical applications
 
 The sections below describe the snippets of `ubuntu-application`.
+
+## How snippets connect themselves
+
+New projects contain marker comments: `# quickly:imports` and `# quickly:startup` in
+`app.py`, `# quickly:menu` in `window.py`, and others in `pyproject.toml` and the `.desktop`
+file. `quickly add` inserts its lines before the marker, so an added window is in the
+menu at once. The inserted lines are ordinary code that you can change or remove.
+
+If a marker or file is missing, or the lines would not fit, Quickly changes none of the
+connected files. It creates the new files and prints the lines for you to add. Use `--no-wire` to
+always connect a piece yourself. Projects made before the markers existed get them with
+[`quickly upgrade`](compatibility.md#upgrade-a-project).
 
 ## Add a window
 
@@ -108,8 +120,7 @@ quickly add window settings
 ```
 
 This creates a window module and a matching UI file under the application's
-package. Quickly prints an example of how to open the new window. Add that code
-to the application yourself.
+package, and a menu item that opens the window.
 
 ## Localization
 
@@ -141,8 +152,8 @@ quickly add preferences
 
 This creates `settings.py`, `preferences.py`, and `ui/preferences.ui`. The window has
 one working example, a dark mode switch. Changes apply at once and are saved in
-`~/.config/<project>/settings.json` (or under `XDG_CONFIG_HOME`). Call
-`apply_preferences()` when the application starts to restore them.
+`~/.config/<project>/settings.json` (or under `XDG_CONFIG_HOME`). They are restored when
+the application starts. The window opens from the menu and with Ctrl+comma.
 
 ## Add a test
 
@@ -172,8 +183,64 @@ quickly add module task-list
 ```
 
 The dialog asks for one line of text and emits `accepted` with the answer. Enter
-accepts, and Escape or Cancel closes it. The module holds a small working class for
+accepts, and Escape or Cancel closes it. A menu item opens it, and `app.py` prints the
+answer until you replace that line. The module holds a small working class for
 application logic without GTK. Replace the example with your own code.
+
+## Add a table
+
+```sh
+quickly add treeview fruit
+```
+
+This creates a window with a table and a menu item that opens it. A click on a header
+sorts the rows, the search field filters them, and a button removes the selected row.
+Replace the example rows with your own data. The table uses `Gtk.ColumnView`, because GTK
+has deprecated `Gtk.TreeView`.
+
+## Add help pages
+
+```sh
+quickly add help-guide
+```
+
+This creates two example pages in `src/<package>/help/C/` and opens them in Yelp, the
+GNOME help viewer, from the menu or with F1. The pages use the
+[Mallard](http://projectmallard.org/) format. Copy them to `help/<language>/`, such as
+`help/fi/`, to translate them. The Debian package then depends on `yelp`. If Yelp is
+missing, a message tells the user to install it.
+
+## Start at login
+
+```sh
+quickly add autostart
+```
+
+This adds a *Start at Login* item to the menu. It creates or removes
+`~/.config/autostart/<project>.desktop`. The desktop starts the installed program, so
+install the package to try it.
+
+## Add a panel icon
+
+```sh
+quickly add indicator --set icon=accessories-text-editor
+```
+
+This shows an icon with *Show* and *Quit* in the desktop's panel. Add your own items in
+`indicator.py`. While the icon is visible, closing the window leaves the application running.
+The next window starts from the beginning, so save anything the user needs.
+The icon uses the StatusNotifierItem interface of KDE, Ubuntu, and many other desktops. GNOME
+needs the AppIndicator extension, which Ubuntu includes. Without support, no icon is shown
+and the application closes with its window as usual.
+
+## Describe the application to the desktop
+
+```sh
+quickly add desktop-entry --set "keywords=notes;text;"
+```
+
+This adds a description, search words, and `StartupWMClass` to `<project>.desktop`. The last
+one lets the desktop match the application's windows to its icon.
 
 ## Rules for additions
 
@@ -186,7 +253,7 @@ until they are requested.
 Quickly discovers features in `quickly/snippets/<template>/<feature>/`.
 Files and directories use the same `{{pkg}}` path substitution and
 `$name`-style text substitutions as project templates. Named features such
-as `window` also receive `$item`, `$item_class`, and `$item_title`.
+as `window` also receive `$item`, `$item_name`, `$item_class`, and `$item_title`.
 Include the template source notice on project-owned snippets so it is removed
 when rendered. Preserve third-party notices and terms. Add tests for generated
 files and collisions when introducing a feature.

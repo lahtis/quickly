@@ -71,6 +71,8 @@ All notable changes to Quickly are recorded here.
 - Add the `desktop-entry` snippet, which describes the application better in its `.desktop`
   file, the `autostart` snippet, a menu item that starts the application at login, and the
   `indicator` snippet, a panel icon with a menu.
+- Document automatic connection and the new snippets in the guides and all manual pages, and
+  run them in CI.
 
 ### Fixed
 

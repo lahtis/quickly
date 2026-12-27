@@ -59,8 +59,8 @@ quickly add command say-hello
 quickly add module task-list
 ```
 
-Komentotiedostossa on omat valitsimet ja työn tekevä funktio. Quickly tulostaa kaksi
-riviä, jotka lisäät tiedostoon `cli.py`. Moduulissa on pieni toimiva luokka logiikalle
+Komentotiedostossa on omat valitsimet ja työn tekevä funktio. Quickly lisää
+komennon tiedostoon `cli.py`, joten `quickly run -- say-hello` toimii heti. Moduulissa on pieni toimiva luokka logiikalle
 ilman tulostusta.
 
 ## Luo kirjasto
@@ -94,7 +94,8 @@ quickly add module task-list
 quickly add test task-list
 ```
 
-Quickly tulostaa rivin, joka tekee uudesta luokasta julkisen. Testi tarkistaa, että
+Quickly tekee uudesta luokasta julkisen tiedostossa `__init__.py`. Testi tarvitsee moduulin
+ja tarkistaa, että
 moduulin voi tuoda ja että sen julkiset funktiot ja luokat on dokumentoitu. Lisää omat
 testisi samaan tiedostoon.
 
@@ -102,14 +103,27 @@ testisi samaan tiedostoon.
 
 Alla olevat luvut kuvaavat `ubuntu-application`-mallipohjan snippetit.
 
+## Näin snippetit kytkeytyvät
+
+Uusissa projekteissa on merkkikommentteja: `# quickly:imports` ja `# quickly:startup`
+tiedostossa `app.py`, `# quickly:menu` tiedostossa `window.py` ja muita tiedostossa
+`pyproject.toml` ja `.desktop`-tiedostossa. `quickly add` lisää rivinsä merkin eteen, joten
+lisätty ikkuna on heti valikossa. Lisätyt rivit ovat tavallista koodia, jota voit muuttaa
+tai poistaa.
+
+Jos merkki tai tiedosto puuttuu tai rivit eivät sopisi paikalleen, Quickly ei muuta mitään
+kytkettävistä tiedostoista. Se luo uudet tiedostot ja tulostaa rivit sinun lisättäviksesi. Valitsimella
+`--no-wire` kytket osan aina itse. Ennen merkkejä luodut projektit saavat ne komennolla
+[`quickly upgrade`](compatibility.md#päivitä-projekti).
+
 ## Lisää ikkuna
 
 ```sh
 quickly add window settings
 ```
 
-Tämä luo ikkunamoduulin ja vastaavan UI-tiedoston sovelluspaketin alle. Quickly
-tulostaa esimerkin uuden ikkunan avaamisesta. Lisää koodi sovellukseen itse.
+Tämä luo ikkunamoduulin ja vastaavan UI-tiedoston sovelluspaketin alle sekä
+valikkokohdan, joka avaa ikkunan.
 
 ## Lokalisointi
 
@@ -142,8 +156,8 @@ quickly add preferences
 Tämä luo tiedostot `settings.py`, `preferences.py` ja `ui/preferences.ui`. Ikkunassa
 on yksi toimiva esimerkki, tumman tilan kytkin. Muutokset tulevat voimaan heti ja
 tallentuvat tiedostoon `~/.config/<projekti>/settings.json` (tai `XDG_CONFIG_HOME`-
-hakemistoon). Kutsu `apply_preferences()` sovelluksen käynnistyessä, niin ne
-palautuvat.
+hakemistoon). Ne palautuvat, kun sovellus käynnistyy. Ikkuna avautuu valikosta ja
+näppäimillä Ctrl+pilkku.
 
 ## Lisää testi
 
@@ -175,8 +189,64 @@ quickly add module task-list
 ```
 
 Dialogi kysyy yhden tekstirivin ja lähettää vastauksen `accepted`-signaalilla. Enter
-hyväksyy, ja Escape tai Cancel sulkee sen. Moduulissa on pieni toimiva luokka
+hyväksyy, ja Escape tai Cancel sulkee sen. Valikkokohta avaa dialogin, ja `app.py` tulostaa
+vastauksen, kunnes korvaat kyseisen rivin. Moduulissa on pieni toimiva luokka
 sovelluslogiikalle ilman GTK:ta. Korvaa esimerkki omalla koodillasi.
+
+## Lisää taulukko
+
+```sh
+quickly add treeview fruit
+```
+
+Tämä luo taulukkoikkunan ja valikkokohdan, joka avaa sen. Otsikon napsautus järjestää
+rivit, hakukenttä suodattaa niitä ja painike poistaa valitun rivin. Korvaa esimerkkirivit
+omilla tiedoillasi. Taulukko käyttää `Gtk.ColumnView`-komponenttia, koska
+`Gtk.TreeView` on GTK:ssa vanhentunut.
+
+## Lisää ohjesivut
+
+```sh
+quickly add help-guide
+```
+
+Tämä luo kaksi esimerkkisivua hakemistoon `src/<paketti>/help/C/` ja avaa ne GNOMEn
+ohjeselaimessa Yelpissä valikosta tai F1-näppäimellä. Sivut ovat
+[Mallard](http://projectmallard.org/)-muodossa. Käännä ne kopioimalla ne hakemistoon
+`help/<kieli>/`, esimerkiksi `help/fi/`. Debian-paketti riippuu tämän jälkeen paketista
+`yelp`. Jos Yelp puuttuu, käyttäjää pyydetään asentamaan se.
+
+## Käynnistä kirjautuessa
+
+```sh
+quickly add autostart
+```
+
+Tämä lisää valikkoon kohdan *Start at Login*. Se luo tai poistaa tiedoston
+`~/.config/autostart/<projekti>.desktop`. Työpöytä käynnistää asennetun ohjelman, joten
+asenna paketti, kun haluat kokeilla sitä.
+
+## Lisää paneelikuvake
+
+```sh
+quickly add indicator --set icon=accessories-text-editor
+```
+
+Tämä näyttää työpöydän paneelissa kuvakkeen, jonka valikossa ovat *Show* ja *Quit*. Lisää
+omat kohdat tiedostoon `indicator.py`. Kun kuvake on näkyvissä, sovellus jää käyntiin
+ikkunan sulkemisen jälkeen. Seuraava ikkuna alkaa alusta, joten tallenna käyttäjän
+tarvitsemat tiedot. Kuvake käyttää StatusNotifierItem-rajapintaa, jota KDE, Ubuntu ja moni muu
+työpöytä tukee. GNOME tarvitsee AppIndicator-laajennuksen, joka on Ubuntussa mukana. Ilman
+tukea kuvaketta ei näy ja sovellus sulkeutuu ikkunansa mukana kuten ennenkin.
+
+## Kuvaa sovellus työpöydälle
+
+```sh
+quickly add desktop-entry --set "keywords=notes;text;"
+```
+
+Tämä lisää tiedostoon `<projekti>.desktop` kuvauksen, hakusanat ja `StartupWMClass`-arvon.
+Viimeisen avulla työpöytä yhdistää sovelluksen ikkunat sen kuvakkeeseen.
 
 ## Lisäysten säännöt
 
@@ -189,7 +259,7 @@ valinnaisia ominaisuuksia ennen kuin niitä pyydetään.
 Quickly löytää ominaisuudet hakemistosta `quickly/snippets/<malli>/<ominaisuus>/`.
 Tiedostot ja hakemistot käyttävät samoja `{{pkg}}`-polkusijoituksia ja
 `$name`-tyylisiä tekstisijoituksia kuin projektimallipohjat. Nimetyt ominaisuudet,
-kuten `window`, saavat myös `$item`-, `$item_class`- ja `$item_title`-arvot.
+kuten `window`, saavat myös `$item`-, `$item_name`-, `$item_class`- ja `$item_title`-arvot.
 Lisää mallipohjan lähdemerkintä projektin omiin snippetteihin, jotta se poistetaan
 renderöinnissä. Säilytä kolmannen osapuolen merkinnät ja ehdot. Lisää testit
 generoiduille tiedostoille ja törmäyksille, kun lisäät ominaisuuden.

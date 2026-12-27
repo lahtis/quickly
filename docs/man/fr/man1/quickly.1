@@ -54,10 +54,15 @@ Ouvrir le projet dans Cambalache.
 Ouvrir les fichiers source du projet avec l'éditeur configuré par
 .BR EDITOR .
 .TP
-.B add [\-\-list] [\-\-dry\-run] [KIND] [NAME]
+.B add [\-\-list] [\-\-dry\-run] [\-\-no\-wire] [\-\-set NOM=VALEUR] [KIND] [NAME]
 Ajouter une fonctionnalité depuis le modèle du projet ou lister les snippets disponibles.
 .B \-\-dry\-run
 affiche les modifications sans écrire de fichiers.
+Les nouveaux éléments se connectent d'eux-mêmes à l'application ;
+.B \-\-no\-wire
+affiche plutôt le code.
+.B \-\-set NOM=VALEUR
+définit une valeur de la fonctionnalité.
 .B add KIND \-\-help
 affiche les fichiers et l'utilisation d'une fonctionnalité.
 Les modèles fournis prennent en charge
@@ -66,6 +71,11 @@ Les modèles fournis prennent en charge
 .BR "add module NOM" ,
 .BR "add command NOM" ,
 .BR "add preferences" ,
+.BR "add treeview NOM" ,
+.BR "add help\-guide" ,
+.BR "add autostart" ,
+.BR "add indicator" ,
+.BR "add desktop\-entry" ,
 .BR "add open\-link" ,
 .B add test
 et

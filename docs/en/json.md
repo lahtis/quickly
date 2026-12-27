@@ -48,7 +48,9 @@ Error messages may include details reported by external tools (for example
 ## Command-specific data
 
 - `--version` and `--about` return `version` and, for `--about`, `developer`.
-- `add` returns `snippet` and `template`. A dry run also returns `dry_run`,
+- `add` returns `snippet`, `template`, `wired`, and `wiring_problem`. `wired` is true when
+  the piece was connected to the application, false when `next_steps` tells how to do it, and
+  null when there is nothing to connect. A dry run also returns `dry_run`,
   `planned_outputs`, `planned_updates`, `skipped`, and `conflicts`, and leaves `created`
   and `modified` empty. With conflicts, its status is `error`.
 - `upgrade` returns `template`, `old_revision`, `new_revision`, `dry_run`, and `changes`.

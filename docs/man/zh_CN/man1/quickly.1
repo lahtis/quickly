@@ -55,10 +55,15 @@ Quickly 从模板创建项目，并提供用于编辑、运行、打包和发布
 .BR EDITOR
 中配置的编辑器打开项目源文件。
 .TP
-.B add [\-\-list] [\-\-dry\-run] [KIND] [NAME]
+.B add [\-\-list] [\-\-dry\-run] [\-\-no\-wire] [\-\-set 名称=值] [KIND] [NAME]
 从项目模板添加功能，或列出可用的代码片段。
 .B \-\-dry\-run
 显示更改而不写入文件。
+新功能会自动连接到应用程序；
+.B \-\-no\-wire
+则改为显示代码。
+.B \-\-set 名称=值
+设置功能的值。
 .B add KIND \-\-help
 显示功能的文件和用法。
 内置模板支持
@@ -67,6 +72,11 @@ Quickly 从模板创建项目，并提供用于编辑、运行、打包和发布
 .BR "add module 名称" 、
 .BR "add command 名称" 、
 .BR "add preferences" 、
+.BR "add treeview 名称" 、
+.BR "add help\-guide" 、
+.BR "add autostart" 、
+.BR "add indicator" 、
+.BR "add desktop\-entry" 、
 .BR "add open\-link" 、
 .B add test
 和

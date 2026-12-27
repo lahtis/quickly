@@ -64,18 +64,23 @@ Run these commands from inside a Quickly project or one of its subdirectories:
 - `quickly add` (or `quickly add --list`) lists available snippets for the
   current project template. `quickly add KIND --help` shows the files a snippet
   creates and how to use them. Add `--dry-run` to any addition to see the files it would
-  create or update without writing them. If an addition fails, Quickly removes the
-  files it had already created.
+  create or update, and any conflicts, without writing them. If an addition fails, Quickly
+  restores the project.
+- `quickly add` connects a new piece to the application by inserting lines at markers such
+  as `# quickly:startup`. If a marker is missing, it leaves your source files alone and
+  prints the lines for you to add. `--no-wire` always does that. `--set NAME=VALUE` sets a
+  value that `quickly add KIND --help` lists. See
+  [How snippets connect themselves](templates.md#how-snippets-connect-themselves).
 - `quickly snippet list` lists available snippets for the current project template.
 - `quickly add window NAME` creates a window class and GtkBuilder UI file from
-  the template snippet. The new window must be connected to the application in
-  code by the developer. The new files are also listed in `po/POTFILES.in` for
-  translation.
+  the template snippet and adds a menu item that opens it. The new files are also listed
+  in `po/POTFILES.in` for translation.
 - `quickly add about` creates an About dialog module and UI file. New
   `ubuntu-application` projects already include an About dialog by default;
   this command is mainly for older projects that do not have one. It prints
   an example for opening the dialog and refuses to overwrite existing files.
-- `quickly add preferences`, `add test`, `add open-link`, `add dialog NAME`, and
+- `quickly add preferences`, `add dialog NAME`, `add treeview NAME`, `add help-guide`,
+  `add autostart`, `add indicator`, `add desktop-entry`, `add open-link`, `add test`, and
   `add module NAME` are described in [Templates and generated projects](templates.md).
 - `quickly add command NAME` and `add module NAME` are the snippets for `ubuntu-cli`
   projects, and `add module NAME` and `add test NAME` for `python-library` projects.

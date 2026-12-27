@@ -122,6 +122,34 @@ name. `usage` holds code lines or commands and `post_notes` holds explanations. 
 can use the variables above; Quickly shows them after an addition and in
 `quickly add KIND --help`.
 
+The following optional fields connect the feature to existing files:
+
+```json
+"requires": ["src/{{pkg}}/app.py"],
+"vars": {
+  "side": {"default": "left", "description": "left or right", "pattern": "left|right"}
+},
+"operations": [
+  {
+    "operation": "insert",
+    "file": "src/{{pkg}}/app.py",
+    "marker": "quickly:startup",
+    "lines": ["self.panel = ${item_class}Panel(self, \"$side\")"],
+    "unless": "self.panel ="
+  }
+],
+"wired_notes": ["The panel opens with the application."]
+```
+
+- `requires` lists files that must exist before the addition.
+- `vars` defines extra variables. The user sets them with `--set side=right`, and a value
+  must match the whole `pattern`.
+- `operations` inserts `lines` before the comment `# quickly:startup` (or
+  `<!-- quickly:startup -->`), with the indentation of the marker. Put the marker in your
+  template exactly once. If any operation is impossible, none is done, and Quickly shows
+  `usage` instead. `unless` names text that would clash with the lines.
+- `wired_notes` replaces `usage` in the output when the operations succeeded.
+
 For project-owned source material that can be emitted under the user's
 chosen terms, use the example's paired SPDX and template notice. Quickly
 removes that exact notice when rendering. Preserve third-party notices and

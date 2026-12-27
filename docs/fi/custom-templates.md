@@ -124,6 +124,34 @@ ominaisuus nimen. `usage` sisältää koodirivejä tai komentoja ja `post_notes`
 selityksiä. Molemmissa voi käyttää yllä olevia muuttujia. Quickly näyttää ne
 lisäyksen jälkeen ja komennolla `quickly add TYYPPI --help`.
 
+Seuraavat valinnaiset kentät kytkevät ominaisuuden olemassa oleviin tiedostoihin:
+
+```json
+"requires": ["src/{{pkg}}/app.py"],
+"vars": {
+  "side": {"default": "left", "description": "left or right", "pattern": "left|right"}
+},
+"operations": [
+  {
+    "operation": "insert",
+    "file": "src/{{pkg}}/app.py",
+    "marker": "quickly:startup",
+    "lines": ["self.panel = ${item_class}Panel(self, \"$side\")"],
+    "unless": "self.panel ="
+  }
+],
+"wired_notes": ["The panel opens with the application."]
+```
+
+- `requires` luettelee tiedostot, joiden pitää olla olemassa ennen lisäystä.
+- `vars` määrittelee lisämuuttujia. Käyttäjä asettaa ne valitsimella `--set side=right`, ja
+  arvon pitää vastata koko `pattern`-lauseketta.
+- `operations` lisää rivit (`lines`) kommentin `# quickly:startup` (tai
+  `<!-- quickly:startup -->`) eteen merkin sisennyksellä. Laita merkki mallipohjaasi
+  täsmälleen kerran. Jos jokin operaatio ei onnistu, yhtäkään ei tehdä ja Quickly näyttää
+  `usage`-rivit. `unless` nimeää tekstin, jonka kanssa rivit olisivat ristiriidassa.
+- `wired_notes` näytetään `usage`-rivien sijaan, kun operaatiot onnistuivat.
+
 Projektin omistamalle lähdemateriaalille, joka voidaan tulostaa käyttäjän
 valitsemin ehdoin, käytä esimerkin parillista SPDX- ja mallipohjamerkintää.
 Quickly poistaa täsmälleen tuon merkinnän renderöinnissä. Säilytä kolmannen
