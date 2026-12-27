@@ -730,6 +730,91 @@ Completion criteria
 - Docs/changelog/release notes include the disclosure.
 - Tests cover opt-in selection and generated output.
 
+## Phase 18: 1.0 readiness hardening
+
+**Status: Next**
+
+Harden contracts, safety boundaries, and developer guardrails before claiming
+1.0 readiness. This phase is about stable behavior and documented guarantees,
+not a version-number bump.
+
+### 18.1: lock public contracts
+
+- Lock `--json` output shape and semantics with tests and docs: field names and
+  types, `status`/error behavior, exit codes, and stderr/stdout separation.
+- Lock template metadata/schema expectations that generated projects and tools
+  rely on (including layout and version fields).
+- Lock the gettext/Cambalache localization contract for generated projects:
+  domain selection, locale lookup (`po/locale` source runs, system locale
+  installs), translatable string conventions, and `quickly i18n compile`
+  behavior.
+- Update command/reference docs when a contract is clarified.
+
+Completion criteria:
+
+- JSON contract tests cover success and failure paths for representative
+  commands.
+- Template/schema and localization rules are documented and regression-tested.
+- Contract changes require an explicit changelog/doc update.
+
+### 18.2: subprocess safety and error handling
+
+- Audit subprocess boundaries (`git`, `dpkg-buildpackage`/`dpkg-deb`, `dput`,
+  `msgfmt`, editor/desktop launchers): argv lists only, no shell execution,
+  clear exit-code handling, and actionable errors.
+- Ensure sensitive values (signing/upload details, environment secrets) are not
+  leaked in normal output or error messages.
+- Document failure modes users can recover from (missing tool, bad identity,
+  failed upload/build, missing gettext tools).
+
+Completion criteria:
+
+- No `shell=True` subprocess execution in Quickly code.
+- Tests cover missing-tool and nonzero-exit paths for key integrations.
+- Error messages are actionable and do not expose secrets.
+
+### 18.3: template path and layout safety
+
+- Validate `QUICKLY_TEMPLATE_PATH` handling and template resolution boundaries;
+  reject unsafe or ambiguous template paths/names.
+- Add regression tests for path traversal/symlink edge cases where applicable.
+- Keep src-layout default and legacy flat-layout fallback working with explicit
+  tests.
+
+Completion criteria:
+
+- Template discovery/loading rejects unsafe traversal cases.
+- Src-layout and legacy-layout projects both pass command-path tests.
+- Custom-template behavior remains documented and covered.
+
+### 18.4: real integration coverage
+
+- Add at least one real-tool integration path in CI (in addition to simulated
+  tests), preferably in the Debian job for `git` and/or `msgfmt`.
+- Keep simulated tests for determinism, but do not rely on them alone for
+  packaging/localization tool paths.
+- Report skipped integration tests explicitly.
+
+Completion criteria:
+
+- CI runs at least one non-simulated integration check for a critical external
+  tool path.
+- Simulated and real-path coverage are both documented in `docs/en/ci.md`.
+
+### 18.5: lightweight guardrails
+
+- Add `ruff` and coverage reporting to CI (fast defaults; no heavy policy).
+- Decide and document the canonical test runner (`unittest` is currently used by
+  CI/docs; `pyproject.toml` also contains pytest config) so contributors have
+  one clear command.
+- Add `mypy` only when type annotations are maintained enough to provide value.
+
+Completion criteria:
+
+- CI includes lint and coverage checks.
+- Contributor docs name one canonical local test command.
+- Static-analysis scope is documented (what is enforced now vs deferred).
+
 ## Out of scope for the initial plan
 
 - Restoring the historical Bazaar integration. Phase 7 covers the Git-based

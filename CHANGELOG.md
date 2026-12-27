@@ -4,6 +4,11 @@ All notable changes to Quickly are recorded here.
 
 ## Unreleased
 
+### Added
+
+- Add Phase 18 plan for 1.0 readiness hardening (contract lock, subprocess
+  safety, template-path safety, real integration coverage, and CI guardrails).
+
 ### Fixed
 
 - Update GitHub Actions smoke tests for the default `src/` project layout and
