@@ -64,6 +64,12 @@ The generated code sets the GtkBuilder translation domain with
 avoids depending on a `<interface domain="...">` attribute in the `.ui` file
 (Cambalache export may omit it).
 
+`i18n.py` binds the domain with both `gettext.bindtextdomain` and
+`locale.bindtextdomain`. Python strings use the first binding. GtkBuilder uses
+the C library's gettext, which needs the second one to find catalogs in
+`po/locale`. Projects created with an older Quickly can add the
+`locale.bindtextdomain(DOMAIN, str(locale_dir))` call to their `i18n.py`.
+
 ## Translation workflow
 
 Quickly does not add a separate i18n command. The scaffold uses standard gettext

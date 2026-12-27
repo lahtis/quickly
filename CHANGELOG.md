@@ -17,6 +17,8 @@ All notable changes to Quickly are recorded here.
 
 - Fix the tutorial run step for `src/` layout projects and show the correct
   source file paths.
+- Bind the gettext domain for GtkBuilder so translated `.ui` strings appear in
+  source runs of newly generated projects.
 
 ## 1.0.1 - 2026-12-27
 

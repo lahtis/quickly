@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from quickly.commands.new import create_project
@@ -34,6 +36,16 @@ class GeneratedI18nContractTest(unittest.TestCase):
         self.assertIn("bindtextdomain(DOMAIN", i18n)
         self.assertIn("textdomain(DOMAIN)", i18n)
         self.assertIn("return gettext.gettext", i18n)
+
+    def test_setup_binds_the_domain_for_gtkbuilder(self):
+        locale_dir = self.root / "po" / "locale"
+        locale_dir.mkdir()
+        # GtkBuilder reads the C library binding, so query that one directly.
+        code = ("import locale, runpy, sys; module = runpy.run_path(sys.argv[1]); module['setup'](); "
+                "print(locale.bindtextdomain(module['DOMAIN'], None))")
+        result = subprocess.run([sys.executable, "-c", code, str(self.pkg / "i18n.py")],
+                                capture_output=True, text=True, check=True)
+        self.assertEqual(result.stdout.strip(), str(locale_dir.resolve()))
 
     def test_generated_ui_uses_translatable_strings_without_interface_domain(self):
         for name in ("main.ui", "about.ui"):

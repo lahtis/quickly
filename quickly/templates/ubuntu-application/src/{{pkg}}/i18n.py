@@ -58,5 +58,7 @@ def setup():
     locale_dir = _select_locale_dir()
     if locale_dir is not None:
         gettext.bindtextdomain(DOMAIN, str(locale_dir))
+        # GtkBuilder uses the C library's gettext, which has its own binding.
+        locale.bindtextdomain(DOMAIN, str(locale_dir))
     gettext.textdomain(DOMAIN)
     return gettext.gettext

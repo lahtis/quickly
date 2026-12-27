@@ -66,6 +66,13 @@ Generoitu koodi asettaa GtkBuilderin käännösdomainin kutsulla
 Tämä välttää riippuvuuden `<interface domain="...">`-attribuuttiin `.ui`-tiedostossa
 (Cambalachen vienti saattaa jättää sen pois).
 
+`i18n.py` sitoo domainin sekä `gettext.bindtextdomain`- että
+`locale.bindtextdomain`-kutsulla. Python-merkkijonot käyttävät ensimmäistä.
+GtkBuilder käyttää C-kirjaston gettextiä, joka tarvitsee jälkimmäisen
+löytääkseen luettelot polusta `po/locale`. Vanhemmalla Quicklyllä luotuihin
+projekteihin voi lisätä kutsun `locale.bindtextdomain(DOMAIN, str(locale_dir))`
+tiedostoon `i18n.py`.
+
 ## Käännöstyönkulku
 
 Quickly ei lisää erillistä i18n-komentoa. Runko käyttää tavallisia gettext-
