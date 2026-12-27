@@ -676,6 +676,12 @@ lisäämällä pieni, hyvin tuettu snippet-joukko ja tekemällä snippeteistä l
   oikea snippet tarvitsee niitä.
 - Muuttujarenderöinti tuottaa turvalliset muodot eksplisiittisesti
   (`module_name`, `class_name`, `kebab_name`) eikä luota yhteen raakamerkkijonoon.
+- Lisenssiraja: snippet-templatet ja niistä generoitu koodi ovat käyttäjän
+  projektissa vapaasti käytettävissä projektin omistajan valitsemilla ehdoilla
+  (sama raja kuin template-outputilla). Quicklyn omaa copyright/lisenssiheaderia
+  ei injektoida generoituun koodiin; lisenssiheaderit ovat vain käyttäjän
+  valitsemia/vapaaehtoisia muuttujia. Dokumentoi snippet-templatejen lupa selvästi
+  (README/snippets-merkintä tai olemassa oleva template-output-permission).
 
 #### 22.1.3: Turvallisuus, plan ja idempotenssi
 
@@ -723,6 +729,7 @@ Hyväksymiskriteerit:
 - Jokaisella snippetillä on manifesti, templatet, testit ja generoitu-projekti smoke-kattavuus.
 - Generoidut tiedostot läpäisevät normaalit projektitarkistukset; snippet ei
   ylikirjoita olemassa olevia tiedostoja ilman eksplisiittistä pyyntöä.
+- Generoituun koodiin ei tule Quicklyn copyright/lisenssiheader-injektiota.
 
 Viite (alkuperäisen Quicklyn snippetit, arvioitavaksi):
 

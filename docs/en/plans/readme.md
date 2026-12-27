@@ -885,6 +885,12 @@ well-supported snippet set and making snippets discoverable.
   real snippet needs them.
 - Variable rendering derives safe forms explicitly (`module_name`, `class_name`,
   `kebab_name`) instead of trusting one raw string.
+- License boundary: snippet templates/output are free for the generated project to
+  use under the project owner's chosen terms (same boundary as template output).
+  Do not inject Quickly's copyright/license headers into generated files; license
+  headers are only optional user-controlled variables. Document the snippet
+  template permission clearly (README/snippets notice or existing template-output
+  permission).
 
 #### 22.1.3: Safety, plan, and idempotence
 
@@ -932,6 +938,7 @@ Acceptance criteria:
   smoke coverage.
 - Generated files pass normal project checks; snippets do not overwrite existing
   files unless explicitly requested.
+- Generated output contains no Quickly copyright/license header injection.
 
 Reference (original Quickly snippets, for evaluation):
 
