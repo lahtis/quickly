@@ -4,7 +4,8 @@ The GitHub Actions workflow in `.github/workflows/ci.yml` runs on pushes,
 GitHub pull requests, and manual dispatch. Codeberg remains the primary
 repository. The workflow runs when changes reach the GitHub mirror.
 
-The Python job tests the supported Python versions. The Debian job builds
+The Python job tests the supported Python versions. It runs `ruff` (Pyflakes
+and syntax checks) and `unittest` under `coverage`. The Debian job builds
 Quickly's Debian package from the committed snapshot and installs it in the
 container. It checks project generation and snippets from that installation,
 and runs a real (non-simulated) `msgfmt`/`quickly i18n compile` and Git
@@ -21,10 +22,21 @@ From the repository root, install Quickly in a virtual environment and run:
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install . build
-python -m unittest discover -s tests -v
+python -m pip install . build ruff coverage
+python -m ruff check quickly tests
+python -m coverage run -m unittest discover -s tests -v
+python -m coverage report
 python -m build
 ```
+
+The canonical test command is:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+`pyproject.toml` also contains a minimal pytest configuration for convenience,
+but CI and contributor docs use `unittest` as the supported runner.
 
 For the Debian integration tests, install `dpkg-dev`, `debhelper`, `make`, Git,
 and `gettext` (for `msgfmt`). Tests requiring unavailable tools are skipped and

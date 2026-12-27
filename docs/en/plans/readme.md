@@ -732,7 +732,7 @@ Completion criteria
 
 ## Phase 18: 1.0 readiness hardening
 
-**Status: Next**
+**Status: Complete**
 
 Harden contracts, safety boundaries, and developer guardrails before claiming
 1.0 readiness. This phase is about stable behavior and documented guarantees,

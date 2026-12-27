@@ -19,6 +19,20 @@ quickly = "quickly.cli:main"
 pythonpath = ["."]
 testpaths = ["tests"]
 
+[tool.ruff]
+extend-exclude = ["quickly/templates", "quickly/snippets"]
+
+[tool.ruff.lint]
+select = ["E9", "F"]
+
+[tool.coverage.run]
+source = ["quickly"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+
 [tool.setuptools]
 packages = ["quickly", "quickly.commands"]
 

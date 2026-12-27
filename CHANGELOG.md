@@ -28,6 +28,9 @@ All notable changes to Quickly are recorded here.
   files.
 - Lock run-success and missing-editor JSON contract paths.
 - Add real `msgfmt` and Git smoke integration to the Debian CI job.
+- Add `ruff` and `coverage` checks to CI and document `unittest` as the
+  canonical test runner.
+- Mark Phase 18 (1.0 readiness hardening) complete in the plan.
 - Add layout resolution regression test for src-layout and legacy flat-layout
   projects.
 - Reject symlinked template directories that escape the template root and lock

@@ -2,8 +2,6 @@
 import json
 import tempfile
 import unittest
-from pathlib import Path
-
 from quickly.commands.new import create_project
 
 
