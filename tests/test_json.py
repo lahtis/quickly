@@ -183,7 +183,7 @@ class JsonCliTest(unittest.TestCase):
         (bindir / "dpkg-deb").write_text("#!/bin/sh\nexit 0\n")
         (bindir / "dpkg-deb").chmod(0o755)
         env = dict(self.env, PATH=str(bindir) + os.pathsep + self.env.get("PATH", ""))
-        process, result = self.cli("package", "--json", cwd=self.root, env=env)
+        process, result = self.cli("package", "--maintainer", "Test <t@example.com>", "--json", cwd=self.root, env=env)
         self.assertNotEqual(process.returncode, 0)
         self.assertEqual(result["status"], "error")
         self.assertIn("entry point", result["message"].lower())
@@ -198,7 +198,7 @@ class JsonCliTest(unittest.TestCase):
         (bindir / "dpkg-deb").write_text("#!/bin/sh\nexit 0\n")
         (bindir / "dpkg-deb").chmod(0o755)
         env = dict(self.env, PATH=str(bindir) + os.pathsep + self.env.get("PATH", ""))
-        process, result = self.cli("package", "--json", cwd=self.root, env=env)
+        process, result = self.cli("package", "--maintainer", "Test <t@example.com>", "--json", cwd=self.root, env=env)
         self.assertNotEqual(process.returncode, 0)
         self.assertEqual(result["status"], "error")
         self.assertIn("LICENSE file", result["message"])
@@ -210,9 +210,14 @@ class JsonCliTest(unittest.TestCase):
         (bindir / "dpkg-deb").write_text("#!/bin/sh\nexit 0\n")
         (bindir / "dpkg-deb").chmod(0o755)
         env = dict(self.env, PATH=str(bindir) + os.pathsep + self.env.get("PATH", ""))
+        original = (self.root / "pyproject.toml").read_text(encoding="utf-8")
+        if 'maintainer =' not in original:
+            original = original.replace(
+                '[tool.quickly.debian]', '[tool.quickly.debian]\nmaintainer = "Test <t@example.com>"', 1
+            )
         cases = [
             ('version = "0.1.0"', 'version = "???"', "version"),
-            ('[tool.quickly.debian]', '[tool.quickly.debian]\nmaintainer = "not-an-email"', "maintainer"),
+            ('maintainer = "Test <t@example.com>"', 'maintainer = "not-an-email"', "maintainer"),
             ('desktop-file = "my-app.desktop"', 'desktop-file = "../bad.desktop"', "desktop-file"),
             ('changelog = "CHANGELOG.md"', 'changelog = "missing.md"', "changelog"),
             ('section = "utils"', 'section = "Bad Section"', "section"),
@@ -222,7 +227,6 @@ class JsonCliTest(unittest.TestCase):
             ('depends = ["python3 (>= 3.10)", "python3-gi", "gir1.2-gtk-4.0"]', 'depends = "nope"', "depends"),
             ('source-exclude = [".env", ".env.*"]', 'source-exclude = "nope"', "source-exclude"),
         ]
-        original = (self.root / "pyproject.toml").read_text(encoding="utf-8")
         for old_text, new_text, expected in cases:
             with self.subTest(expected=expected):
                 (self.root / "pyproject.toml").write_text(original.replace(old_text, new_text, 1), encoding="utf-8")

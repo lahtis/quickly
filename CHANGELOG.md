@@ -30,6 +30,7 @@ All notable changes to Quickly are recorded here.
 - Ignore local coverage artifacts (`.coverage`, `htmlcov/`) in Git.
 - Remove unused test imports reported by ruff.
 - Harden GitHub mirror clone against Codeberg 504 errors with more retries/backoff.
+- Make package JSON tests independent of global Git maintainer config.
 - Extend JSON error contract tests for existing release tags, invalid share
   distribution/version, and invalid package entry points.
 - Lock JSON success payload fields for new/add, i18n compile, run/edit/design,
