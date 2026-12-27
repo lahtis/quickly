@@ -16,6 +16,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from ..errors import QuicklyError
+from ..git import git
 from ..project import find_project_root, load_project, package_dir
 from ..results import complete, json_enabled
 from . import package, release
@@ -196,7 +197,8 @@ def build_source_package(root, project, config, temporary, commit):
         raise QuicklyError("the committed project already contains debian/; cannot replace it")
     archive = package.build_source_archive(snapshot, project, config.package.maintainer)
     orig = temporary / f"{config.package.name}_{config.upstream}.orig.tar.gz"
-    write_orig_archive(archive, orig)
+    # The commit date keeps the archive identical for every series built from this commit.
+    write_orig_archive(archive, orig, int(git(root, "show", "-s", "--format=%ct", commit).stdout))
     # The archive was generated from our exported snapshot and contains regular files only.
     source = temporary / f"{config.package.name}-{config.upstream}"
     with tarfile.open(orig) as stream:
@@ -223,13 +225,13 @@ def build_source_package(root, project, config, temporary, commit):
     return artifacts, changes[0]
 
 
-def write_orig_archive(archive, destination):
-    """Normalize archive metadata so repeated uploads retain the same orig checksum."""
+def write_orig_archive(archive, destination, timestamp):
+    """Normalize archive metadata and dates so repeated uploads retain the same orig checksum."""
     with tarfile.open(archive, "r:gz") as source, destination.open("wb") as output:
-        with gzip.GzipFile(filename="", mode="wb", fileobj=output, mtime=0) as compressed:
+        with gzip.GzipFile(filename="", mode="wb", fileobj=output, mtime=timestamp) as compressed:
             with tarfile.open(fileobj=compressed, mode="w") as target:
                 for member in source:
-                    member.mtime = 0
+                    member.mtime = timestamp
                     member.uid = member.gid = 0
                     member.uname = member.gname = ""
                     member.pax_headers = {}

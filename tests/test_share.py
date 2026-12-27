@@ -248,7 +248,7 @@ class ShareTest(unittest.TestCase):
             with tarfile.open(archive, "w:gz") as stream:
                 stream.add(source, arcname="app/file")
             output = self.parent / f"output-{timestamp}.tar.gz"
-            write_orig_archive(archive, output)
+            write_orig_archive(archive, output, 1_700_000_000)
             outputs.append(output.read_bytes())
         self.assertEqual(*outputs)
 
@@ -268,6 +268,10 @@ class ShareTest(unittest.TestCase):
             self.assertTrue(any(path.name.endswith(".debian.tar.xz") for path in files))
             self.assertIn("noble", changes.read_text())
             self.assertIn(".orig.tar.gz", changes.read_text())
+            committed = int(subprocess.run(["git", "show", "-s", "--format=%ct"], cwd=self.root,
+                                           check=True, capture_output=True, text=True).stdout)
+            with tarfile.open(next(path for path in files if path.name.endswith(".orig.tar.gz"))) as archive:
+                self.assertEqual({member.mtime for member in archive}, {committed})
 
     @unittest.skipUnless(shutil.which("dpkg-buildpackage") and shutil.which("dh"), "Debian build tools required")
     def test_simulated_upload_and_failure(self):
