@@ -7,7 +7,7 @@ from pathlib import Path
 
 from ..errors import QuicklyError
 from ..project import write_creation_metadata
-from ..render import NAME_PATTERN, check_metadata, check_name, copy_tree, make_variables  # noqa: F401
+from ..render import NAME_PATTERN, check_metadata, check_project_name, copy_tree, make_variables  # noqa: F401
 from ..results import complete
 from ..templates import discover_templates, resolve_template
 from .license import LICENSE_FILES, holder_hint, license_text, mark_generated_files, set_project_license
@@ -41,7 +41,7 @@ def available_templates():
 def create_project(template, name, parent_dir, use_git=True, license_identifier=None, *,
                    author="", website="", description=""):
     """Create the project and return its path."""
-    check_name(name, "project name")
+    check_project_name(name)
     for value, what in ((author, "author"), (website, "website"), (description, "description")):
         check_metadata(value, what)
     if license_identifier is not None:

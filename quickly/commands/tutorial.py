@@ -8,7 +8,7 @@ from pathlib import Path
 
 from ..errors import QuicklyError
 from ..project import load_project, package_dir
-from ..render import check_name
+from ..render import check_project_name
 from ..results import json_enabled
 from .license import LICENSE_FILES, license_text
 from .new import NO_LICENSE, create_project
@@ -33,7 +33,7 @@ def ask_name():
     while True:
         name = input(f"Project name [{DEFAULT_NAME}]: ").strip() or DEFAULT_NAME
         try:
-            check_name(name, "project name")
+            check_project_name(name)
             return name
         except QuicklyError as error:
             print(error)
@@ -107,7 +107,7 @@ def run(args):
             identifier = ask_license()
         else:
             identifier = None if args.license == NO_LICENSE else args.license
-        check_name(name, "project name")
+        check_project_name(name)
         parent = Path(location).expanduser().resolve() if location else Path(
             tempfile.mkdtemp(prefix="quickly-tutorial-")
         ).resolve()

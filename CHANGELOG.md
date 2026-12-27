@@ -30,6 +30,8 @@ All notable changes to Quickly are recorded here.
   deprecated license table from Quickly's own metadata.
 - Reject package names in `quickly.json` that are not Python package names, and
   refuse `quickly add` targets that would be written outside the project.
+- Reject project names that cannot work: single letters, Python reserved words, and
+  names that hide a Python module, such as `signal` or `gi`.
 
 ## 1.0.1 - 2026-12-27
 

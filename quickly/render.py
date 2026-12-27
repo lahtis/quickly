@@ -5,8 +5,10 @@ Used by 'quickly new' (whole project) and 'quickly add' (single pieces).
 """
 
 import json
+import keyword
 import re
 import shutil
+import sys
 import unicodedata
 from pathlib import Path
 from string import Template
@@ -16,6 +18,9 @@ from .errors import QuicklyError
 
 # Names: lowercase letters, digits, "-" and "_", starting with a letter.
 NAME_PATTERN = re.compile(r"^[a-z][a-z0-9_-]*$")
+
+# Modules outside the standard library that generated applications import.
+RESERVED_PACKAGES = {"gi"}
 
 TEMPLATE_NOTICE = "Quickly template source. Emitted files use the selected project license, if any."
 
@@ -37,6 +42,21 @@ def check_name(name, what="name"):
             f"invalid {what} '{name}': use lowercase letters, digits, '-' and '_', "
             "starting with a letter"
         )
+
+
+def check_project_name(name):
+    """Reject names that cannot work as a Python package or a Debian package."""
+    check_name(name, "project name")
+    package = make_variables(name)["pkg"]
+    if len(name) < 2:
+        reason = "use at least two characters"
+    elif keyword.iskeyword(package):
+        reason = "it is a reserved word in Python"
+    elif package in sys.stdlib_module_names or package in RESERVED_PACKAGES:
+        reason = "it would hide a Python module with the same name"
+    else:
+        return
+    raise QuicklyError(f"invalid project name '{name}': {reason}")
 
 
 def check_metadata(value, what):

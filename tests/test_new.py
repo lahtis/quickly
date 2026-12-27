@@ -66,6 +66,16 @@ class CreateProjectTest(unittest.TestCase):
             py_compile.compile(str(py), doraise=True, cfile=str(self.tmp / "x.pyc"))
         ET.parse(p / "src/my_app/ui/main.ui")
 
+    def test_unusable_project_names_are_rejected_before_creation(self):
+        for name, reason in (("a", "two characters"), ("class", "reserved word"), ("signal", "hide a Python module"),
+                             ("gi", "hide a Python module"), ("concurrent", "hide a Python module")):
+            with self.subTest(name), self.assertRaisesRegex(QuicklyError, reason):
+                create_project("ubuntu-application", name, self.tmp, use_git=False)
+            self.assertFalse((Path(self.tmp) / name).exists())
+        for name in ("signal-app", "my-class", "ab"):
+            with self.subTest(name):
+                self.assertTrue(create_project("ubuntu-application", name, self.tmp, use_git=False).is_dir())
+
     def test_generated_files_do_not_inherit_quickly_license(self):
         project = create_project("ubuntu-application", "my-app", self.tmp, use_git=False)
         self.assertFalse((project / "LICENSE").exists())

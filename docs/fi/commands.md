@@ -22,7 +22,9 @@ quickly new ubuntu-application my-app [--dir POLKU] [--no-git] [--license SPDX]
 ```
 
 Projektin nimen täytyy alkaa pienellä kirjaimella ja sisältää pieniä kirjaimia,
-numeroita, yhdysmerkkejä tai alaviivoja. `--dir` valitsee ylähakemiston ja
+numeroita, yhdysmerkkejä tai alaviivoja. Merkkejä tarvitaan vähintään kaksi.
+Pythonin varatut sanat, kuten `class`, ja sovelluksen tarvitsemien
+Python-moduulien nimet, kuten `signal` tai `gi`, hylätään. `--dir` valitsee ylähakemiston ja
 oletuksena on nykyinen hakemisto. Git alustetaan oletuksena; ohita se
 valitsimella `--no-git`. Quickly tarkistaa, että Git-alustus onnistui. Jos
 alustus epäonnistuu generoinnin jälkeen, projektitiedostot jäävät levylle.

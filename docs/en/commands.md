@@ -22,7 +22,9 @@ quickly new ubuntu-application my-app [--dir PATH] [--no-git] [--license SPDX]
 ```
 
 The project name must start with a lowercase letter and contain lowercase
-letters, digits, hyphens, or underscores. `--dir` selects the parent directory
+letters, digits, hyphens, or underscores. It needs at least two characters.
+Python reserved words such as `class`, and names of Python modules the application
+needs, such as `signal` or `gi`, are rejected. `--dir` selects the parent directory
 and defaults to the current directory. Git is initialized by default; pass
 `--no-git` to skip that step. Quickly checks that Git initialization succeeded.
 If initialization fails after generation, the project files remain on disk.
