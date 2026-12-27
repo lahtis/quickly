@@ -22,6 +22,7 @@ All notable changes to Quickly are recorded here.
   can define `usage` and `post_notes` in `snippet.json`.
 - Add the `preferences` snippet: a settings window whose choices are saved as JSON in the
   user's configuration directory.
+- Add the `test` snippet: a first `tests/test_app.py` that checks UI files and imports.
 
 ### Fixed
 

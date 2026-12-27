@@ -5,6 +5,8 @@ import json
 import os
 import py_compile
 import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
@@ -13,6 +15,7 @@ from unittest import mock
 
 from quickly.cli import main
 from quickly.commands.add import add_piece, make_item_variables
+from quickly.commands.license import set_project_license
 from quickly.commands.new import create_project
 from quickly.errors import QuicklyError
 from quickly.project import load_project
@@ -141,6 +144,23 @@ class AddTest(unittest.TestCase):
                 self.assertTrue(usage)
                 self.assertNotIn("$", "".join(usage + notes))
 
+    def test_generated_test_passes_and_finds_broken_files(self):
+        def run_tests(root):
+            return subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests"], cwd=root,
+                                  capture_output=True, text=True, check=False)
+
+        potfiles = (self.root / "po/POTFILES.in").read_text()
+        set_project_license(self.root, "MIT")
+        add_piece(self.root, load_project(self.root), "test")
+        self.assertEqual((self.root / "po/POTFILES.in").read_text(), potfiles)  # Tests are not translated.
+        set_project_license(self.root, "ISC")
+        self.assertIn("SPDX-License-Identifier: ISC", (self.root / "tests/test_app.py").read_text())
+        result = run_tests(self.root)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Ran 2 tests", result.stderr)
+        (self.root / "src/my_app/ui/broken.ui").write_text("<interface>")
+        self.assertEqual(run_tests(self.root).returncode, 1)
+
     def test_failed_addition_is_rolled_back(self):
         shutil.rmtree(self.root / "src" / "my_app" / "ui")
         before = self.snapshot()
@@ -213,7 +233,6 @@ class AddTest(unittest.TestCase):
             self.assertNotIn("GPL-3.0-or-later", path.read_text())
 
     def test_snippet_list_cli(self):
-        import subprocess, sys
         env = dict(os.environ, PYTHONPATH=str(Path(__file__).resolve().parents[1]))
         process = subprocess.run(
             [sys.executable, "-m", "quickly", "snippet", "list"],
@@ -224,7 +243,6 @@ class AddTest(unittest.TestCase):
         self.assertIn("about - Add an About dialog.", process.stdout)
 
     def test_add_list_flag(self):
-        import subprocess, sys
         env = dict(os.environ, PYTHONPATH=str(Path(__file__).resolve().parents[1]))
         process = subprocess.run(
             [sys.executable, "-m", "quickly", "add", "--list"],

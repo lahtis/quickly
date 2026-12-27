@@ -64,6 +64,17 @@ tallentuvat tiedostoon `~/.config/<projekti>/settings.json` (tai `XDG_CONFIG_HOM
 hakemistoon). Kutsu `apply_preferences()` sovelluksen käynnistyessä, niin ne
 palautuvat.
 
+## Lisää testi
+
+```sh
+quickly add test
+python3 -m unittest discover -s tests
+```
+
+Tämä luo tiedoston `tests/test_app.py`. Se tarkistaa, että jokainen UI-tiedosto on
+kelvollinen ja että jokaisen moduulin voi tuoda. Tuontitarkistus ohitetaan, jos GTK 4
+ei ole asennettuna.
+
 ## Lisäysten säännöt
 
 Lisäykset käyttävät projektin valittua lisenssiä, jos sellainen on. Olemassa

@@ -1,0 +1,12 @@
+{
+  "name": "test",
+  "version": 1,
+  "description": "Add a first test for the application.",
+  "requires_item": false,
+  "usage": [
+    "python3 -m unittest discover -s tests"
+  ],
+  "post_notes": [
+    "Add more test_*.py files to tests/. The import test is skipped when GTK 4 is not installed."
+  ]
+}

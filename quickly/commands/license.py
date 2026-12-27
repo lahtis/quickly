@@ -101,18 +101,20 @@ def mark_generated_files(files, identifier):
         path.write_text(content[:offset] + notice + content[offset:], encoding="utf-8")
 
 
+def noticed_files(root, project):
+    """Return the source and UI files that can hold a notice inserted by Quickly."""
+    return [path for directory in (package_dir(root, project), root / "tests") for path in directory.rglob("*")
+            if path.is_file() and path.suffix in {".py", ".ui"}]
+
+
 def refresh_license_notices(root, project, identifier):
     """Update only notices previously inserted by Quickly."""
-    package = package_dir(root, project)
-    if not package.is_dir():
-        return
     pattern = r'(?m)(^# Quickly license notice\n# SPDX-License-Identifier: |^<!-- Quickly license notice -->\n<!-- SPDX-License-Identifier: )[^\n]*?(?= -->|\n)'
-    for path in package.rglob("*"):
-        if path.is_file() and path.suffix in {".py", ".ui"}:
-            content = path.read_text(encoding="utf-8")
-            updated = re.sub(pattern, lambda match: match.group(1) + identifier, content)
-            if updated != content:
-                path.write_text(updated, encoding="utf-8")
+    for path in noticed_files(root, project):
+        content = path.read_text(encoding="utf-8")
+        updated = re.sub(pattern, lambda match: match.group(1) + identifier, content)
+        if updated != content:
+            path.write_text(updated, encoding="utf-8")
 
 
 BUILTIN_LICENSE_TEXT = {
@@ -265,10 +267,7 @@ def run(args):
     if json_enabled(args):
         project = load_project(root)
         candidates = [root / name for name in ("LICENSE", PROJECT_FILE, "pyproject.toml", "README.md")]
-        package = package_dir(root, project)
-        if package.is_dir():
-            candidates.extend(path for path in package.rglob("*")
-                              if path.is_file() and path.suffix in {".py", ".ui"})
+        candidates.extend(noticed_files(root, project))
         before = {path: path.read_bytes() if path.is_file() else None for path in candidates}
     set_project_license(root, identifier)
 

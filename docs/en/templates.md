@@ -64,6 +64,16 @@ one working example, a dark mode switch. Changes apply at once and are saved in
 `~/.config/<project>/settings.json` (or under `XDG_CONFIG_HOME`). Call
 `apply_preferences()` when the application starts to restore them.
 
+## Add a test
+
+```sh
+quickly add test
+python3 -m unittest discover -s tests
+```
+
+This creates `tests/test_app.py`. It checks that every UI file is valid and that every
+module can be imported. The import check is skipped when GTK 4 is not installed.
+
 ## Rules for additions
 
 Additions use the project's selected license, if any. Existing files are
