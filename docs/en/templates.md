@@ -53,6 +53,19 @@ from .about import create_about_dialog
 create_about_dialog(self).present()
 ```
 
+## Add preferences
+
+```sh
+quickly add preferences
+```
+
+This creates `settings.py`, `preferences.py`, and `ui/preferences.ui`. The window has
+one working example, a dark mode switch. Changes apply at once and are saved in
+`~/.config/<project>/settings.json` (or under `XDG_CONFIG_HOME`). Call
+`apply_preferences()` when the application starts to restore them.
+
+## Rules for additions
+
 Additions use the project's selected license, if any. Existing files are
 never overwritten. The bundled template does not include optional features
 until they are requested.

@@ -52,6 +52,20 @@ from .about import create_about_dialog
 create_about_dialog(self).present()
 ```
 
+## Lisää asetukset
+
+```sh
+quickly add preferences
+```
+
+Tämä luo tiedostot `settings.py`, `preferences.py` ja `ui/preferences.ui`. Ikkunassa
+on yksi toimiva esimerkki, tumman tilan kytkin. Muutokset tulevat voimaan heti ja
+tallentuvat tiedostoon `~/.config/<projekti>/settings.json` (tai `XDG_CONFIG_HOME`-
+hakemistoon). Kutsu `apply_preferences()` sovelluksen käynnistyessä, niin ne
+palautuvat.
+
+## Lisäysten säännöt
+
 Lisäykset käyttävät projektin valittua lisenssiä, jos sellainen on. Olemassa
 olevia tiedostoja ei koskaan ylikirjoiteta. Mukana tuleva mallipohja ei sisällä
 valinnaisia ominaisuuksia ennen kuin niitä pyydetään.

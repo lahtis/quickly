@@ -1,0 +1,14 @@
+{
+  "name": "preferences",
+  "version": 1,
+  "description": "Add a preferences window that remembers its settings.",
+  "requires_item": false,
+  "usage": [
+    "from .preferences import PreferencesWindow, apply_preferences",
+    "apply_preferences()  # in Application.do_startup, after Gtk.Application.do_startup(self)",
+    "PreferencesWindow(transient_for=self).present()"
+  ],
+  "post_notes": [
+    "To add a setting, give it a default in settings.py and a widget in ui/preferences.ui."
+  ]
+}

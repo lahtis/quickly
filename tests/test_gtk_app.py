@@ -72,6 +72,38 @@ if sys.orig_argv[1:3] == ["-m", "gtk_demo"]:
     GLib.timeout_add(50, probe)
 '''
 
+SNIPPETS = [
+    ("preferences", None),
+]
+SNIPPET_CHECKS = '''
+import gi
+gi.require_version("Gtk", "4.0")
+from gi.repository import Gtk
+Gtk.init()
+
+# preferences: a change is applied, saved, and read back; bad files and write errors are handled.
+from gtk_demo import preferences, settings
+def dark():
+    return Gtk.Settings.get_default().get_property("gtk-application-prefer-dark-theme")
+window = preferences.PreferencesWindow()
+assert not window.dark_switch.get_active()
+window.dark_switch.set_active(True)
+assert dark() and settings.load() == {"dark_mode": True}
+assert preferences.PreferencesWindow().dark_switch.get_active()
+for content in (b"[]", b"{", b"\\xff", b'{"dark_mode": "yes"}'):
+    settings.settings_file().write_bytes(content)
+    assert settings.load() == {"dark_mode": False}, content
+preferences.apply_preferences()
+assert not dark()
+settings.settings_file().unlink()
+settings.settings_file().parent.rmdir()
+settings.settings_file().parent.write_text("in the way")
+window.dark_switch.set_active(False)
+assert window.error_label.get_visible()
+
+print("done")
+'''
+
 
 def finnish_locale():
     """Return an installed UTF-8 locale; gettext ignores LANGUAGE in the C locale."""
@@ -110,6 +142,22 @@ class GtkApplicationTest(unittest.TestCase):
         self.assertTrue(number, "Xvfb did not start")
         return f":{number}"
 
+    def environment(self, *python_path):
+        return dict(
+            os.environ, DISPLAY=self.start_display(), GDK_BACKEND="x11", GSK_RENDERER="cairo", GTK_A11Y="none",
+            DBUS_SESSION_BUS_ADDRESS="disabled:", LC_ALL=finnish_locale(), LANGUAGE="fi",
+            XDG_CONFIG_HOME=str(self.tmp / "config"), PYTHONPATH=os.pathsep.join(map(str, python_path)),
+        )
+
+    def test_added_snippets_work(self):
+        root = create_project("ubuntu-application", "gtk-demo", self.tmp, use_git=False)
+        project = load_project(root)
+        for kind, item in SNIPPETS:
+            add_piece(root, project, kind, item)
+        process = subprocess.run([sys.executable, "-c", SNIPPET_CHECKS], cwd=root, env=self.environment(root / "src"),
+                                 capture_output=True, text=True, timeout=60, check=False)
+        self.assertEqual((process.returncode, process.stdout), (0, "done\n"), process.stderr)
+
     def test_application_runs_translated(self):
         root = create_project("ubuntu-application", "gtk-demo", self.tmp, use_git=False, **METADATA)
         project = load_project(root)
@@ -120,12 +168,7 @@ class GtkApplicationTest(unittest.TestCase):
         probe.mkdir()
         (probe / "sitecustomize.py").write_text(PROBE, encoding="utf-8")
         result = self.tmp / "result.json"
-        env = dict(
-            os.environ, DISPLAY=self.start_display(), GDK_BACKEND="x11", GSK_RENDERER="cairo", GTK_A11Y="none",
-            DBUS_SESSION_BUS_ADDRESS="disabled:", LC_ALL=finnish_locale(), LANGUAGE="fi",
-            PYTHONPATH=os.pathsep.join((str(probe), str(Path(__file__).resolve().parents[1]))),
-            QUICKLY_PROBE_RESULT=str(result),
-        )
+        env = dict(self.environment(probe, Path(__file__).resolve().parents[1]), QUICKLY_PROBE_RESULT=str(result))
         process = subprocess.run([sys.executable, "-m", "quickly", "run"], cwd=root, env=env,
                                  capture_output=True, text=True, timeout=60, check=False)
         self.assertEqual(process.returncode, 0, process.stderr)

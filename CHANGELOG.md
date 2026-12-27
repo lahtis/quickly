@@ -20,6 +20,8 @@ All notable changes to Quickly are recorded here.
   completely instead of leaving some of its files behind.
 - Add `quickly add KIND --help` with the files and usage of each snippet. Custom snippets
   can define `usage` and `post_notes` in `snippet.json`.
+- Add the `preferences` snippet: a settings window whose choices are saved as JSON in the
+  user's configuration directory.
 
 ### Fixed
 
