@@ -44,8 +44,11 @@ jobs:
           quickly --version
           quickly new ubuntu-application deb-app --no-git
           cd deb-app
-          quickly add about
-          test -f deb_app/about.py
+          test -f src/deb_app/about.py
+          test -f src/deb_app/ui/about.ui
+          quickly add window settings
+          test -f src/deb_app/settings_window.py
+          test -f src/deb_app/ui/settings.ui
       - name: Create build environment
         run: |
           python3 -m venv /tmp/quickly-build
@@ -63,8 +66,8 @@ jobs:
           quickly --version
           quickly new ubuntu-application ci-app --no-git
           cd ci-app
-          quickly add about
+          test -f src/ci_app/about.py
+          test -f src/ci_app/ui/about.ui
           quickly add window settings
-          test -f ci_app/about.py
-          test -f ci_app/ui/about.ui
-          test -f ci_app/settings_window.py
+          test -f src/ci_app/settings_window.py
+          test -f src/ci_app/ui/settings.ui

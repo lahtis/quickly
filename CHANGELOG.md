@@ -4,6 +4,11 @@ All notable changes to Quickly are recorded here.
 
 ## Unreleased
 
+### Fixed
+
+- Update GitHub Actions smoke tests for the default `src/` project layout and
+  the built-in About dialog in generated `ubuntu-application` projects.
+
 ## [0.3.0] - 2026-12-25
 
 ### Fixed
