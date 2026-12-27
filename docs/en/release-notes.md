@@ -1,3 +1,22 @@
+# Quickly 1.0.1
+
+Fix a packaging test that depended on global Git maintainer configuration and
+could fail in clean build environments such as Launchpad PPA builders.
+
+## Fixes
+
+- Make package JSON tests independent of global Git `user.name`/`user.email`
+  configuration.
+
+## Installation
+
+Download `quickly_1.0.1-1_all.deb` from the release assets and run
+
+```bash
+sudo apt install ./quickly_1.0.1-1_all.deb
+quickly --version
+```
+
 # Quickly 1.0.0
 
 Stabilize the Quickly 1.0 CLI/JSON contract and harden release and template

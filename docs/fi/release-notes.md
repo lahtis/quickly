@@ -1,3 +1,23 @@
+# Quickly 1.0.1
+
+Korjaa pakkaustestin, joka riippui globaalista Git-maintainer-asetuksesta ja
+pystyi epäonnistumaan puhtaissa build-ympäristöissä, kuten Launchpadin
+PPA-buildereissa.
+
+## Korjaukset
+
+- Tee package-JSON-testeistä riippumattomia globaalista Git
+  `user.name`/`user.email` -asetuksesta.
+
+## Asennus
+
+Lataa `quickly_1.0.1-1_all.deb` julkaisun asseteista ja aja
+
+```bash
+sudo apt install ./quickly_1.0.1-1_all.deb
+quickly --version
+```
+
 # Quickly 1.0.0
 
 Vakauttaa Quickly 1.0:n CLI/JSON-sopimuksen ja koventaa julkaisu- ja
