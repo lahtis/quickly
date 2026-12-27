@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Quickly template source. Emitted files use the selected project license, if any.
+from gettext import textdomain
 from pathlib import Path
 
 import gi
@@ -14,7 +15,9 @@ UI_FILE = Path(__file__).parent / "ui" / "about.ui"
 
 def create_about_dialog(parent=None):
     """Create an About dialog for the application."""
-    builder = Gtk.Builder.new_from_file(str(UI_FILE))
+    builder = Gtk.Builder()
+    builder.set_translation_domain(textdomain())
+    builder.add_from_file(str(UI_FILE))
     dialog = builder.get_object("about_dialog")
     if not isinstance(dialog, Gtk.AboutDialog):
         raise RuntimeError("about_dialog object is missing or not a GtkAboutDialog")

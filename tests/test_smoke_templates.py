@@ -137,7 +137,7 @@ class SnippetSmokeTest(unittest.TestCase):
             self.assertNotIn("$", text, path)
             self.assertNotIn("{{", text, path)
         self.assertIn("class PrefsDialogWindow(Gtk.Window)", py.read_text(encoding="utf-8"))
-        self.assertIn('self.set_title("Prefs Dialog")', py.read_text(encoding="utf-8"))
+        self.assertIn('self.set_title(_("Prefs Dialog"))', py.read_text(encoding="utf-8"))
         self.assertIn("if not isinstance(content, Gtk.Widget):", py.read_text(encoding="utf-8"))
 
         # compile + xml ids

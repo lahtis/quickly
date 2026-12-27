@@ -59,7 +59,8 @@ Aja nämä komennot Quickly-projektin sisältä tai sen alihakemistosta:
 - `quickly snippet list` listaa nykyisen projektin templaten saatavilla olevat snippetit.
 - `quickly add window NIMI` luo ikkunaluokan ja GtkBuilder UI -tiedoston
   mallipohjan snippetistä. Kehittäjän pitää yhdistää uusi ikkuna sovellukseen
-  koodissa.
+  koodissa. Uudet tiedostot lisätään myös `po/POTFILES.in`-luetteloon
+  kääntämistä varten.
 - `quickly add about` luo About-dialogimoduulin ja UI-tiedoston. Uusissa
   `ubuntu-application`-projekteissa About-dialogi on jo oletuksena; tämä komento
   on pääasiassa vanhemmille projekteille, joissa sitä ei ole. Se tulostaa

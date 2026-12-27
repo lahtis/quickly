@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 import os
 import py_compile
+import shutil
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
@@ -50,6 +51,31 @@ class AddTest(unittest.TestCase):
         self.assertIn('"settings_dialog.ui"', text)
         for f in (py, ui):
             self.assertNotIn("$", f.read_text(), f)
+
+    def test_new_files_are_translatable(self):
+        potfiles = self.root / "po" / "POTFILES.in"
+        original = potfiles.read_text()
+        potfiles.write_text(original.rstrip("\n"))  # Hand-edited files may lack the last newline.
+        add_piece(self.root, self.project, "window", "settings")
+        self.assertEqual(potfiles.read_text(),
+                         original + "src/my_app/ui/settings.ui\nsrc/my_app/settings_window.py\n")
+        window = (self.root / "src/my_app/settings_window.py").read_text()
+        self.assertIn('self.set_title(_("Settings"))', window)
+        self.assertIn("builder.set_translation_domain(textdomain())", window)
+
+        # The About files are already listed, so restoring them must not add duplicates.
+        listed = potfiles.read_text()
+        for rel in ["src/my_app/about.py", "src/my_app/ui/about.ui"]:
+            (self.root / rel).unlink()
+        add_piece(self.root, self.project, "about")
+        self.assertEqual(potfiles.read_text(), listed)
+        self.assertIn("builder.set_translation_domain(textdomain())",
+                      (self.root / "src/my_app/about.py").read_text())
+
+    def test_project_without_translations_stays_without_them(self):
+        shutil.rmtree(self.root / "po")
+        add_piece(self.root, self.project, "window", "settings")
+        self.assertFalse((self.root / "po").exists())
 
     def test_refuses_to_overwrite(self):
         add_piece(self.root, self.project, "window", "settings")

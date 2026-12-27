@@ -13,6 +13,8 @@ from .project import source_root
 from .render import check_name, make_variables, render_file, substitute_path
 from .templates import discover_templates, resolve_template
 
+POTFILES = Path("po/POTFILES.in")
+
 _NAME_RE = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9._+-]*\Z")
 
 
@@ -166,6 +168,20 @@ def plan_files(root: Path, project: dict, snippet: Snippet, item: str | None = N
     return pairs
 
 
+def list_for_translation(root: Path, files: list[Path]) -> None:
+    """Add new source and UI files to po/POTFILES.in when the project has one."""
+    potfiles = root / POTFILES
+    if not potfiles.is_file() or not potfiles.resolve().is_relative_to(root.resolve()):
+        return
+    content = potfiles.read_bytes()
+    listed = {line.strip() for line in content.splitlines()}
+    names = [path.relative_to(root).as_posix().encode() for path in files if path.suffix in (".py", ".ui")]
+    missing = [name for name in names if name not in listed]
+    if missing:
+        separator = b"\n" if content and not content.endswith(b"\n") else b""
+        potfiles.write_bytes(content + separator + b"\n".join(missing) + b"\n")
+
+
 def add_piece(root: Path, project: dict, kind: str, item: str | None = None):
     """Add snippet to project. Returns (files created, variables)."""
     snippet = get_snippet(project.get("template", ""), kind)
@@ -179,4 +195,5 @@ def add_piece(root: Path, project: dict, kind: str, item: str | None = None):
     from .commands.license import LICENSE_FILES, mark_generated_files
     if project.get("license") in LICENSE_FILES:
         mark_generated_files(created, project["license"])
+    list_for_translation(root, created)
     return created, variables

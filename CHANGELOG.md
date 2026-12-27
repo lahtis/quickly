@@ -34,6 +34,8 @@ All notable changes to Quickly are recorded here.
   names that hide a Python module, such as `signal` or `gi`.
 - Continue a `quickly share ppa` run that failed for some Ubuntu series: uploaded
   series are skipped and the failed attempt is moved aside.
+- Make windows and About dialogs from `quickly add` translatable: use the project's
+  gettext domain and list the new files in `po/POTFILES.in`.
 
 ## 1.0.1 - 2026-12-27
 

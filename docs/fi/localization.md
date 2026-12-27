@@ -83,14 +83,12 @@ Korvaa `<pkg>` paketin nimellä ja `<lang>` kielikoodilla.
 ### 1. Päivitä POT-malli
 
 ```sh
-xgettext --from-code=UTF-8 -L Python --keyword=_ \
-  -o po/<pkg>.pot src/<pkg>/app.py src/<pkg>/window.py src/<pkg>/about.py src/<pkg>/i18n.py
-xgettext --from-code=UTF-8 -L Glade -j \
-  -o po/<pkg>.pot src/<pkg>/ui/main.ui src/<pkg>/ui/about.ui
+xgettext --from-code=UTF-8 --keyword=_ --files-from=po/POTFILES.in -o po/<pkg>.pot
 ```
 
-`-j`-valitsin yhdistää UI-merkkijonot samaan `.pot`-tiedostoon. Jos lisäät
-lähdetiedostoja, lisää ne komentoon ja `po/POTFILES.in`-tiedostoon.
+Komento lukee kaikki `po/POTFILES.in`-tiedostossa luetellut tiedostot.
+`quickly add` lisää luomansa tiedostot luetteloon. Lisää omat lähdetiedostosi
+siihen käsin.
 
 ### 2. Aloita uusi kieli
 

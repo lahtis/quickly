@@ -3,7 +3,7 @@
 
 from ..project import find_project_root, load_project
 from ..results import complete
-from ..snippets_core import add_piece, discover_snippets, get_snippet, make_item_variables  # noqa: F401
+from ..snippets_core import POTFILES, add_piece, discover_snippets, get_snippet, make_item_variables  # noqa: F401
 
 
 def register(subparsers):
@@ -42,10 +42,15 @@ def run(args):
         return complete(args, message="\n".join(lines) if lines else f"No snippets available for template '{template}'.", data=data)
 
     snippet = get_snippet(template, args.kind)
+    potfiles = root / POTFILES
+    before = potfiles.read_bytes() if potfiles.is_file() else None
     files, v = add_piece(root, project, args.kind, args.item)
+    modified = [potfiles] if before is not None and potfiles.read_bytes() != before else []
 
     for path in files:
         print(f"Created {path.relative_to(root)}")
+    for path in modified:
+        print(f"Updated {path.relative_to(root)}")
 
     # post-notes / guidance
     steps = list(snippet.post_notes)
@@ -72,5 +77,6 @@ def run(args):
         for note in snippet.post_notes:
             print(note)
 
-    return complete(args, created=[str(path) for path in files], next_steps=steps,
+    return complete(args, created=[str(path) for path in files],
+                    modified=[str(path) for path in modified], next_steps=steps,
                     data={"snippet": snippet.name, "template": template})

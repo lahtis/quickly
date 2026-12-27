@@ -80,14 +80,11 @@ Replace `<pkg>` with your package name and `<lang>` with a language code.
 ### 1. Update the POT template
 
 ```sh
-xgettext --from-code=UTF-8 -L Python --keyword=_ \
-  -o po/<pkg>.pot src/<pkg>/app.py src/<pkg>/window.py src/<pkg>/about.py src/<pkg>/i18n.py
-xgettext --from-code=UTF-8 -L Glade -j \
-  -o po/<pkg>.pot src/<pkg>/ui/main.ui src/<pkg>/ui/about.ui
+xgettext --from-code=UTF-8 --keyword=_ --files-from=po/POTFILES.in -o po/<pkg>.pot
 ```
 
-The `-j` option joins UI strings into the same `.pot` file. If you add more
-source files, include them in the command and in `po/POTFILES.in`.
+The command reads every file listed in `po/POTFILES.in`. `quickly add` lists the
+files it creates there. Add your own source files to the list by hand.
 
 ### 2. Start a new language
 

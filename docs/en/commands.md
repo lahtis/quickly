@@ -59,7 +59,8 @@ Run these commands from inside a Quickly project or one of its subdirectories:
 - `quickly snippet list` lists available snippets for the current project template.
 - `quickly add window NAME` creates a window class and GtkBuilder UI file from
   the template snippet. The new window must be connected to the application in
-  code by the developer.
+  code by the developer. The new files are also listed in `po/POTFILES.in` for
+  translation.
 - `quickly add about` creates an About dialog module and UI file. New
   `ubuntu-application` projects already include an About dialog by default;
   this command is mainly for older projects that do not have one. It prints
