@@ -8,6 +8,7 @@ All notable changes to Quickly are recorded here.
 - Add Phase 22 plan for expanded snippet/template catalog and `quickly upgrade`.
 - Add `quickly snippet list` and `quickly add --list` for snippet discovery, backed by manifest-driven snippet metadata.
 - Improve the built-in About dialog template/snippet with useful GTK4 defaults and safe metadata placeholders.
+- Improve the built-in window snippet UI with margins and a usable placeholder layout.
 - Skip in-process i18n missing-source test when `msgfmt` is unavailable.
 
 ## 1.0.1 - 2026-12-27

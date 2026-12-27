@@ -6,11 +6,26 @@
   <object class="GtkBox" id="content">
     <property name="orientation">vertical</property>
     <property name="spacing">12</property>
+    <property name="margin-top">24</property>
+    <property name="margin-bottom">24</property>
+    <property name="margin-start">24</property>
+    <property name="margin-end">24</property>
     <property name="halign">center</property>
     <property name="valign">center</property>
     <child>
       <object class="GtkLabel" id="title_label">
-        <property name="label">$item_title</property>
+        <property name="label" translatable="yes">$item_title</property>
+        <property name="wrap">true</property>
+        <style>
+          <class name="title-1"/>
+        </style>
+      </object>
+    </child>
+    <child>
+      <object class="GtkLabel" id="description_label">
+        <property name="label" translatable="yes">Edit this window in src/$pkg/ui/$item.ui.</property>
+        <property name="wrap">true</property>
+        <property name="justify">center</property>
       </object>
     </child>
   </object>
