@@ -863,11 +863,69 @@ Expand Quickly beyond the current single template and two snippets.
 
 ### 22.1: Snippet catalog
 
-- Prioritize still-useful snippets first: preferences/settings dialog, tests,
-  URL/open-link helper, and simple dialog/module patterns.
-- Treat legacy-specific snippets as optional/low priority: CouchDB integration
-  and Ubuntu Touch/Qt-specific pieces are likely outdated.
-- Make `quickly add` discover available snippets and show help for them.
+**Status: Planned**
+
+Goal: make `quickly add` useful for real project growth by adding a small,
+well-supported snippet set and making snippets discoverable.
+
+#### 22.1.1: Snippet discovery and help
+
+- `quickly add` (no args / `--help`) lists available snippets for the current
+  template with a one-line description.
+- `quickly add <name> --help` shows what files/wiring the snippet creates.
+- Unknown snippet errors show available snippet names.
+- Snippet metadata lives with the snippet (name, description, files it may
+  touch) so the catalog is not hard-coded in the CLI.
+
+Acceptance criteria:
+
+- Users can discover snippets without reading source.
+- Tests cover listing, help, and unknown-snippet error output (plain + JSON).
+
+#### 22.1.2: Preferences/settings dialog snippet
+
+- Add a `preferences` (or `settings`) snippet for `ubuntu-application`.
+- Generates a GTK dialog/window UI + Python module and wires an action/menu or
+  clear integration point in the app/window.
+- Persistence uses a simple, modern default (small JSON config in XDG config dir
+  or GSettings only if already justified); avoid Ubuntu Touch/CouchDB-era deps.
+
+Acceptance criteria:
+
+- Generated code runs with the existing template.
+- Tests verify created files, no-overwrite behavior, and wiring.
+
+#### 22.1.3: Test snippet
+
+- Add a `test` snippet that creates a minimal `tests/` scaffold for the generated
+  project (unittest/pytest-compatible layout chosen to match project defaults).
+- Includes one passing smoke test for the package/module structure.
+
+Acceptance criteria:
+
+- Generated tests run in the generated project with the documented command.
+- Tests verify file creation and command guidance.
+
+#### 22.1.4: URL / open-link helper snippet
+
+- Add a small `url`/`open-link` helper snippet (or utility module) for opening
+  URLs safely via the platform handler.
+- Keep it dependency-light (GTK/Gio where appropriate).
+
+Acceptance criteria:
+
+- Helper has a clear API and is wired/documented by the snippet.
+- Tests cover generation and basic behavior with mocked launch calls.
+
+#### 22.1.5: Simple dialog/module snippets
+
+- Add small reusable patterns: `dialog` (generic dialog) and/or `module`
+  (new Python module + optional UI file) with explicit wiring instructions.
+- Avoid duplicating existing `window`/`about` behavior; document differences.
+
+Acceptance criteria:
+
+- Each snippet has metadata, tests, and generated-project smoke coverage.
 
 Reference (original Quickly snippets, for evaluation):
 
@@ -879,7 +937,8 @@ Reference (original Quickly snippets, for evaluation):
   (start at login).
 
 Note: original Quickly snippets were small code generators that could add files
-and update related project wiring, not just editor text fragments.
+and update related project wiring, not just editor text fragments. Treat
+CouchDB and Ubuntu Touch/Qt-specific snippets as legacy/low priority.
 
 ### 22.2: Template catalog
 
