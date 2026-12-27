@@ -79,11 +79,21 @@ def copy_tree(source_dir, target_dir, variables, *, relative=lambda path: path):
     Refuses to overwrite: if any target file already exists, nothing is written.
     Returns the list of files created.
     """
+    source_root = source_dir.resolve()
     pairs = []
     for source in sorted(source_dir.rglob("*")):
-        if source.is_file() and "__pycache__" not in source.parts:
-            path = substitute_path(source.relative_to(source_dir), variables)
-            pairs.append((source, target_dir / relative(path)))
+        if "__pycache__" in source.parts or not (source.is_file() or source.is_symlink()):
+            continue
+        if source.is_symlink():
+            raise QuicklyError(f"template contains a symlink: {source}")
+        resolved = source.resolve()
+        if not resolved.is_relative_to(source_root):
+            raise QuicklyError(f"template file escapes template directory: {source}")
+        path = substitute_path(source.relative_to(source_dir), variables)
+        target = target_dir / relative(path)
+        if not target.resolve().is_relative_to(target_dir.resolve()):
+            raise QuicklyError(f"template would write outside project: {path}")
+        pairs.append((source, target))
 
     existing = [target for _, target in pairs if target.exists()]
     if existing:

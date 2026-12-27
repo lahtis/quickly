@@ -151,6 +151,19 @@ class JsonCliTest(unittest.TestCase):
         self.assertNotEqual(process.returncode, 0)
         self.assertIn("dpkg-deb not found", result["message"])
 
+    def test_edit_without_editor_returns_structured_json(self):
+        self.create()
+        env = dict(self.env)
+        env.pop("EDITOR", None)
+        process, result = self.cli("edit", "--json", cwd=self.root, env=env)
+        self.assertNotEqual(process.returncode, 0)
+        self.assertIn("EDITOR is not set", result["message"])
+
+    def test_invalid_share_target_returns_structured_json(self):
+        process, result = self.cli("share", "bad-target", "--dry-run", "--json", cwd=self.parent)
+        self.assertNotEqual(process.returncode, 0)
+        self.assertIn("select a publishing target", result["message"])
+
     @unittest.skipUnless(shutil.which("git") and shutil.which("dpkg-deb"), "git and dpkg-deb required")
     def test_package_and_release_preview(self):
         self.create()

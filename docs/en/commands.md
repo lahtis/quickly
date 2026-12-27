@@ -78,3 +78,15 @@ application. Quickly waits briefly for it to exit and terminates it if it
 does not respond. An interrupted command returns exit status 130.
 New Ubuntu application projects also handle `SIGINT` in their GTK event
 loop. Existing projects are unchanged and can add their own handler if needed.
+
+# Common recovery notes
+
+- Missing tools: install the reported tool (`git`, `msgfmt`/gettext, `dpkg-deb`,
+  `dput`) and rerun the command.
+- Missing Git identity: configure `user.name`/`user.email` (global or
+  repository-local) and retry the commit.
+- Dirty working tree before release/share: commit or stash changes first.
+- Failed PPA upload/build: inspect artifacts under `dist/ppa/`, fix the reported
+  issue, and retry; do not reuse a conflicting version for a new upload.
+- JSON mode: errors return `status: "error"` with a message and a nonzero exit
+  code; see the [JSON guide](json.md).

@@ -86,6 +86,22 @@ class ExternalTemplatesTest(unittest.TestCase):
             with self.assertRaisesRegex(QuicklyError, "absolute directories"):
                 discover_templates()
 
+    def test_missing_absolute_path_is_rejected(self):
+        with patch.dict(os.environ, {"QUICKLY_TEMPLATE_PATH": "/no/such/quickly/templates"}):
+            with self.assertRaisesRegex(QuicklyError, "absolute directories"):
+                discover_templates()
+
+    def test_template_symlink_is_rejected(self):
+        root = Path(self.temp.name) / "symlink-template"
+        shutil.copytree(EXAMPLE, root)
+        target = root / "templates" / "console-example" / "escape.txt"
+        outside = Path(self.temp.name) / "outside.txt"
+        outside.write_text("secret", encoding="utf-8")
+        target.symlink_to(outside)
+        with patch.dict(os.environ, {"QUICKLY_TEMPLATE_PATH": str(root)}):
+            with self.assertRaisesRegex(QuicklyError, "symlink"):
+                create_project("console-example", "my-app", self.temp.name, use_git=False)
+
     def test_user_config_directory_is_discovered_without_environment_path(self):
         home = Path(self.temp.name)
         config = home / ".config/quickly"
