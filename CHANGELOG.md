@@ -26,6 +26,7 @@ All notable changes to Quickly are recorded here.
   malformed PPA config table, blank signing key).
 - Document that metadata-reading commands do not migrate legacy `quickly.json`
   files.
+- Lock run-success and missing-editor JSON contract paths.
 
 ### Fixed
 

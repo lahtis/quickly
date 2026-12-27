@@ -239,6 +239,23 @@ class JsonCliTest(unittest.TestCase):
         self.assertNotEqual(process.returncode, 0)
         self.assertIn("EDITOR is not set", result["message"])
 
+    def test_run_success_json_payload(self):
+        self.create()
+        (self.root / "src" / "my_app" / "__main__.py").write_text("raise SystemExit(0)\n", encoding="utf-8")
+        process, result = self.cli("run", "--json", cwd=self.root)
+        self.assertEqual(process.returncode, 0)
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["data"]["application_exit_code"], 0)
+        self.assertEqual(result["message"], "")
+        self.assertEqual(result["created"], [])
+
+    def test_edit_missing_executable_returns_json_error(self):
+        self.create()
+        process, result = self.cli("edit", "--json", cwd=self.root, env=dict(self.env, EDITOR="definitely-not-an-editor-xyz"))
+        self.assertNotEqual(process.returncode, 0)
+        self.assertEqual(result["status"], "error")
+        self.assertIn("was not found", result["message"])
+
     def test_invalid_share_target_returns_structured_json(self):
         process, result = self.cli("share", "bad-target", "--dry-run", "--json", cwd=self.parent)
         self.assertNotEqual(process.returncode, 0)
