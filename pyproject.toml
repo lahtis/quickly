@@ -54,6 +54,7 @@ version = {attr = "quickly._versio.__version__"}
 quickly = [
     "TEMPLATE-LICENSE",
     "templates/README.md",
+    "templates/*.history.json",
     "templates/**/*",
     "snippets/README.md",
     "snippets/**/*",

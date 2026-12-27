@@ -13,6 +13,11 @@
 - Keep generated projects unlicensed until their owner selects terms. Preserve the template output permission and any third-party notices when changing templates or snippets.
 - Put `SPDX-License-Identifier: GPL-3.0-or-later` on Quickly source files. Template source notices must be removed during rendering so generated files receive only the selected project license.
 
+## Templates
+
+- When a file of a bundled template changes, increase `template_version` in its `quickly.json` and run `scripts/record_template.py`. `quickly upgrade` needs every earlier content.
+- Do not edit or remove recorded versions in `quickly/templates/*.history.json`.
+
 ## Doctracker
 
 - When the `doctracker` MCP server is available, use it only to search and check the code: for example `bm25_search`, `hybrid_search`, `get_entity`, `architecture_view`, and `dead_code`.

@@ -47,6 +47,8 @@ All notable changes to Quickly are recorded here.
 - Check in CI that a `python-library` project works from its `.deb` package and with pip,
   and update the Finnish plan.
 - Add the `quickly upgrade` plan.
+- Store earlier contents of the bundled templates and require a new revision for every
+  template change. `ubuntu-application` is now revision 5.
 
 ### Fixed
 
