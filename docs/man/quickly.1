@@ -50,14 +50,18 @@ Open the project in Cambalache.
 Open project source files using the editor configured by
 .BR EDITOR .
 .TP
-.B add KIND [NAME]
-Add a feature from the project's template. The bundled template supports
+.B add [\-\-list] [KIND] [NAME]
+Add a feature from the project's template, or list available snippets.
+The bundled template supports
 .B add window NAME
 and
 .BR "add about" .
 New ubuntu-application projects already include an About dialog;
 .B add about
 is mainly for older projects that do not have one.
+.TP
+.B snippet list
+List snippets available for the current project template.
 .TP
 .B license ID
 Set the project license using an identifier such as MIT.

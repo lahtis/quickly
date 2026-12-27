@@ -857,7 +857,7 @@ Completion criteria:
 
 ## Phase 22: More templates and snippets
 
-**Status: Planned**
+**Status: In progress**
 
 Expand Quickly beyond the current single template and two snippets.
 

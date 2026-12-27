@@ -648,7 +648,7 @@ Valmistumiskriteerit:
 
 ## Vaihe 22: Lisää templateja ja snippettejä
 
-**Tila: Suunniteltu**
+**Tila: Käynnissä**
 
 Laajenna Quickly nykyisen yhden templaten ja kahden snippetin yli.
 

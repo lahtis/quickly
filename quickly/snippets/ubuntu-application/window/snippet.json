@@ -1,0 +1,7 @@
+{
+  "name": "window",
+  "version": 1,
+  "description": "Add a new application window.",
+  "requires_item": true,
+  "post_notes": []
+}

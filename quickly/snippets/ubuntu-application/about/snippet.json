@@ -1,0 +1,7 @@
+{
+  "name": "about",
+  "version": 1,
+  "description": "Add an About dialog.",
+  "requires_item": false,
+  "post_notes": []
+}

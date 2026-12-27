@@ -51,15 +51,18 @@ Avaa projektin lähdetiedostot
 .BR EDITOR
 -ympäristömuuttujassa määritetyllä editorilla.
 .TP
-.B add TYYPPI [NIMI]
-Lisää ominaisuus projektin mallipohjasta. Mukana tuleva mallipohja tukee
-komentoja
+.B add [\-\-list] [TYYPPI] [NIMI]
+Lisää ominaisuus projektin mallipohjasta tai listaa saatavilla olevat snippetit.
+Mukana tuleva mallipohja tukee komentoja
 .B add window NIMI
 ja
 .BR "add about" .
 Uusissa ubuntu-application-projekteissa About-ikkuna on jo mukana;
 .B add about
 on pääasiassa vanhemmille projekteille, joissa sitä ei ole.
+.TP
+.B snippet list
+Listaa nykyisen projektin mallipohjan saatavilla olevat snippetit.
 .TP
 .B license ID
 Aseta projektin lisenssi tunnisteella, kuten MIT.

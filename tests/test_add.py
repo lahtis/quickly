@@ -81,6 +81,28 @@ class AddTest(unittest.TestCase):
             self.assertIn("SPDX-License-Identifier: MIT", path.read_text())
             self.assertNotIn("GPL-3.0-or-later", path.read_text())
 
+    def test_snippet_list_cli(self):
+        import subprocess, sys
+        env = dict(os.environ, PYTHONPATH=str(Path(__file__).resolve().parents[1]))
+        process = subprocess.run(
+            [sys.executable, "-m", "quickly", "snippet", "list"],
+            cwd=self.root, capture_output=True, text=True, env=env,
+        )
+        self.assertEqual(process.returncode, 0, process.stderr)
+        self.assertIn("window - Add a new application window.", process.stdout)
+        self.assertIn("about - Add an About dialog.", process.stdout)
+
+    def test_add_list_flag(self):
+        import subprocess, sys
+        env = dict(os.environ, PYTHONPATH=str(Path(__file__).resolve().parents[1]))
+        process = subprocess.run(
+            [sys.executable, "-m", "quickly", "add", "--list"],
+            cwd=self.root, capture_output=True, text=True, env=env,
+        )
+        self.assertEqual(process.returncode, 0, process.stderr)
+        self.assertIn("window", process.stdout)
+        self.assertIn("about", process.stdout)
+
     def test_feature_arguments(self):
         with self.assertRaises(QuicklyError):
             add_piece(self.root, self.project, "window")
