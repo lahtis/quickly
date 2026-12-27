@@ -2,8 +2,8 @@
 
 This plan prioritizes improvements to Quickly, a GTK 4 and Python project
 generator. Start with the phase marked **Next** and update its status when the
-work is completed or reprioritized. No phase is marked **Next** at the moment; choose
-one before starting new feature work. Phase 17 is the only planned phase left.
+work is completed or reprioritized. Phase 22.4 is **Next**. After it, Phase 17 is the only
+planned phase left.
 Smaller items postponed in completed phases are listed under
 [Deferred items](#deferred-items).
 
@@ -860,13 +860,13 @@ Completion criteria:
 
 ## Phase 22: More templates and snippets
 
-**Status: Complete**
+**Status: In progress (22.4)**
 
 Expand Quickly beyond the current single template and two snippets.
 
 ### 22.1: Snippet catalog
 
-**Status: Complete**
+**Status: Complete, extended in 22.4**
 
 Decisions made during implementation:
 
@@ -874,7 +874,7 @@ Decisions made during implementation:
   `post_notes`. Every snippet only copies files, so `vars`, `requires`, `operations`,
   and anchor insertion were left out until a snippet needs them.
 - Snippet files keep their real names instead of `templates/*.tpl`.
-- Wiring is shown as instructions; Quickly does not edit the user's code.
+- Wiring was shown as instructions only. Phase 22.4 adds automatic wiring.
 - A repeated addition is refused, and a failed one is undone completely.
 
 Goal: make `quickly add` useful for real project growth by adding a small,
@@ -1078,7 +1078,46 @@ Steps, one commit each:
 Not supported at first: revisions 1 and 2 and projects without a revision (they use the
 flat layout), and custom templates (their history is not stored).
 
+### 22.4: Automatic wiring and more snippets
+
+**Status: Next**
+
+Phase 22.1 left the wiring to the user and did not cover every criterion. This phase
+completes it.
+
+- **Preview:** `add --dry-run` lists what would be created, updated, skipped, and what
+  conflicts, instead of stopping at the first problem. JSON has the same list.
+- **Manifest:** `operations` insert lines at a marker, `requires` names files that must
+  exist, and `vars` defines values the user can set with `--set NAME=VALUE`.
+- **Wiring:** templates get markers such as `# quickly:actions`. A snippet adds its lines
+  before the marker. If a file or marker is missing, or the result would not be valid, no
+  existing file is changed and the instructions are shown as before. `--no-wire` always
+  shows the instructions.
+- **Wired snippets:** `window`, `dialog`, and `preferences` get a menu item, `command`
+  joins the command list, and the library's `module` becomes public. `about`, `test`,
+  `open-link`, and the applications' `module` have nothing to wire: new projects already
+  show the About dialog, and the others are called from the user's own code.
+- **New snippets for `ubuntu-application`:**
+  - `treeview NAME`: a window with a sortable, searchable table (`Gtk.ColumnView`, since
+    `Gtk.TreeView` is deprecated).
+  - `help-guide`: help pages in Mallard format, opened in Yelp with F1.
+  - `desktop-entry`: a comment, search words, and window matching for the `.desktop` file.
+  - `autostart`: a menu item that starts the application at login.
+  - `indicator`: a panel icon with a menu. It uses the StatusNotifierItem D-Bus interface
+    directly, because the AppIndicator libraries need GTK 3.
+
+Steps, one commit each: preview and missing tests; manifest and wiring; wiring of the
+current snippets; `treeview` and `help-guide`; `desktop-entry`, `autostart`, and
+`indicator`; guides, manual pages, and CI.
+
 Completion criteria:
+
+- Every wired snippet works in a new project without editing any file by hand.
+- An addition to a project without markers changes no existing source file and shows
+  instructions.
+- A failed or repeated addition leaves the project as it was, in text and JSON mode.
+
+Completion criteria for Phase 22:
 
 - New snippets/templates are bundled, documented, and covered by tests.
 - `quickly add` lists/selects the expanded snippet set.
@@ -1094,8 +1133,6 @@ item into a phase of its own before starting it.
 - Translations of Quickly's own command-line messages (Phase 12).
 - PyPI and Flatpak distribution of Quickly (Phase 8).
 - `mypy` checks, once type annotations are maintained (Phase 18.5).
-- Snippets from the original Quickly that have not been evaluated: `indicator`,
-  `help-guide`, `treeview`, `desktop-entry`, and `autostart` (Phase 22.1.5).
 - `quickly upgrade` for template revisions 1 and 2, projects without a revision, and
   custom templates (Phase 22.3).
 

@@ -94,6 +94,9 @@ All notable changes to Quickly are recorded here.
 - Update the seven translated manual pages with the new templates and snippets,
   `new --app-id`, `add --dry-run`, and `upgrade`. A test now checks that translated pages
   cover the same commands and options as the English page.
+- Reopen Phase 22 in the development plans: Phase 22.4 adds automatic wiring, a complete
+  preview, and the `treeview`, `help-guide`, `desktop-entry`, `autostart`, and `indicator`
+  snippets.
 
 ## 1.0.1 - 2026-12-27
 

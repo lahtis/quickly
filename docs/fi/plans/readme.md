@@ -2,9 +2,8 @@
 
 Tämä suunnitelma priorisoi Quicklyn, GTK 4- ja Python-projektigeneraattorin,
 parannukset. Aloita vaiheesta, joka on merkitty **Seuraava** (**Next**), ja
-päivitä sen tila, kun työ on valmis tai prioriteetit muuttuvat. Mikään vaihe ei ole
-nyt merkitty seuraavaksi; valitse sellainen ennen uuden ominaisuuden aloittamista.
-Vain vaihe 17 on enää suunniteltuna. Valmiista vaiheista lykätyt pienemmät asiat ovat
+päivitä sen tila, kun työ on valmis tai prioriteetit muuttuvat. Vaihe 22.4 on
+**Seuraava**. Sen jälkeen vain vaihe 17 on enää suunniteltuna. Valmiista vaiheista lykätyt pienemmät asiat ovat
 kohdassa [Lykätyt asiat](#lykätyt-asiat).
 
 ## Vaihe 1: ohjattu tutoriaali
@@ -651,13 +650,13 @@ Valmistumiskriteerit:
 
 ## Vaihe 22: Lisää templateja ja snippettejä
 
-**Tila: Valmis**
+**Tila: Käynnissä (22.4)**
 
 Laajenna Quickly nykyisen yhden templaten ja kahden snippetin yli.
 
 ### 22.1: Snippet-katalogi
 
-**Tila: Valmis**
+**Tila: Valmis, laajennetaan vaiheessa 22.4**
 
 Toteutuksen aikana tehdyt päätökset:
 
@@ -665,7 +664,7 @@ Toteutuksen aikana tehdyt päätökset:
   `post_notes`. Kaikki snippetit vain kopioivat tiedostoja, joten `vars`, `requires`,
   `operations` ja ankkurilisäykset jätettiin pois, kunnes jokin snippet tarvitsee niitä.
 - Snippetin tiedostoilla on oikeat nimensä `templates/*.tpl`-tiedostojen sijaan.
-- Kytkentä näytetään ohjeina; Quickly ei muokkaa käyttäjän koodia.
+- Kytkentä näytettiin vain ohjeina. Vaihe 22.4 lisää automaattisen kytkennän.
 - Toistettu lisäys hylätään, ja epäonnistunut lisäys perutaan kokonaan.
 
 Tavoite: tee `quickly add` -komennosta hyödyllinen oikeassa projektikehityksessä
@@ -785,7 +784,34 @@ legacy/matalan prioriteetin asioina.
   muutokset. Toiminta ja rajoitukset ovat
   [yhteensopivuusohjeessa](../compatibility.md#päivitä-projekti).
 
+### 22.4: Automaattinen kytkentä ja lisää snippettejä
+
+**Tila: Seuraava**
+
+- **Esikatselu:** `add --dry-run` luettelee luotavat, päivitettävät, ohitettavat ja
+  ristiriitaiset kohdat. JSON sisältää saman luettelon.
+- **Manifesti:** `operations` lisää rivejä merkin kohdalle, `requires` nimeää tiedostot,
+  joiden pitää olla olemassa, ja `vars` määrittelee arvot, jotka voi antaa valitsimella
+  `--set NIMI=ARVO`.
+- **Kytkentä:** mallipohjiin tulee merkkejä, kuten `# quickly:actions`. Snippet lisää
+  rivinsä merkin eteen. Jos tiedosto tai merkki puuttuu tai tulos ei olisi kelvollinen,
+  olemassa olevia tiedostoja ei muuteta ja ohjeet näytetään kuten ennen. `--no-wire`
+  näyttää aina ohjeet.
+- **Kytkettävät snippetit:** `window`, `dialog` ja `preferences` saavat valikkokohdan,
+  `command` liitetään komentoihin ja kirjaston `module` julkaistaan. Snippeteissä `about`,
+  `test`, `open-link` ja sovellusten `module` ei ole kytkettävää.
+- **Uudet snippetit:** `treeview NIMI` (järjestettävä ja haettava taulukko),
+  `help-guide` (Yelpissä avautuvat ohjesivut), `desktop-entry` (`.desktop`-tiedoston
+  lisätiedot), `autostart` (käynnistys kirjautuessa) ja `indicator` (paneelin kuvake).
+
 Valmistumiskriteerit:
+
+- Jokainen kytkettävä snippet toimii uudessa projektissa ilman käsin muokkaamista.
+- Projektissa, jossa ei ole merkkejä, olemassa oleva lähdekoodi ei muutu ja ohjeet
+  näytetään.
+- Epäonnistunut tai toistettu lisäys jättää projektin ennalleen teksti- ja JSON-tilassa.
+
+Vaiheen 22 valmistumiskriteerit:
 
 - Uudet snippetit/templatet bundlattu, dokumentoitu ja testattu.
 - `quickly add` listaa/valitsee laajennetun snippet-joukon.
@@ -801,8 +827,6 @@ aikataulutettu; tee asiasta oma vaihe ennen sen aloittamista.
 - Quicklyn omien komentoriviviestien käännökset (vaihe 12).
 - Quicklyn jakelu PyPI:ssä ja Flatpakina (vaihe 8).
 - `mypy`-tarkistukset, kun tyyppiannotaatioita ylläpidetään (vaihe 18.5).
-- Alkuperäisen Quicklyn snippetit, joita ei ole arvioitu: `indicator`, `help-guide`,
-  `treeview`, `desktop-entry` ja `autostart` (vaihe 22.1.5).
 - `quickly upgrade` mallipohjan revisioille 1 ja 2, projekteille ilman revisiota ja omille
   mallipohjille (vaihe 22.3).
 
