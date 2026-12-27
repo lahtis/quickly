@@ -863,7 +863,11 @@ Expand Quickly beyond the current single template and two snippets.
 
 ### 22.1: Snippet catalog
 
-**Status: Planned**
+**Status: Next**
+
+Done: the shared snippet core (`quickly/snippets_core.py`), `snippet.json`
+manifests, `quickly snippet list` and `quickly add --list`, no-overwrite checks,
+and rejection of paths outside the project. The remaining items below are open.
 
 Goal: make `quickly add` useful for real project growth by adding a small,
 well-supported snippet set and making snippets discoverable.

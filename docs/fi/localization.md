@@ -75,8 +75,8 @@ tiedostoon `i18n.py`.
 
 ## Käännöstyönkulku
 
-Quickly ei lisää erillistä i18n-komentoa. Runko käyttää tavallisia gettext-
-työkaluja, jotta projektit pysyvät kevyinä.
+`quickly i18n compile` kääntää kieliluettelot. Käytä muihin vaiheisiin tavallisia
+gettext-työkaluja; Quicklyssä ei ole niille omia komentoja.
 
 Korvaa `<pkg>` paketin nimellä ja `<lang>` kielikoodilla.
 

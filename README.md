@@ -90,8 +90,8 @@ Run `quickly tutorial` for a guided introduction that creates a sample project.
 ## Project status
 
 Implemented commands: `new`, `tutorial`, `run`, `design`, `edit`, `add window`,
-`add about`, `save`, `package`, `release`, `share`, and `license`. The bundled template is
-`ubuntu-application`.
+`add about`, `snippet list`, `i18n compile`, `save`, `package`, `release`, `share`,
+and `license`. The bundled template is `ubuntu-application`.
 
 ## Licensing
 

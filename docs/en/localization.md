@@ -72,8 +72,8 @@ the C library's gettext, which needs the second one to find catalogs in
 
 ## Translation workflow
 
-Quickly does not add a separate i18n command. The scaffold uses standard gettext
-tools so projects stay lightweight.
+`quickly i18n compile` compiles the catalogs. For the other steps, use the standard
+gettext tools; Quickly has no commands for them.
 
 Replace `<pkg>` with your package name and `<lang>` with a language code.
 

@@ -45,6 +45,8 @@ All notable changes to Quickly are recorded here.
 - Use `--description` as the package description in the generated `pyproject.toml`.
 - Date files in PPA source packages by the released commit instead of 1970. Increment
   the application version if an earlier Quickly already uploaded the same version.
+- Correct the localization guide about `quickly i18n compile`, list `i18n` and
+  `snippet` in the README, and mark the next phase in the development plan.
 
 ## 1.0.1 - 2026-12-27
 
