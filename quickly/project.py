@@ -49,7 +49,7 @@ def load_project(root):
     """Return the project's settings (name, pkg, template) as a dict."""
     try:
         data = json.loads((root / PROJECT_FILE).read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as error:
+    except (OSError, ValueError) as error:
         raise QuicklyError(f"cannot read {root / PROJECT_FILE}: {error}") from error
     if not isinstance(data, dict):
         raise QuicklyError(f"{root / PROJECT_FILE} must contain a JSON object")

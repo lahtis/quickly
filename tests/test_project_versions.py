@@ -31,6 +31,15 @@ class ProjectVersionTest(unittest.TestCase):
         self.assertEqual(data["template_version"], template_revision(data["template"]))
         self.assertNotIn("developer", data)
 
+    def test_invalid_utf8_metadata_is_reported(self):
+        self.metadata.write_bytes(b'{"name": "\xff"}')
+        previous = Path.cwd()
+        os.chdir(self.root)
+        self.addCleanup(os.chdir, previous)
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(main(["add", "--list", "--json"]), 1)
+        self.assertIn("cannot read", json.loads(output.getvalue())["message"])
+
     def test_package_name_cannot_be_a_path(self):
         for pkg in ("../../outside", "/tmp/outside", "..", "a/b"):
             self.write_metadata({"name": "my-app", "pkg": pkg})

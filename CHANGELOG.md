@@ -36,6 +36,7 @@ All notable changes to Quickly are recorded here.
   series are skipped and the failed attempt is moved aside.
 - Make windows and About dialogs from `quickly add` translatable: use the project's
   gettext domain and list the new files in `po/POTFILES.in`.
+- Report invalid UTF-8 in `quickly.json` as a normal error, also with `--json`.
 
 ## 1.0.1 - 2026-12-27
 
