@@ -112,5 +112,206 @@ class PackageTest(unittest.TestCase):
         self.assertIn("./usr/share/doc/my-app/changelog.gz", listing)
 
 
+
+    def test_invalid_debian_name(self):
+        path = self.root / "pyproject.toml"
+        path.write_text(path.read_text().replace('name = "my-app"', 'name = "My App"', 1))
+        with self.assertRaisesRegex(QuicklyError, "invalid Debian package name"):
+            package_config(self.root, self.project, "Test <t@example.com>")
+
+    def test_invalid_debian_version(self):
+        path = self.root / "pyproject.toml"
+        path.write_text(path.read_text().replace('version = "0.1.0"', 'version = "bad version"', 1))
+        with self.assertRaisesRegex(QuicklyError, "invalid Debian version"):
+            package_config(self.root, self.project, "Test <t@example.com>")
+
+    def test_missing_maintainer(self):
+        from unittest import mock
+        from quickly.commands import package as pkgcmd
+        path = self.root / "pyproject.toml"
+        text = path.read_text()
+        # ensure no maintainer in debian table
+        path.write_text(text)
+        with mock.patch.object(pkgcmd, "git_maintainer", return_value=""):
+            with self.assertRaisesRegex(QuicklyError, "set tool.quickly.debian.maintainer"):
+                pkgcmd.package_config(self.root, self.project, None)
+
+    def test_invalid_maintainer_format(self):
+        with self.assertRaisesRegex(QuicklyError, "maintainer must be 'Name <email>'"):
+            package_config(self.root, self.project, "Bad Maintainer")
+
+    def test_invalid_depends_type(self):
+        path = self.root / "pyproject.toml"
+        path.write_text(path.read_text().replace(
+            'depends = ["python3 (>= 3.10)", "python3-gi", "gir1.2-gtk-4.0"]',
+            'depends = "python3-gi"'))
+        with self.assertRaisesRegex(QuicklyError, "depends must be a list of strings"):
+            package_config(self.root, self.project, "Test <t@example.com>")
+
+    def test_invalid_architecture(self):
+        path = self.root / "pyproject.toml"
+        path.write_text(path.read_text().replace('architecture = "all"', 'architecture = "ALL BAD"', 1))
+        with self.assertRaisesRegex(QuicklyError, "invalid Debian architecture"):
+            package_config(self.root, self.project, "Test <t@example.com>")
+
+    def test_missing_gui_entry_point(self):
+        path = self.root / "pyproject.toml"
+        text = path.read_text().replace('[project.gui-scripts]\nmy-app = "my_app.app:main"\n', '')
+        path.write_text(text)
+        with self.assertRaisesRegex(QuicklyError, "application entry point"):
+            package_config(self.root, self.project, "Test <t@example.com>")
+
+    def test_invalid_gui_entry_point(self):
+        path = self.root / "pyproject.toml"
+        path.write_text(path.read_text().replace('my-app = "my_app.app:main"', 'my-app = "bad entry"'))
+        with self.assertRaisesRegex(QuicklyError, "invalid GUI entry point"):
+            package_config(self.root, self.project, "Test <t@example.com>")
+
+    def test_missing_license_file_for_selected_license(self):
+        root = create_project("ubuntu-application", "lic-app", self.tmp, use_git=False, license_identifier="MIT")
+        project = load_project(root)
+        (root / "LICENSE").unlink()
+        with self.assertRaisesRegex(QuicklyError, "file not found|needs a LICENSE file"):
+            package_config(root, project, "Test <t@example.com>")
+
+    def test_missing_desktop_file(self):
+        path = self.root / "pyproject.toml"
+        path.write_text(path.read_text().replace('desktop-file = "my-app.desktop"', 'desktop-file = "missing.desktop"'))
+        with self.assertRaisesRegex(QuicklyError, "desktop-file file not found"):
+            package_config(self.root, self.project, "Test <t@example.com>")
+
+    def test_source_exclude_must_be_list(self):
+        path = self.root / "pyproject.toml"
+        text = path.read_text()
+        if 'source-exclude' in text:
+            text = text.replace('source-exclude = [".env", ".env.*"]', 'source-exclude = "nope"')
+        else:
+            text = text.replace('[tool.quickly.debian]', '[tool.quickly.debian]\nsource-exclude = "nope"', 1)
+        path.write_text(text)
+        with self.assertRaisesRegex(QuicklyError, "source-exclude must be a list"):
+            package_config(self.root, self.project, "Test <t@example.com>")
+
+    def test_read_config_missing_project_table(self):
+        (self.root / "pyproject.toml").write_text("[tool]\n")
+        with self.assertRaisesRegex(QuicklyError, "needs a \\[project\\] table"):
+            read_pyproject(self.root)
+
+    def test_read_config_invalid_toml(self):
+        (self.root / "pyproject.toml").write_text("not = [toml")
+        with self.assertRaisesRegex(QuicklyError, "cannot read"):
+            read_pyproject(self.root)
+
+
+class PackageHelpersTest(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp = Path(self._tmp.name).resolve()
+        self.root = create_project("ubuntu-application", "my-app", self.tmp, use_git=False)
+        self.project = load_project(self.root)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_release_notes_missing_section(self):
+        (self.root / "CHANGELOG.md").write_text("## 9.9.9\n- x\n")
+        config = package_config(self.root, self.project, "Test <t@example.com>")
+        with self.assertRaisesRegex(QuicklyError, "needs a '0.1.0' or 'Unreleased' section"):
+            from quickly.commands.package import release_notes
+            release_notes(config)
+
+    def test_release_notes_unreleased_fallback(self):
+        (self.root / "CHANGELOG.md").write_text("## Unreleased\n\n- First thing\n")
+        config = package_config(self.root, self.project, "Test <t@example.com>")
+        from quickly.commands.package import release_notes
+        self.assertEqual(release_notes(config), ["First thing"])
+
+    def test_release_notes_empty_body(self):
+        # A section with only a subheading yields no note lines.
+        (self.root / "CHANGELOG.md").write_text("# Changelog\n\n## 0.1.0\n\n### Notes\n", encoding="utf-8")
+        config = package_config(self.root, self.project, "Test <t@example.com>")
+        from quickly.commands.package import release_notes
+        self.assertEqual(release_notes(config), ["No release notes recorded."])
+
+    def test_copyright_text_custom_license(self):
+        from quickly.commands.package import copyright_text as ctext
+        license_file = self.root / "LICENSE"
+        license_file.write_text("Custom license text\n", encoding="utf-8")
+        config = package_config(self.root, self.project, "Test <t@example.com>")
+        config = config.__class__(**{**config.__dict__, "license": "My-Custom", "license_file": license_file})
+        text = ctext(config)
+        self.assertIn("License: My-Custom", text)
+        self.assertIn("Custom license text", text)
+
+    def test_copyright_text_no_license(self):
+        from quickly.commands.package import copyright_text as ctext
+        config = package_config(self.root, self.project, "Test <t@example.com>")
+        config = config.__class__(**{**config.__dict__, "license": "unlicensed", "license_file": None})
+        text = ctext(config)
+        self.assertIn("No license has been selected", text)
+
+    def test_git_maintainer_no_git(self):
+        from unittest import mock
+        from quickly.commands.package import git_maintainer
+        with mock.patch("quickly.commands.package.shutil.which", return_value=None):
+            self.assertEqual(git_maintainer(self.root), "")
+
+    def test_git_maintainer_reads_git_config(self):
+        from unittest import mock
+        from quickly.commands.package import git_maintainer
+        def fake_run(cmd, **kwargs):
+            key = cmd[-1]
+            values = {"user.name": "Jane", "user.email": "jane@example.com"}
+            out = values.get(key, "")
+            return mock.Mock(returncode=0 if out else 1, stdout=out + ("\n" if out else ""))
+        with mock.patch("quickly.commands.package.shutil.which", return_value="/usr/bin/git"):
+            with mock.patch("quickly.commands.package.subprocess.run", side_effect=fake_run):
+                self.assertEqual(git_maintainer(self.root), "Jane <jane@example.com>")
+
+    def test_project_file_rejects_absolute_and_parent(self):
+        from quickly.commands.package import project_file
+        with self.assertRaisesRegex(QuicklyError, "must be a path within the project"):
+            project_file(self.root, "/etc/passwd", "desktop-file")
+        with self.assertRaisesRegex(QuicklyError, "must be a path within the project"):
+            project_file(self.root, "../x", "desktop-file")
+
+    def test_single_line_rejects_empty_and_newline(self):
+        from quickly.commands.package import single_line
+        with self.assertRaisesRegex(QuicklyError, "must be a nonempty single line"):
+            single_line("", "field")
+        with self.assertRaisesRegex(QuicklyError, "must be a nonempty single line"):
+            single_line("a\nb", "field")
+
+    def test_run_json_with_mocked_build(self):
+        from io import StringIO
+        from unittest import mock
+        from types import SimpleNamespace
+        from contextlib import redirect_stdout
+        from quickly.commands.package import run
+
+        args = SimpleNamespace(json=True, maintainer="Test <t@example.com>", source=True)
+        deb = self.root / "dist" / "my-app_0.1.0_all.deb"
+        tar = self.root / "dist" / "my-app-0.1.0.tar.gz"
+        deb.parent.mkdir(exist_ok=True)
+        deb.write_text("deb")
+        tar.write_text("tar")
+        with mock.patch("quickly.commands.package.find_project_root", return_value=self.root):
+            with mock.patch("quickly.commands.package.load_project", return_value=self.project):
+                with mock.patch("quickly.commands.package.build_deb", return_value=deb) as bdeb:
+                    with mock.patch("quickly.commands.package.build_source_archive", return_value=tar) as bsrc:
+                        with redirect_stdout(StringIO()):
+                            result = run(args)
+        self.assertEqual(result.exit_code, 0)
+        self.assertEqual(len(result.created), 2)
+        bdeb.assert_called_once()
+        bsrc.assert_called_once()
+
+    def test_build_deb_missing_dpkg_deb(self):
+        from unittest import mock
+        from quickly.commands.package import build_deb
+        with mock.patch("quickly.commands.package.shutil.which", return_value=None):
+            with self.assertRaisesRegex(QuicklyError, "dpkg-deb not found"):
+                build_deb(self.root, self.project, "Test <t@example.com>")
+
+
 if __name__ == "__main__":
     unittest.main()

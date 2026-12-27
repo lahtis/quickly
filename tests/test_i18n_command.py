@@ -80,6 +80,83 @@ class I18nCommandTest(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("no translation languages found", result.stderr)
 
+    def test_compile_specific_lang(self):
+        self.write_po("fi")
+        (self.root / "po" / "sv.po").write_text((self.root / "po" / "fi.po").read_text(), encoding="utf-8")
+        result = self.cli("i18n", "compile", "--lang", "fi")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue((self.root / "po" / "locale" / "fi" / "LC_MESSAGES" / "my_app.mo").is_file())
+        self.assertFalse((self.root / "po" / "locale" / "sv" / "LC_MESSAGES" / "my_app.mo").exists())
+
+    def test_compile_discovers_po_files_without_linguas(self):
+        po = self.root / "po" / "fi.po"
+        po.write_text(
+            'msgid ""\nmsgstr ""\n"Content-Type: text/plain; charset=UTF-8\\n"\n'
+            '"Language: fi\\n"\n\nmsgid "Click me"\nmsgstr "Napsauta"\n',
+            encoding="utf-8",
+        )
+        linguas = self.root / "po" / "LINGUAS"
+        if linguas.exists():
+            linguas.unlink()
+        result = self.cli("i18n", "compile")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue((self.root / "po" / "locale" / "fi" / "LC_MESSAGES" / "my_app.mo").is_file())
+
+    def test_compile_linguas_ignores_comments_and_blanks(self):
+        self.write_po("fi")
+        (self.root / "po" / "LINGUAS").write_text("# comment\n\nfi\n  \n", encoding="utf-8")
+        result = self.cli("i18n", "compile")
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_compile_dry_run_json(self):
+        self.write_po()
+        result = self.cli("--json", "i18n", "compile", "--dry-run")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        data = json.loads(result.stdout)
+        self.assertEqual(data["status"], "ok")
+        self.assertTrue(data["data"]["dry_run"])
+        self.assertEqual(data["created"], [])
+
+
+class I18nCommandNoMsgfmtTest(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.parent = Path(self.temp.name)
+        self.root = create_project("ubuntu-application", "my-app", self.parent, use_git=False)
+        self.env = dict(os.environ, PYTHONPATH=str(Path(__file__).resolve().parents[1]))
+
+    def cli(self, *args, cwd=None, env=None):
+        return subprocess.run(
+            [sys.executable, "-m", "quickly", *args], cwd=cwd or self.root,
+            env=env or self.env, capture_output=True, text=True, timeout=15,
+        )
+
+    def test_usage_without_subcommand(self):
+        result = self.cli("i18n")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("usage: quickly i18n compile", result.stderr)
+
+    def test_no_po_directory(self):
+        shutil.rmtree(self.root / "po")
+        result = self.cli("i18n", "compile")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("no po/ directory found", result.stderr)
+
+    def test_msgfmt_failure(self):
+        po = self.root / "po" / "fi.po"
+        po.write_text("not valid po", encoding="utf-8")
+        (self.root / "po" / "LINGUAS").write_text("fi\n", encoding="utf-8")
+        from quickly.commands.i18n import compile_catalogs
+        from quickly.project import load_project
+        fake = mock.Mock(returncode=1, stderr="bad po", stdout="")
+        with mock.patch("quickly.commands.i18n.shutil.which", return_value="/usr/bin/msgfmt"):
+            with mock.patch("quickly.commands.i18n.subprocess.run", return_value=fake) as run:
+                with self.assertRaises(Exception) as err:
+                    compile_catalogs(self.root, load_project(self.root))
+        self.assertIn("msgfmt failed for fi.po", str(err.exception))
+        run.assert_called_once()
+
 
 if __name__ == "__main__":
     unittest.main()
