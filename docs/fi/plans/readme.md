@@ -633,6 +633,19 @@ Valmistumiskriteerit:
 - Linkit ja komennot pysyvät oikein.
 - Englanti säilyy kanonisena; suomenkielisiä docsia päivitetään muutosten mukana.
 
+## Vaihe 21: Monisarja-PPA-jako
+
+**Tila: Valmis**
+
+Salli `quickly share ppa` -komennon kohdistaa useaan Ubuntu-sarjaan yhdessä ajossa.
+
+Valmistumiskriteerit:
+
+- `--distribution` hyväksyy pilkuilla/väleillä erotetut sarjat (myös config-merkkijono).
+- Usealle sarjalle Quickly rakentaa/lähettää yhden lähdepaketin per sarja ja käyttää oletuksena sarjakohtaista Debian-versiota (`{upstream}-0ppa1~{sarja}1`); eksplisiittinen yksittäinen versio hylätään monisarja-ajossa.
+- Dry-run/JSON näyttävät kaikki suunnitellut sarjat.
+- Docs/changelog/testit päivitetty.
+
 ## Alkuperäisen suunnitelman ulkopuolella
 
 - Historiallisen Bazaar-integraation palauttaminen. Vaihe 7 kattaa Git-pohjaisen

@@ -128,5 +128,37 @@ class ShareCoverageTest(unittest.TestCase):
         self.assertIn("boom", stderr.getvalue())
 
 
+
+    def test_multi_series_dry_run_json(self):
+        args = base_args(dry_run=True, yes=False, json=True, distribution="noble,resolute", package_version=None)
+        with mock.patch("quickly.commands.share.find_project_root", return_value=self.root):
+            with mock.patch("quickly.commands.share.load_project", return_value=self.project):
+                with mock.patch("quickly.commands.share.release.clean_commit", return_value="abc"):
+                    result = share_ppa(args)
+        self.assertEqual(result.exit_code, 0)
+        self.assertEqual(result.data["distribution"], "noble,resolute")
+        self.assertEqual(len(result.data["series"]), 2)
+        self.assertEqual(result.data["series"][0]["distribution"], "noble")
+        self.assertIn("~noble1", result.data["series"][0]["version"])
+        self.assertEqual(result.data["series"][1]["distribution"], "resolute")
+
+    def test_multi_series_rejects_explicit_version(self):
+        args = base_args(distribution="noble,resolute", package_version="0.1.0-1")
+        with mock.patch("quickly.commands.share.find_project_root", return_value=self.root):
+            with mock.patch("quickly.commands.share.load_project", return_value=self.project):
+                with mock.patch("quickly.commands.share.release.clean_commit", return_value="abc"):
+                    with self.assertRaisesRegex(QuicklyError, "multiple Ubuntu series require automatic versioning"):
+                        share_ppa(args)
+
+    def test_single_series_keeps_default_version(self):
+        args = base_args(dry_run=True, yes=False, json=True, distribution="noble")
+        with mock.patch("quickly.commands.share.find_project_root", return_value=self.root):
+            with mock.patch("quickly.commands.share.load_project", return_value=self.project):
+                with mock.patch("quickly.commands.share.release.clean_commit", return_value="abc"):
+                    result = share_ppa(args)
+        self.assertEqual(result.data["version"], "0.1.0-1")
+        self.assertEqual(len(result.data["series"]), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

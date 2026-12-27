@@ -38,7 +38,7 @@ def register(subparsers):
     parser = subparsers.add_parser("share", help="publish a source package to a configured target")
     parser.add_argument("target", nargs="?", help="publishing target, currently ppa")
     parser.add_argument("--ppa", nargs="?", const="", help="select PPA or override it with OWNER/NAME")
-    parser.add_argument("--distribution", help="override the Ubuntu series codename")
+    parser.add_argument("--distribution", help="override Ubuntu series codename(s), comma- or space-separated")
     parser.add_argument("--package-version", help="override the full Debian package version")
     parser.add_argument("--signing-key", help="override the package-signing key identifier")
     parser.add_argument("--maintainer", help="maintainer as 'Name <email>' (default: project or Git)")
@@ -47,7 +47,28 @@ def register(subparsers):
     parser.set_defaults(func=run)
 
 
-def ppa_config(root, project, args):
+def _series_list(value, field="Ubuntu distribution"):
+    if isinstance(value, list):
+        raw = value
+    elif isinstance(value, str):
+        raw = re.split(r"[,\s]+", value.strip())
+    else:
+        raise QuicklyError(f"{field} must be a series codename or list of codenames")
+    series = []
+    for item in raw:
+        if not item:
+            continue
+        item = package.single_line(item, field)
+        if not re.fullmatch(r"[a-z][a-z0-9]*", item):
+            raise QuicklyError("Ubuntu distribution must be a series codename")
+        if item not in series:
+            series.append(item)
+    if not series:
+        raise QuicklyError(f"{field} must name at least one Ubuntu series")
+    return series
+
+
+def ppa_configs(root, project, args):
     metadata = package.read_config(root)
     options = metadata
     for key in ("tool", "quickly", "share", "ppa"):
@@ -60,19 +81,34 @@ def ppa_config(root, project, args):
     target = package.single_line(args.ppa or options.get("name"), "PPA name (OWNER/NAME)")
     if not re.fullmatch(r"[a-z0-9][a-z0-9+.-]*/[a-z0-9][a-z0-9+.-]*", target):
         raise QuicklyError("PPA name must be OWNER/NAME")
-    series = package.single_line(args.distribution or options.get("distribution"), "Ubuntu distribution")
-    if not re.fullmatch(r"[a-z][a-z0-9]*", series):
-        raise QuicklyError("Ubuntu distribution must be a series codename")
-    version = package.single_line(
-        args.package_version or options.get("version") or f"{base.version}-0ppa1", "PPA version"
-    )
-    match = re.fullmatch(r"(?:[0-9]+:)?([0-9][A-Za-z0-9.+~]*)-([A-Za-z0-9.+~]+)", version)
-    if not match or match.group(1) != base.version:
-        raise QuicklyError("PPA version must contain the project version and a Debian revision")
+    series_value = args.distribution or options.get("distribution")
+    series = _series_list(series_value, "Ubuntu distribution")
+    explicit_version = args.package_version or options.get("version")
+    if explicit_version is not None and len(series) > 1:
+        raise QuicklyError("multiple Ubuntu series require automatic versioning; omit --package-version and config version")
     key = args.signing_key or options.get("signing-key")
     if key is not None:
         key = package.single_line(key, "signing-key")
-    return PpaConfig(target, series, version, match.group(1), key, base)
+    configs = []
+    for item in series:
+        if explicit_version is not None:
+            version = package.single_line(explicit_version, "PPA version")
+        elif len(series) == 1:
+            version = f"{base.version}-0ppa1"
+        else:
+            version = f"{base.version}-0ppa1~{item}1"
+        match = re.fullmatch(r"(?:[0-9]+:)?([0-9][A-Za-z0-9.+~]*)-([A-Za-z0-9.+~]+)", version)
+        if not match or match.group(1) != base.version:
+            raise QuicklyError("PPA version must contain the project version and a Debian revision")
+        configs.append(PpaConfig(target, item, version, match.group(1), key, base))
+    return configs
+
+
+def ppa_config(root, project, args):
+    configs = ppa_configs(root, project, args)
+    if len(configs) != 1:
+        raise QuicklyError("multiple Ubuntu series configured; use share_ppa() for multi-series runs")
+    return configs[0]
 
 
 def write_debian_files(source, config):
@@ -209,26 +245,44 @@ def run_tool(command, cwd):
         raise QuicklyError(f"{command[0]} failed: {detail}")
 
 
+def _series_output(root, config):
+    return root / "dist/ppa" / f"{config.package.name}_{config.version.replace(':', '%3a')}_{config.distribution}"
+
+
 def share_ppa(args):
     if json_enabled(args) and not (args.dry_run or args.yes):
         raise QuicklyError("share with --json requires --dry-run or --yes")
     root = find_project_root()
     project = load_project(root)
     commit = release.clean_commit(root)
-    config = ppa_config(root, project, args)
-    output = root / "dist/ppa" / f"{config.package.name}_{config.version.replace(':', '%3a')}_{config.distribution}"
-    data = {"target": config.target, "distribution": config.distribution,
-            "version": config.version, "commit": commit, "ppa_url": config.url,
-            "output_directory": str(output), "upload_state": "preview"}
-    print(f"PPA: {config.target}")
-    print(f"Series: {config.distribution}")
-    print(f"Version: {config.version}")
+    configs = ppa_configs(root, project, args)
+    first = configs[0]
+    series_data = []
+    for config in configs:
+        output = _series_output(root, config)
+        series_data.append({
+            "distribution": config.distribution,
+            "version": config.version,
+            "output_directory": str(output),
+            "upload_state": "preview",
+        })
+    data = {"target": first.target, "distribution": ",".join(c.distribution for c in configs),
+            "version": ",".join(c.version for c in configs), "commit": commit, "ppa_url": first.url,
+            "output_directory": str(series_data[0]["output_directory"]) if len(configs) == 1 else str(root / "dist/ppa"),
+            "upload_state": "preview", "series": series_data}
+    print(f"PPA: {first.target}")
+    for config in configs:
+        output = _series_output(root, config)
+        print(f"Series: {config.distribution}")
+        print(f"Version: {config.version}")
+        print(f"Output: {output}")
     print(f"Commit: {commit}")
-    print(f"Output: {output}")
     if args.dry_run:
         return complete(args, data=data)
-    if output.exists():
-        raise QuicklyError(f"output directory already exists: {output}")
+    for config in configs:
+        output = _series_output(root, config)
+        if output.exists():
+            raise QuicklyError(f"output directory already exists: {output}")
     for tool in ("dpkg-buildpackage", "dpkg-source", "dh", "make", "debsign", "dput"):
         if not shutil.which(tool):
             if tool == "dput":
@@ -236,39 +290,49 @@ def share_ppa(args):
             raise QuicklyError(f"{tool} is required for PPA publishing")
     if not args.yes:
         try:
-            answer = input("Build and upload this source package to the PPA? [y/N] ")
+            prompt = "Build and upload this source package to the PPA? [y/N] "
+            if len(configs) > 1:
+                prompt = f"Build and upload {len(configs)} source packages to the PPA? [y/N] "
+            answer = input(prompt)
         except EOFError as error:
             raise QuicklyError("confirmation required; use --yes for noninteractive uploads") from error
         if answer.strip().lower() not in ("y", "yes"):
             print("Upload cancelled.")
             data["upload_state"] = "cancelled"
+            for item in series_data:
+                item["upload_state"] = "cancelled"
             return complete(args, message="Upload cancelled.", data=data)
 
     created = []
-    try:
-        with tempfile.TemporaryDirectory() as directory:
-            artifacts, changes = build_source_package(root, project, config, Path(directory), commit)
-            if release.clean_commit(root) != commit:
-                raise QuicklyError("HEAD changed during the build. Review the new commit and retry.")
-            output.mkdir(parents=True, exist_ok=False)
-            for artifact in artifacts:
-                destination = output / artifact.name
-                shutil.copyfile(artifact, destination)
-                created.append(str(destination))
-        changes = output / changes.name
-        command = ["debsign"]
-        if config.signing_key:
-            command.append(f"-k{config.signing_key}")
-        run_tool([*command, str(changes)], output)
-        run_tool(["dput", f"ppa:{config.target}", str(changes)], output)
-    except (QuicklyError, OSError) as error:
-        data["upload_state"] = "failed"
-        message = f"{error}. Inspect any artifacts in {output} before retrying."
-        if not json_enabled(args):
-            print(f"quickly: error: {message}", file=sys.stderr)
-        return complete(args, exit_code=1, message=message, created=created, data=data)
+    for index, config in enumerate(configs):
+        output = _series_output(root, config)
+        item = series_data[index]
+        try:
+            with tempfile.TemporaryDirectory() as directory:
+                artifacts, changes = build_source_package(root, project, config, Path(directory), commit)
+                if release.clean_commit(root) != commit:
+                    raise QuicklyError("HEAD changed during the build. Review the new commit and retry.")
+                output.mkdir(parents=True, exist_ok=False)
+                for artifact in artifacts:
+                    destination = output / artifact.name
+                    shutil.copyfile(artifact, destination)
+                    created.append(str(destination))
+            changes = output / changes.name
+            command = ["debsign"]
+            if config.signing_key:
+                command.append(f"-k{config.signing_key}")
+            run_tool([*command, str(changes)], output)
+            run_tool(["dput", f"ppa:{config.target}", str(changes)], output)
+            item["upload_state"] = "uploaded"
+        except (QuicklyError, OSError) as error:
+            item["upload_state"] = "failed"
+            data["upload_state"] = "failed"
+            message = f"{error}. Inspect any artifacts in {output} before retrying."
+            if not json_enabled(args):
+                print(f"quickly: error: {message}", file=sys.stderr)
+            return complete(args, exit_code=1, message=message, created=created, data=data)
     data["upload_state"] = "uploaded"
-    print(f"Uploaded source package to {config.url}. Launchpad builds it asynchronously.")
+    print(f"Uploaded source package(s) to {first.url}. Launchpad builds them asynchronously.")
     return complete(args, created=created, data=data)
 
 

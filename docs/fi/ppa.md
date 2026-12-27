@@ -36,13 +36,15 @@ version = "0.1.0-0ppa1"
 # signing-key = "YOUR_KEY_ID"
 ```
 
-`distribution` on Ubuntun sarjan koodinimi. Debian-version upstream-osan pitää
-vastata `project.version`-arvoa. Jos version jättää pois, oletus on projektin
-versio ja perässä `-0ppa1`. Kasvata Debian-revisiota, kun lähetät saman
-upstream-version uudelleen. Käytä sarjakohtaista revisiota, kun julkaiset useaan
-Ubuntu-sarjaan. Nosta upstream-versiota aina kun commitoitu lähdesisältö muuttuu,
-koska Launchpad odottaa samaa alkuperäistä tarballia tietylle upstream-versiolle.
-Pidä allekirjoitussalaisuudet projektiasetusten ulkopuolella.
+`distribution` on Ubuntun sarjan koodinimi tai pilkuilla/väleillä erotettu
+lista sarjoja. Debian-version upstream-osan pitää vastata `project.version`-arvoa.
+Jos version jättää pois, oletus on yhden sarjan tapauksessa projektin versio ja
+perässä `-0ppa1`, tai usean sarjan tapauksessa `-0ppa1~<sarja>1` per sarja.
+Kasvata Debian-revisiota, kun lähetät saman upstream-version uudelleen. Älä
+aseta eksplisiittistä `version`/`--package-version`-arvoa, kun lähetät useaan
+sarjaan yhdellä ajolla. Nosta upstream-versiota aina kun commitoitu lähdesisältö
+muuttuu, koska Launchpad odottaa samaa alkuperäistä tarballia tietylle
+upstream-versiolle. Pidä allekirjoitussalaisuudet projektiasetusten ulkopuolella.
 
 ## Esikatsele ja lähetä
 

@@ -59,7 +59,9 @@ Error messages may include details reported by external tools (for example
 - `share` returns the PPA `target`, `distribution`, `version`, `commit`,
   `ppa_url`, `output_directory`, and `upload_state`. States include
   `preview`, `uploaded`, and `failed`. Failed uploads may leave artifacts
-  listed in `created`.
+  listed in `created`. When multiple series are requested, `series`
+  contains per-series objects with `distribution`, `version`,
+  `output_directory`, and `upload_state`.
 
 The interactive `tutorial` command rejects `--json` without creating a
 project. It returns `status: "error"` and the message

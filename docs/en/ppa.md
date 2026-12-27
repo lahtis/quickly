@@ -36,14 +36,15 @@ version = "0.1.0-0ppa1"
 # signing-key = "YOUR_KEY_ID"
 ```
 
-`distribution` is the Ubuntu series codename. The upstream part of the Debian
-version must match `project.version`. If omitted, the version defaults to the
-project version followed by `-0ppa1`. Increment the Debian revision for a
-new upload of the same upstream version. Use a series-specific revision when
-publishing to multiple Ubuntu series. Bump the upstream version whenever the
-committed source content changes, since Launchpad expects the same original
-tarball for a given upstream version. Keep signing secrets outside the project
-configuration.
+`distribution` is the Ubuntu series codename, or a comma/space-separated list
+of series. The upstream part of the Debian version must match `project.version`.
+If omitted, the version defaults to the project version followed by `-0ppa1` for
+one series, or `-0ppa1~<series>1` per series for multiple series. Increment the
+Debian revision for a new upload of the same upstream version. Do not set an
+explicit `version`/`--package-version` when uploading multiple series in one
+run. Bump the upstream version whenever the committed source content changes,
+since Launchpad expects the same original tarball for a given upstream version.
+Keep signing secrets outside the project configuration.
 
 ## Preview and upload
 

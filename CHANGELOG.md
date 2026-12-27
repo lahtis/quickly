@@ -23,6 +23,8 @@ All notable changes to Quickly are recorded here.
 - Add targeted tests for package, release, and entrypoint edge paths to raise coverage.
 - Add targeted tests for share and tutorial error/edge paths to raise coverage.
 - Add targeted tests for templates, render, project, and design edge paths.
+- Allow `quickly share ppa` to target multiple Ubuntu series in one run with
+  per-series default versioning and per-series JSON output.
 - Extend JSON error contract tests for existing release tags, invalid share
   distribution/version, and invalid package entry points.
 - Lock JSON success payload fields for new/add, i18n compile, run/edit/design,

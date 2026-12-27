@@ -833,6 +833,19 @@ Completion criteria:
 
 **Status: Complete**
 
+## Phase 21: Multi-series PPA sharing
+
+**Status: Complete**
+
+Allow `quickly share ppa` to target multiple Ubuntu series in one run.
+
+Completion criteria:
+
+- `--distribution` accepts comma/space-separated series (and config `distribution` may be a string containing them).
+- For multiple series, Quickly builds/uploads one source package per series with a series-specific Debian version (default `{upstream}-0ppa1~{series}1`) unless an explicit version is given; explicit single-version override is rejected for multiple series.
+- Dry-run/JSON show all planned series.
+- Docs/changelog/tests updated.
+
 Translate the user-facing documentation into Finnish under `docs/fi/` while
 keeping English docs under `docs/en/` as the canonical source.
 

@@ -61,7 +61,9 @@ jotta virheistä olisi mahdollista toipua.
 - `share` palauttaa PPA-kentät `target`, `distribution`, `version`, `commit`,
   `ppa_url`, `output_directory` ja `upload_state`. Tilat ovat muun muassa
   `preview`, `uploaded` ja `failed`. Epäonnistuneet lähetykset voivat jättää
-  artefaktit `created`-kenttään.
+  artefaktit `created`-kenttään. Kun pyydetään useita sarjoja, `series` sisältää
+  sarjakohtaiset oliot kentillä `distribution`, `version`, `output_directory` ja
+  `upload_state`.
 
 Vuorovaikutteinen `tutorial`-komento hylkää `--json`-valitsimen luomatta
 projektia. Se palauttaa `status: "error"` ja viestin
