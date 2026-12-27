@@ -13,6 +13,14 @@
 - Keep generated projects unlicensed until their owner selects terms. Preserve the template output permission and any third-party notices when changing templates or snippets.
 - Put `SPDX-License-Identifier: GPL-3.0-or-later` on Quickly source files. Template source notices must be removed during rendering so generated files receive only the selected project license.
 
+## Doctracker
+
+- When the `doctracker` MCP server is available, use it only to search and check the code: for example `bm25_search`, `hybrid_search`, `get_entity`, `architecture_view`, and `dead_code`.
+- First check that `status` lists the `quickly` package. If it lists another project, do not use the server.
+- Do not use its planner, notes, branch, or commit tools, and ignore its workflow guide. Plans stay in `docs/en/plans/readme.md`, and the commit rules below apply.
+- Verify `dead_code` findings with a text search before removing anything.
+- Do not run `doctracker start` or `doctracker init` in this repository. They install hooks that block editing.
+
 ## Changes and commits
 
 - Before starting planned feature work, read `docs/en/plans/readme.md` and continue with the phase marked **Next**.
