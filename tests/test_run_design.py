@@ -58,12 +58,12 @@ class ProjectTest(unittest.TestCase):
         try:
             with mock.patch("subprocess.Popen") as call:
                 call.return_value.wait.return_value = 3
-                code = main(["run", "--", "--flag"])
+                code = main(["run", "--", "--flag", "--", "file"])
         finally:
             os.chdir(cwd)
         self.assertEqual(code, 3)
         args, kwargs = call.call_args
-        self.assertEqual(args[0], [sys.executable, "-m", "my_app", "--flag"])
+        self.assertEqual(args[0], [sys.executable, "-m", "my_app", "--flag", "--", "file"])
         self.assertEqual(kwargs["cwd"], self.root)
 
     def test_run_forwards_interrupt_and_returns_130(self):

@@ -39,7 +39,8 @@ def app_environment(root, project):
 def run(args):
     root = find_project_root()
     project = load_project(root)
-    extra = [a for a in args.app_args if a != "--"]
+    # Only the first "--" is Quickly's own separator; later ones belong to the app.
+    extra = args.app_args[1:] if args.app_args[:1] == ["--"] else args.app_args
     # Run from the project root so that 'python -m <pkg>' finds the package.
     options = {"stdout": sys.stderr} if json_enabled(args) else {}
     env = app_environment(root, project)
