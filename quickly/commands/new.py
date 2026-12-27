@@ -7,7 +7,7 @@ from pathlib import Path
 
 from ..errors import QuicklyError
 from ..project import write_creation_metadata
-from ..render import NAME_PATTERN, check_metadata, check_project_name, copy_tree, make_variables  # noqa: F401
+from ..render import NAME_PATTERN, check_app_id, check_metadata, check_project_name, copy_tree, make_variables  # noqa: F401
 from ..results import complete
 from ..templates import discover_templates, resolve_template
 from .license import LICENSE_FILES, holder_hint, license_text, mark_generated_files, set_project_license
@@ -30,6 +30,8 @@ def register(subparsers):
     )
     parser.add_argument("--author", default="", help="project author name")
     parser.add_argument("--website", default="", help="project website URL")
+    parser.add_argument("--app-id", default="",
+                        help="application ID, e.g. com.example.MyApp (default: org.example.<Name>)")
     parser.add_argument("--description", default="", help="short project description")
     parser.set_defaults(func=run)
 
@@ -39,11 +41,13 @@ def available_templates():
 
 
 def create_project(template, name, parent_dir, use_git=True, license_identifier=None, *,
-                   author="", website="", description=""):
+                   author="", website="", description="", app_id=""):
     """Create the project and return its path."""
     check_project_name(name)
     for value, what in ((author, "author"), (website, "website"), (description, "description")):
         check_metadata(value, what)
+    if app_id:
+        check_app_id(app_id)
     if license_identifier is not None:
         license_text(license_identifier)  # Validate before creating any files.
 
@@ -66,6 +70,8 @@ def create_project(template, name, parent_dir, use_git=True, license_identifier=
         variables["author"] = author
     if website:
         variables["website"] = website
+    if app_id:
+        variables["app_id"] = app_id
     files = copy_tree(template_dir, project_dir, variables)
     write_creation_metadata(project_dir)
     # store metadata values rendered into quickly.json (already rendered) - ensure they exist
@@ -74,6 +80,7 @@ def create_project(template, name, parent_dir, use_git=True, license_identifier=
     meta_path = project_dir / PROJECT_FILE
     if meta_path.is_file():
         meta = _json.loads(meta_path.read_text(encoding="utf-8"))
+        meta.setdefault("app_id", variables["app_id"])
         meta.setdefault("author", variables["author"])
         meta.setdefault("website", variables["website"])
         meta.setdefault("description", variables["description"])
@@ -111,6 +118,7 @@ def run(args):
         author=getattr(args, "author", ""),
         website=getattr(args, "website", ""),
         description=getattr(args, "description", ""),
+        app_id=getattr(args, "app_id", ""),
     )
     print(f"Created {project_dir}")
     print("Next steps:")

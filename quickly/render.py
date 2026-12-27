@@ -19,6 +19,9 @@ from .errors import QuicklyError
 # Names: lowercase letters, digits, "-" and "_", starting with a letter.
 NAME_PATTERN = re.compile(r"^[a-z][a-z0-9_-]*$")
 
+# At least two dot-separated parts, none starting with a digit.
+APP_ID_PATTERN = re.compile(r"[A-Za-z_-][A-Za-z0-9_-]*(\.[A-Za-z_-][A-Za-z0-9_-]*)+")
+
 # Modules outside the standard library that generated applications import.
 RESERVED_PACKAGES = {"gi"}
 
@@ -63,6 +66,15 @@ def check_metadata(value, what):
     """Reject characters that cannot be stored in the generated source files."""
     if any(unicodedata.category(character) in ("Cc", "Cs") for character in value):
         raise QuicklyError(f"invalid {what}: use a single line without control characters")
+
+
+def check_app_id(app_id):
+    """Apply the application ID rules of GLib and D-Bus."""
+    if len(app_id) > 255 or not APP_ID_PATTERN.fullmatch(app_id):
+        raise QuicklyError(
+            f"invalid application ID '{app_id}': use a reversed domain name such as "
+            "com.example.MyApp, with letters, digits, '-' and '_'"
+        )
 
 
 def make_variables(name):

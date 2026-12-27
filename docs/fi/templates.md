@@ -69,7 +69,7 @@ generoiduille tiedostoille ja törmäyksille, kun lisäät ominaisuuden.
 ## Projektin metatiedot
 
 `quickly.json` tallentaa valitun mallipohjan, projektin nimen, Python-paketin
-nimen ja valitun lisenssitunnisteen, jos sellainen on. Uudet projektit tallentavat
+nimen, sovelluksen tunnuksen ja valitun lisenssitunnisteen, jos sellainen on. Uudet projektit tallentavat
 myös generaattorin, skeeman ja mallipohjan versiot. Katso
 [Versiot ja projektien yhteensopivuus](compatibility.md).
 Projektin oman Python-paketin versio määritellään sen `pyproject.toml`-tiedostossa;

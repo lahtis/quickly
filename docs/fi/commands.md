@@ -18,7 +18,7 @@ Katso [tutoriaaliohje](tutorial.md) navigoinnista ja tallennusvaihtoehdoista.
 
 ```sh
 quickly new ubuntu-application my-app [--dir POLKU] [--no-git] [--license SPDX]
-    [--author NIMI] [--website URL] [--description TEKSTI]
+    [--author NIMI] [--website URL] [--description TEKSTI] [--app-id TUNNUS]
 ```
 
 Projektin nimen täytyy alkaa pienellä kirjaimella ja sisältää pieniä kirjaimia,
@@ -35,6 +35,9 @@ Käytä `--license none` tehdäksesi valinnan eksplisiittiseksi.
 `quickly.json` ja näytetään Tietoja-ikkunassa. Kuvaus on myös paketin lyhyt
 kuvaus `pyproject.toml`-tiedostossa. Jokaisen on oltava yksirivinen;
 lainausmerkit ja muut erikoismerkit suojataan generoiduissa tiedostoissa.
+`--app-id` asettaa sovelluksen tunnuksen, esimerkiksi `com.example.MyApp`. Käytä
+hallitsemaasi verkkotunnusta. Oletus `org.example.<Nimi>` on vain paikkamerkki;
+valitse oma tunnus ennen sovelluksen julkaisua.
 Katso [Git-ohje](git.md) alustusvirheistä ja ensimmäisestä commitista.
 
 ## Työskentele projektissa

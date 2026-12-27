@@ -12,6 +12,8 @@ from unittest.mock import patch
 from quickly.cli import main
 from quickly.commands.new import create_project, make_variables
 from quickly.errors import QuicklyError
+from quickly.project import load_project
+from quickly.snippets_core import add_piece
 
 
 class MakeVariablesTest(unittest.TestCase):
@@ -75,6 +77,20 @@ class CreateProjectTest(unittest.TestCase):
         status = subprocess.run(["git", "status", "--porcelain", "-uall"], cwd=project,
                                 capture_output=True, text=True, check=True).stdout
         self.assertEqual([line for line in status.splitlines() if ".env" in line], ["?? .env.example"])
+
+    def test_application_id(self):
+        project = create_project("ubuntu-application", "my-app", self.tmp, use_git=False, app_id="fi.example.Notes")
+        package = project / "src" / "my_app"
+        self.assertIn('application_id="fi.example.Notes"', (package / "app.py").read_text())
+        self.assertEqual(load_project(project)["app_id"], "fi.example.Notes")
+        for name in ("about.py", "ui/about.ui"):
+            (package / name).unlink()
+        add_piece(project, load_project(project), "about")
+        self.assertIn(">fi.example.Notes<", (package / "ui/about.ui").read_text())
+        for bad in ("notes", "fi..Notes", "fi.1example.Notes", "fi.example.No tes", ".fi.Notes", "a." + "b" * 255):
+            with self.subTest(bad), self.assertRaisesRegex(QuicklyError, "invalid application ID"):
+                create_project("ubuntu-application", "other-app", self.tmp, use_git=False, app_id=bad)
+        self.assertFalse((Path(self.tmp) / "other-app").exists())
 
     def test_unusable_project_names_are_rejected_before_creation(self):
         for name, reason in (("a", "two characters"), ("class", "reserved word"), ("signal", "hide a Python module"),

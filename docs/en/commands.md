@@ -18,7 +18,7 @@ See the [tutorial guide](tutorial.md) for navigation and storage options.
 
 ```sh
 quickly new ubuntu-application my-app [--dir PATH] [--no-git] [--license SPDX]
-    [--author NAME] [--website URL] [--description TEXT]
+    [--author NAME] [--website URL] [--description TEXT] [--app-id ID]
 ```
 
 The project name must start with a lowercase letter and contain lowercase
@@ -35,6 +35,9 @@ that choice explicit.
 shown in the About dialog. The description is also the short package description
 in `pyproject.toml`. Each must be a single line; quotes and other special
 characters are escaped in the generated files.
+`--app-id` sets the application ID, for example `com.example.MyApp`. Use a domain
+you control. The default, `org.example.<Name>`, is only a placeholder; choose your
+own ID before publishing the application.
 See the [Git guide](git.md) for initialization errors and the first commit.
 
 ## Work with a project

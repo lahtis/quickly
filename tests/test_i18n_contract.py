@@ -19,7 +19,7 @@ class GeneratedI18nContractTest(unittest.TestCase):
         self.assertEqual(
             set(data),
             {"template", "template_version", "name", "pkg", "schema_version", "generator_version",
-             "author", "website", "description"},
+             "app_id", "author", "website", "description"},
         )
         self.assertEqual(data["template"], "ubuntu-application")
         self.assertEqual(data["name"], "my-app")
