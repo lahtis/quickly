@@ -16,6 +16,7 @@ All notable changes to Quickly are recorded here.
   the built-in About dialog in generated `ubuntu-application` projects.
 - Return a structured JSON error (exit code 130) when a `--json` command is
   interrupted.
+- Avoid duplicate stderr error output when a `--json` share upload fails.
 
 ## [0.3.0] - 2026-12-25
 

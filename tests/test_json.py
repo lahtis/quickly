@@ -118,6 +118,23 @@ class JsonCliTest(unittest.TestCase):
         self.assertEqual(result["next_steps"], [])
         self.assertEqual(result["data"], {})
 
+    def test_command_errors_return_structured_json(self):
+        self.create()
+        process, result = self.cli("save", "msg", "--json", cwd=self.root)
+        self.assertNotEqual(process.returncode, 0)
+        self.assertIn("Git repository", result["message"])
+
+        process, result = self.cli("i18n", "compile", "--json", cwd=self.parent)
+        self.assertNotEqual(process.returncode, 0)
+        self.assertIn("no quickly.json", result["message"])
+
+        (self.root / "po" / "LINGUAS").write_text("en\n")
+        (self.root / "po" / "en.po").write_text("")
+        env = dict(self.env, PATH="/nonexistent")
+        process, result = self.cli("i18n", "compile", "--json", cwd=self.root, env=env)
+        self.assertNotEqual(process.returncode, 0)
+        self.assertIn("msgfmt not found", result["message"])
+
     @unittest.skipUnless(shutil.which("git") and shutil.which("dpkg-deb"), "git and dpkg-deb required")
     def test_package_and_release_preview(self):
         self.create()

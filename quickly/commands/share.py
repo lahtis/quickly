@@ -264,7 +264,8 @@ def share_ppa(args):
     except (QuicklyError, OSError) as error:
         data["upload_state"] = "failed"
         message = f"{error}. Inspect any artifacts in {output} before retrying."
-        print(f"quickly: error: {message}", file=sys.stderr)
+        if not json_enabled(args):
+            print(f"quickly: error: {message}", file=sys.stderr)
         return complete(args, exit_code=1, message=message, created=created, data=data)
     data["upload_state"] = "uploaded"
     print(f"Uploaded source package to {config.url}. Launchpad builds it asynchronously.")
