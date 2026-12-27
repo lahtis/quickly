@@ -27,6 +27,8 @@ All notable changes to Quickly are recorded here.
 - Document that metadata-reading commands do not migrate legacy `quickly.json`
   files.
 - Lock run-success and missing-editor JSON contract paths.
+- Add layout resolution regression test for src-layout and legacy flat-layout
+  projects.
 
 ### Fixed
 

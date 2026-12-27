@@ -56,6 +56,21 @@ class ProjectVersionTest(unittest.TestCase):
         self.assertTrue((self.root / "legacy_app/settings_window.py").is_file())
         self.assertEqual(self.metadata.read_bytes(), fixture.read_bytes())
 
+    def test_source_root_resolves_src_and_legacy_layouts(self):
+        from quickly.project import source_root, package_dir
+        # default src-layout project
+        self.assertEqual(source_root(self.root, self.project_data()), self.root / "src")
+        self.assertEqual(package_dir(self.root, self.project_data()), self.root / "src" / "my_app")
+        # legacy flat layout
+        (self.root / "src" / "my_app").rename(self.root / "legacy_app")
+        (self.root / "src").rmdir()
+        legacy = {"pkg": "legacy_app"}
+        self.assertEqual(source_root(self.root, legacy), self.root)
+        self.assertEqual(package_dir(self.root, legacy), self.root / "legacy_app")
+
+    def project_data(self):
+        return json.loads((self.metadata).read_text(encoding="utf-8"))
+
     def test_legacy_flat_layout_license_json_does_not_migrate_metadata(self):
         fixture = Path(__file__).parent / "fixtures/legacy-project/quickly.json"
         self.metadata.write_bytes(fixture.read_bytes())
