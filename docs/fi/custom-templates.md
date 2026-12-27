@@ -80,6 +80,10 @@ kirjoittaaksesi kirjaimellisen dollarimerkin. Tuntemattomat sijoitukset jätetä
 ennalleen. Polut käyttävät `{{pkg}}`-muotoa ja samoja muuttujanimiä kaksoisaaltosulkeissa.
 Binääritiedostot kopioidaan muuttamatta.
 
+Arvot suojataan tiedostotyypin mukaan. Sijoita ne lainausmerkkeihin `.py`-,
+`.json`- ja `.toml`-tiedostoissa sekä teksti- tai attribuuttiarvoihin `.ui`-,
+`.xml`- ja `.svg`-tiedostoissa. Muut tekstitiedostot saavat arvot sellaisinaan.
+
 Jokainen snippet-hakemisto on ominaisuuden nimi. Aja
 `quickly add OMINAISUUS NIMI` projektin sisällä. Snippetit saavat myös muuttujat
 `$item`, `$item_class` ja `$item_title` sekä niiden polkuvastineet.

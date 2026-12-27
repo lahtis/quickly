@@ -18,6 +18,7 @@ See the [tutorial guide](tutorial.md) for navigation and storage options.
 
 ```sh
 quickly new ubuntu-application my-app [--dir PATH] [--no-git] [--license SPDX]
+    [--author NAME] [--website URL] [--description TEXT]
 ```
 
 The project name must start with a lowercase letter and contain lowercase
@@ -28,6 +29,9 @@ If initialization fails after generation, the project files remain on disk.
 Use `git init` in the project directory to retry. `--license` selects a supported SPDX license ID.
 Without it, the project has no license selected. Use `--license none` to make
 that choice explicit.
+`--author`, `--website`, and `--description` are stored in `quickly.json` and
+shown in the About dialog. Each must be a single line; quotes and other special
+characters are escaped in the generated files.
 See the [Git guide](git.md) for initialization errors and the first commit.
 
 ## Work with a project

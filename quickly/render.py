@@ -4,10 +4,13 @@
 Used by 'quickly new' (whole project) and 'quickly add' (single pieces).
 """
 
+import json
 import re
 import shutil
+import unicodedata
 from pathlib import Path
 from string import Template
+from xml.sax.saxutils import escape
 
 from .errors import QuicklyError
 
@@ -34,6 +37,12 @@ def check_name(name, what="name"):
             f"invalid {what} '{name}': use lowercase letters, digits, '-' and '_', "
             "starting with a letter"
         )
+
+
+def check_metadata(value, what):
+    """Reject characters that cannot be stored in the generated source files."""
+    if any(unicodedata.category(character) in ("Cc", "Cs") for character in value):
+        raise QuicklyError(f"invalid {what}: use a single line without control characters")
 
 
 def make_variables(name):
@@ -66,6 +75,17 @@ def substitute_path(path, variables):
     return Path(text)
 
 
+def escape_value(value, suffix):
+    """Escape a value for the quoted strings or markup of the target file type."""
+    if suffix in (".py", ".json", ".toml"):
+        # Python and TOML basic strings accept the escapes that JSON uses.
+        value = json.dumps(value, ensure_ascii=False)[1:-1]
+        return value.replace("'", "\\'") if suffix == ".py" else value
+    if suffix in (".ui", ".xml", ".svg"):
+        return escape(value, {'"': "&quot;", "'": "&apos;"})
+    return value
+
+
 def render_file(source, target, variables):
     """Copy one file, replacing $name-style placeholders in text files."""
     try:
@@ -73,6 +93,7 @@ def render_file(source, target, variables):
     except UnicodeDecodeError:
         shutil.copyfile(source, target)  # binary file (e.g. an icon): copy as is
         return
+    variables = {key: escape_value(value, target.suffix) for key, value in variables.items()}
     # safe_substitute leaves unknown $words alone instead of failing.
     target.write_text(
         Template(remove_template_notice(text)).safe_substitute(variables), encoding="utf-8"

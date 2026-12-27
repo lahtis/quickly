@@ -18,6 +18,7 @@ Katso [tutoriaaliohje](tutorial.md) navigoinnista ja tallennusvaihtoehdoista.
 
 ```sh
 quickly new ubuntu-application my-app [--dir POLKU] [--no-git] [--license SPDX]
+    [--author NIMI] [--website URL] [--description TEKSTI]
 ```
 
 Projektin nimen täytyy alkaa pienellä kirjaimella ja sisältää pieniä kirjaimia,
@@ -28,6 +29,9 @@ alustus epäonnistuu generoinnin jälkeen, projektitiedostot jäävät levylle.
 Aja `git init` projektihakemistossa yrittääksesi uudelleen. `--license` valitsee
 tuetun SPDX-lisenssitunnisteen. Ilman sitä projektille ei valita lisenssiä.
 Käytä `--license none` tehdäksesi valinnan eksplisiittiseksi.
+`--author`, `--website` ja `--description` tallennetaan tiedostoon
+`quickly.json` ja näytetään Tietoja-ikkunassa. Jokaisen on oltava yksirivinen;
+lainausmerkit ja muut erikoismerkit suojataan generoiduissa tiedostoissa.
 Katso [Git-ohje](git.md) alustusvirheistä ja ensimmäisestä commitista.
 
 ## Työskentele projektissa

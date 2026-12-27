@@ -79,6 +79,10 @@ a literal dollar sign. Unknown substitutions are left unchanged. Paths use
 `{{pkg}}` and the same variable names in double braces. Binary files are
 copied unchanged.
 
+Values are escaped for the file type. Put them inside quoted strings in `.py`,
+`.json`, and `.toml` files, and in text or attribute values in `.ui`, `.xml`, and
+`.svg` files. Other text files receive the values as they are.
+
 Each snippet directory is a feature name. Run
 `quickly add FEATURE NAME` inside the project. Snippets also receive
 `$item`, `$item_class` and `$item_title` and their path equivalents.

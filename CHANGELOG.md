@@ -19,6 +19,9 @@ All notable changes to Quickly are recorded here.
   source file paths.
 - Bind the gettext domain for GtkBuilder so translated `.ui` strings appear in
   source runs of newly generated projects.
+- Escape project metadata in generated Python, JSON, TOML, and XML files so quotes
+  and `&` in `--author`, `--website`, or `--description` no longer break projects,
+  and reject control characters before creating files.
 
 ## 1.0.1 - 2026-12-27
 

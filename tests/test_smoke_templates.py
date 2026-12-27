@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+import ast
 import json
 import py_compile
 import tempfile
@@ -74,6 +75,41 @@ class TemplateSmokeTest(unittest.TestCase):
             meta = json.loads((root / "quickly.json").read_text(encoding="utf-8"))
             self.assertEqual(meta["name"], "smoke-app")
             self.assertEqual(meta["pkg"], "smoke_app")
+
+    def test_special_characters_in_metadata(self):
+        metadata = {
+            "author": "Matti \"Masa\" O'Neil \\ Åke",
+            "website": "https://example.com/?a=1&b='2'",
+            "description": "Notes & <lists> \"quoted\" $name",
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            root = create_project("ubuntu-application", "smoke-app", tmp, use_git=False, **metadata)
+            project = load_project(root)
+            for key, value in metadata.items():
+                self.assertEqual(project[key], value)
+            package = root / "src" / "smoke_app"
+
+            def check_about():
+                tree = ast.parse((package / "about.py").read_text(encoding="utf-8"))
+                strings = {node.value for node in ast.walk(tree)
+                           if isinstance(node, ast.Constant) and isinstance(node.value, str)}
+                self.assertIn(metadata["author"], strings)
+                self.assertIn(metadata["website"], strings)
+                comments = ET.parse(package / "ui" / "about.ui").find(".//property[@name='comments']")
+                self.assertEqual(comments.text, metadata["description"])
+
+            check_about()
+            (package / "about.py").unlink()
+            (package / "ui" / "about.ui").unlink()
+            add_piece(root, project, "about")
+            check_about()
+
+    def test_control_characters_in_metadata_are_rejected_before_creation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for field in ("author", "website", "description"):
+                with self.subTest(field), self.assertRaisesRegex(QuicklyError, f"invalid {field}"):
+                    create_project("ubuntu-application", "smoke-app", tmp, use_git=False, **{field: "a\nb"})
+            self.assertFalse((Path(tmp) / "smoke-app").exists())
 
     def test_ubuntu_application_template_no_overwrite(self):
         with tempfile.TemporaryDirectory() as tmp:
