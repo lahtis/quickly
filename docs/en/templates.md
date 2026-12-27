@@ -74,6 +74,16 @@ python3 -m unittest discover -s tests
 This creates `tests/test_app.py`. It checks that every UI file is valid and that every
 module can be imported. The import check is skipped when GTK 4 is not installed.
 
+## Open links
+
+```sh
+quickly add open-link
+```
+
+This creates `links.py`. `open_link(uri, parent=window)` opens `http`, `https`, and
+`mailto` links in the user's default application and returns whether that worked.
+Other link types raise `ValueError`, so a link from outside cannot open local files.
+
 ## Rules for additions
 
 Additions use the project's selected license, if any. Existing files are

@@ -75,6 +75,17 @@ Tämä luo tiedoston `tests/test_app.py`. Se tarkistaa, että jokainen UI-tiedos
 kelvollinen ja että jokaisen moduulin voi tuoda. Tuontitarkistus ohitetaan, jos GTK 4
 ei ole asennettuna.
 
+## Avaa linkkejä
+
+```sh
+quickly add open-link
+```
+
+Tämä luo tiedoston `links.py`. `open_link(uri, parent=window)` avaa `http`-, `https`- ja
+`mailto`-linkit käyttäjän oletussovelluksessa ja palauttaa, onnistuiko avaaminen. Muut
+linkkityypit nostavat `ValueError`-virheen, joten ulkoa tullut linkki ei voi avata
+paikallisia tiedostoja.
+
 ## Lisäysten säännöt
 
 Lisäykset käyttävät projektin valittua lisenssiä, jos sellainen on. Olemassa

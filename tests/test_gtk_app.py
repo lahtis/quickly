@@ -74,6 +74,7 @@ if sys.orig_argv[1:3] == ["-m", "gtk_demo"]:
 
 SNIPPETS = [
     ("preferences", None),
+    ("open-link", None),
 ]
 SNIPPET_CHECKS = '''
 import gi
@@ -100,6 +101,25 @@ settings.settings_file().parent.rmdir()
 settings.settings_file().parent.write_text("in the way")
 window.dark_switch.set_active(False)
 assert window.error_label.get_visible()
+
+# open-link: the platform handler is replaced, so no browser starts.
+from unittest import mock
+from gi.repository import Gio, GLib
+from gtk_demo.links import open_link
+with mock.patch.object(Gio.AppInfo, "launch_default_for_uri", return_value=True) as launch:
+    assert open_link("https://example.com", parent=window)
+    assert launch.call_args.args[0] == "https://example.com" and launch.call_args.args[1] is not None
+    assert open_link("mailto:me@example.com")
+    launch.side_effect = GLib.Error("no handler")
+    assert open_link("https://example.com") is False
+    launch.reset_mock()
+    for bad in ("file:///etc/passwd", "example.com", ""):
+        try:
+            open_link(bad)
+        except ValueError:
+            continue
+        raise AssertionError(bad)
+    launch.assert_not_called()
 
 print("done")
 '''

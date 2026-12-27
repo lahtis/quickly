@@ -1,0 +1,13 @@
+{
+  "name": "open-link",
+  "version": 1,
+  "description": "Add a helper that opens web and email links.",
+  "requires_item": false,
+  "usage": [
+    "from .links import open_link",
+    "open_link(\"https://example.com\", parent=self)"
+  ],
+  "post_notes": [
+    "open_link returns False when no application could open the link."
+  ]
+}

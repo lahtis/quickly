@@ -23,6 +23,7 @@ All notable changes to Quickly are recorded here.
 - Add the `preferences` snippet: a settings window whose choices are saved as JSON in the
   user's configuration directory.
 - Add the `test` snippet: a first `tests/test_app.py` that checks UI files and imports.
+- Add the `open-link` snippet: a helper that opens web and email links.
 
 ### Fixed
 
