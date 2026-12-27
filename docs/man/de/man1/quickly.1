@@ -23,10 +23,16 @@ Projekt erstellen. Verwenden Sie
 .B \-\-dir VERZ
 für das übergeordnete Verzeichnis,
 .B \-\-no\-git
-zum Überspringen der Git-Initialisierung oder
+zum Überspringen der Git-Initialisierung,
+.B \-\-app\-id ID
+zum Festlegen der Anwendungs-ID oder
 .B \-\-license ID
-zum Auswählen einer Lizenz. Standard ist keine Lizenz. Die mitgelieferte Vorlage ist
-.BR ubuntu-application .
+zum Auswählen einer Lizenz. Standard ist keine Lizenz. Die mitgelieferten Vorlagen sind
+.B ubuntu-application
+(GTK 4),
+.B ubuntu-cli
+(Befehlszeile) und
+.BR python-library .
 .TP
 .B tutorial
 Interaktives Tutorial starten. Optionen sind
@@ -49,9 +55,20 @@ Projektquelldateien mit dem in
 .BR EDITOR
 konfigurierten Editor öffnen.
 .TP
-.B add KIND [NAME]
-Funktion aus der Projektvorlage hinzufügen. Die mitgelieferte Vorlage unterstützt
-.B add window NAME
+.B add [\-\-list] [\-\-dry\-run] [KIND] [NAME]
+Funktion aus der Projektvorlage hinzufügen oder verfügbare Snippets auflisten.
+.B \-\-dry\-run
+zeigt die Änderungen, ohne Dateien zu schreiben.
+.B add KIND \-\-help
+zeigt die Dateien und die Verwendung einer Funktion.
+Die mitgelieferten Vorlagen unterstützen
+.BR "add window NAME" ,
+.BR "add dialog NAME" ,
+.BR "add module NAME" ,
+.BR "add command NAME" ,
+.BR "add preferences" ,
+.BR "add open\-link" ,
+.B add test
 und
 .BR "add about" .
 Neue ubuntu-application-Projekte enthalten bereits einen Info-Dialog;
@@ -60,6 +77,15 @@ ist hauptsächlich für ältere Projekte ohne diesen Dialog.
 .TP
 .B snippet list
 Listet verfügbare Snippets für die aktuelle Projektvorlage auf.
+.TP
+.B upgrade [\-\-dry\-run] [\-\-diff] [\-\-yes] [\-\-merge]
+Spätere Änderungen der Vorlage in das Projekt übernehmen und eigene Änderungen beibehalten. Das Projekt muss in Git liegen und darf keine nicht committeten Änderungen enthalten.
+.B \-\-dry\-run
+zeigt den Plan,
+.B \-\-diff
+die geänderten Zeilen und
+.B \-\-merge
+schreibt auch Dateien mit Konflikten.
 .TP
 .B license ID
 Projektlizenz mit einer Kennung wie MIT festlegen.

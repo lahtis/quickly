@@ -23,10 +23,16 @@ Créer un projet. Utilisez
 .B \-\-dir REP
 pour choisir le répertoire parent,
 .B \-\-no\-git
-pour ignorer l'initialisation Git, ou
+pour ignorer l'initialisation Git,
+.B \-\-app\-id ID
+pour choisir l'identifiant de l'application, ou
 .B \-\-license ID
-pour choisir une licence. Par défaut, aucune licence. Le modèle fourni est
-.BR ubuntu-application .
+pour choisir une licence. Par défaut, aucune licence. Les modèles fournis sont
+.B ubuntu-application
+(GTK 4),
+.B ubuntu-cli
+(ligne de commande) et
+.BR python-library .
 .TP
 .B tutorial
 Démarrer un tutoriel interactif guidé. Les options incluent
@@ -48,9 +54,20 @@ Ouvrir le projet dans Cambalache.
 Ouvrir les fichiers source du projet avec l'éditeur configuré par
 .BR EDITOR .
 .TP
-.B add KIND [NAME]
-Ajouter une fonctionnalité depuis le modèle du projet. Le modèle fourni prend en charge
-.B add window NOM
+.B add [\-\-list] [\-\-dry\-run] [KIND] [NAME]
+Ajouter une fonctionnalité depuis le modèle du projet ou lister les snippets disponibles.
+.B \-\-dry\-run
+affiche les modifications sans écrire de fichiers.
+.B add KIND \-\-help
+affiche les fichiers et l'utilisation d'une fonctionnalité.
+Les modèles fournis prennent en charge
+.BR "add window NOM" ,
+.BR "add dialog NOM" ,
+.BR "add module NOM" ,
+.BR "add command NOM" ,
+.BR "add preferences" ,
+.BR "add open\-link" ,
+.B add test
 et
 .BR "add about" .
 Les nouveaux projets ubuntu-application incluent déjà une boîte de dialogue À propos ;
@@ -59,6 +76,15 @@ sert principalement aux anciens projets qui n'en ont pas.
 .TP
 .B snippet list
 Liste les snippets disponibles pour le modèle du projet actuel.
+.TP
+.B upgrade [\-\-dry\-run] [\-\-diff] [\-\-yes] [\-\-merge]
+Intégrer au projet les modifications ultérieures du modèle en conservant celles de l'utilisateur. Le projet doit être dans Git, sans modifications non validées.
+.B \-\-dry\-run
+affiche le plan,
+.B \-\-diff
+les lignes modifiées et
+.B \-\-merge
+écrit aussi les fichiers en conflit.
 .TP
 .B license ID
 Définir la licence du projet avec un identifiant comme MIT.

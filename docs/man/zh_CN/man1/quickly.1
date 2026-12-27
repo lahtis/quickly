@@ -23,10 +23,16 @@ Quickly 从模板创建项目，并提供用于编辑、运行、打包和发布
 .B \-\-dir 目录
 选择父目录，
 .B \-\-no\-git
-跳过 Git 初始化，或
+跳过 Git 初始化，
+.B \-\-app\-id ID
+选择应用程序 ID，或
 .B \-\-license ID
 选择许可证。默认不选择许可证。内置模板为
-.BR ubuntu-application 。
+.B ubuntu-application
+（GTK 4）、
+.B ubuntu-cli
+（命令行）和
+.BR python-library 。
 .TP
 .B tutorial
 启动交互式引导教程。选项包括
@@ -49,9 +55,20 @@ Quickly 从模板创建项目，并提供用于编辑、运行、打包和发布
 .BR EDITOR
 中配置的编辑器打开项目源文件。
 .TP
-.B add KIND [NAME]
-从项目模板添加功能。内置模板支持
-.B add window 名称
+.B add [\-\-list] [\-\-dry\-run] [KIND] [NAME]
+从项目模板添加功能，或列出可用的代码片段。
+.B \-\-dry\-run
+显示更改而不写入文件。
+.B add KIND \-\-help
+显示功能的文件和用法。
+内置模板支持
+.BR "add window 名称" 、
+.BR "add dialog 名称" 、
+.BR "add module 名称" 、
+.BR "add command 名称" 、
+.BR "add preferences" 、
+.BR "add open\-link" 、
+.B add test
 和
 .BR "add about" 。
 新的 ubuntu-application 项目已默认包含“关于”对话框；
@@ -60,6 +77,15 @@ Quickly 从模板创建项目，并提供用于编辑、运行、打包和发布
 .TP
 .B snippet list
 列出当前项目模板可用的代码片段。
+.TP
+.B upgrade [\-\-dry\-run] [\-\-diff] [\-\-yes] [\-\-merge]
+将模板的后续更改引入项目，并保留用户的更改。项目必须位于 Git 中，且没有未提交的更改。
+.B \-\-dry\-run
+显示计划，
+.B \-\-diff
+显示更改的行，
+.B \-\-merge
+还会写入有冲突的文件。
 .TP
 .B license ID
 使用 MIT 等标识符设置项目许可证。

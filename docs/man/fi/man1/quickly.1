@@ -25,10 +25,16 @@ Luo projekti. Käytä valitsinta
 .B \-\-dir HAK
 valitaksesi ylähakemiston,
 .B \-\-no\-git
-ohittaaksesi Git-alustuksen, tai
+ohittaaksesi Git-alustuksen,
+.B \-\-app\-id ID
+valitaksesi sovelluksen tunnisteen, tai
 .B \-\-license ID
-valitaksesi lisenssin. Oletus on ei lisenssiä. Mukana tuleva mallipohja on
-.BR ubuntu-application .
+valitaksesi lisenssin. Oletuksena lisenssiä ei ole. Mukana tulevat mallipohjat ovat
+.B ubuntu-application
+(GTK 4),
+.B ubuntu-cli
+(komentorivi) ja
+.BR python-library .
 .TP
 .B tutorial
 Käynnistä vuorovaikutteinen opastettu tutoriaali. Valitsimia ovat
@@ -48,13 +54,23 @@ Avaa projekti Cambalachessa.
 .TP
 .B edit
 Avaa projektin lähdetiedostot
-.BR EDITOR
--ympäristömuuttujassa määritetyllä editorilla.
+.BR EDITOR \-ympäristömuuttujassa
+määritetyllä editorilla.
 .TP
-.B add [\-\-list] [TYYPPI] [NIMI]
+.B add [\-\-list] [\-\-dry\-run] [TYYPPI] [NIMI]
 Lisää ominaisuus projektin mallipohjasta tai listaa saatavilla olevat snippetit.
-Mukana tuleva mallipohja tukee komentoja
-.B add window NIMI
+.B \-\-dry\-run
+näyttää muutokset kirjoittamatta tiedostoja.
+.B add TYYPPI \-\-help
+näyttää ominaisuuden tiedostot ja käytön.
+Mukana tulevat mallipohjat tukevat komentoja
+.BR "add window NIMI" ,
+.BR "add dialog NIMI" ,
+.BR "add module NIMI" ,
+.BR "add command NIMI" ,
+.BR "add preferences" ,
+.BR "add open\-link" ,
+.B add test
 ja
 .BR "add about" .
 Uusissa ubuntu-application-projekteissa About-ikkuna on jo mukana;
@@ -63,6 +79,16 @@ on pääasiassa vanhemmille projekteille, joissa sitä ei ole.
 .TP
 .B snippet list
 Listaa nykyisen projektin mallipohjan saatavilla olevat snippetit.
+.TP
+.B upgrade [\-\-dry\-run] [\-\-diff] [\-\-yes] [\-\-merge]
+Tuo mallipohjan myöhemmät muutokset projektiin ja säilytä käyttäjän omat muutokset.
+Projektin pitää olla Gitissä ilman tallentamattomia muutoksia.
+.B \-\-dry\-run
+näyttää suunnitelman,
+.B \-\-diff
+muuttuneet rivit ja
+.B \-\-merge
+kirjoittaa myös tiedostot, joissa on ristiriitoja.
 .TP
 .B license ID
 Aseta projektin lisenssi tunnisteella, kuten MIT.
@@ -92,8 +118,8 @@ Jakelu voi olla yksi tai useampi pilkuilla erotettu Ubuntu-sarja. Katso komennon
 .TP
 .B i18n compile [\-\-lang KOODI] [\-\-dry\-run]
 Käännä käännösluettelot
-.B po/<kieli>.po
--tiedostoista muotoon
+.BR po/<kieli>.po \-tiedostoista
+muotoon
 .BR po/locale/<kieli>/LC_MESSAGES/<domain>.mo .
 Vaatii työkalun
 .BR msgfmt .
@@ -115,9 +141,9 @@ tue tätä valitsinta.
 .SH YMPÄRISTÖ
 .TP
 .B EDITOR
-Komentona
-.BR "quickly edit"
-käytettävä editorikomento.
+Editorikomento, jota
+.B quickly edit
+käyttää.
 .TP
 .B XDG_CONFIG_HOME
 Absoluuttinen asetushakemisto. Käyttäjän mallipohjat ja snippetit etsitään

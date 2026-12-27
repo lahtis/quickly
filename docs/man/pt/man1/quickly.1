@@ -23,10 +23,16 @@ Criar um projeto. Use
 .B \-\-dir DIR
 para selecionar o diretório pai,
 .B \-\-no\-git
-para pular a inicialização do Git, ou
+para pular a inicialização do Git,
+.B \-\-app\-id ID
+para escolher o ID do aplicativo, ou
 .B \-\-license ID
-para selecionar uma licença. O padrão é sem licença. O modelo incluído é
-.BR ubuntu-application .
+para selecionar uma licença. O padrão é sem licença. Os modelos incluídos são
+.B ubuntu-application
+(GTK 4),
+.B ubuntu-cli
+(linha de comando) e
+.BR python-library .
 .TP
 .B tutorial
 Iniciar um tutorial interativo guiado. As opções incluem
@@ -48,9 +54,20 @@ Abrir o projeto no Cambalache.
 Abrir arquivos fonte do projeto usando o editor configurado em
 .BR EDITOR .
 .TP
-.B add KIND [NAME]
-Adicionar um recurso do modelo do projeto. O modelo incluído suporta
-.B add window NOME
+.B add [\-\-list] [\-\-dry\-run] [KIND] [NAME]
+Adicionar um recurso do modelo do projeto ou listar os snippets disponíveis.
+.B \-\-dry\-run
+mostra as alterações sem gravar arquivos.
+.B add KIND \-\-help
+mostra os arquivos e o uso de um recurso.
+Os modelos incluídos suportam
+.BR "add window NOME" ,
+.BR "add dialog NOME" ,
+.BR "add module NOME" ,
+.BR "add command NOME" ,
+.BR "add preferences" ,
+.BR "add open\-link" ,
+.B add test
 e
 .BR "add about" .
 Novos projetos ubuntu-application já incluem uma caixa de diálogo Sobre;
@@ -59,6 +76,15 @@ Novos projetos ubuntu-application já incluem uma caixa de diálogo Sobre;
 .TP
 .B snippet list
 Lista os snippets disponíveis para o modelo do projeto atual.
+.TP
+.B upgrade [\-\-dry\-run] [\-\-diff] [\-\-yes] [\-\-merge]
+Trazer para o projeto as alterações posteriores do modelo e manter as alterações do usuário. O projeto deve estar no Git sem alterações pendentes de commit.
+.B \-\-dry\-run
+mostra o plano,
+.B \-\-diff
+as linhas alteradas e
+.B \-\-merge
+também grava os arquivos com conflitos.
 .TP
 .B license ID
 Definir a licença do projeto usando um identificador como MIT.

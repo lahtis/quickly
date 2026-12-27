@@ -91,6 +91,9 @@ All notable changes to Quickly are recorded here.
 - Correct the development plans: list deferred items, mention the finished `quickly upgrade`
   in Phase 10, restore the Phase 20 text to its own section, and add the Phase 22.1
   decisions to the Finnish plan.
+- Update the seven translated manual pages with the new templates and snippets,
+  `new --app-id`, `add --dry-run`, and `upgrade`. A test now checks that translated pages
+  cover the same commands and options as the English page.
 
 ## 1.0.1 - 2026-12-27
 
