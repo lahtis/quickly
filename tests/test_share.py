@@ -108,6 +108,18 @@ class ShareTest(unittest.TestCase):
         self.assertEqual(result["status"], "error")
         self.assertIn("PPA name", result["message"])
 
+    def test_invalid_distribution_returns_json_error(self):
+        code, result = self.cli("ppa", "--dry-run", "--distribution", "Bad Series")
+        self.assertEqual(code, 1)
+        self.assertEqual(result["status"], "error")
+        self.assertIn("distribution", result["message"].lower())
+
+    def test_invalid_version_returns_json_error(self):
+        code, result = self.cli("ppa", "--dry-run", "--package-version", "9.0-1")
+        self.assertEqual(code, 1)
+        self.assertEqual(result["status"], "error")
+        self.assertIn("version", result["message"].lower())
+
     def test_missing_upload_tool_is_reported(self):
         which = shutil.which
         with patch("quickly.commands.share.shutil.which",

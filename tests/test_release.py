@@ -81,6 +81,15 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual(result["status"], "error")
         self.assertIn("invalid Git tag", result["message"])
 
+    def test_existing_tag_returns_json_error(self):
+        self.git("tag", "v0.1.0")
+        with contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(io.StringIO()):
+            code = main(["release", "--dry-run", "--json"])
+        self.assertEqual(code, 1)
+        result = json.loads(out.getvalue())
+        self.assertEqual(result["status"], "error")
+        self.assertIn("already exists", result["message"])
+
     def test_tag_validation(self):
         with self.assertRaises(QuicklyError):
             validate_tag(self.root, "bad tag")

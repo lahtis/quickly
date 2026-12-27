@@ -154,8 +154,6 @@ class JsonCliTest(unittest.TestCase):
     def test_package_invalid_metadata_returns_json_error(self):
         self.create()
         (self.root / "pyproject.toml").write_text("[project]\nname = \"my-app\"\n", encoding="utf-8")
-        from unittest import mock
-        from quickly.cli import main
         fake_dpkg = self.parent / "dpkg-deb"
         fake_dpkg.write_text("#!/bin/sh\nexit 0\n")
         fake_dpkg.chmod(0o755)
@@ -164,6 +162,21 @@ class JsonCliTest(unittest.TestCase):
         self.assertNotEqual(process.returncode, 0)
         self.assertEqual(result["status"], "error")
         self.assertTrue(result["message"])
+
+    def test_package_invalid_entry_point_returns_json_error(self):
+        self.create()
+        pyproject = self.root / "pyproject.toml"
+        text = pyproject.read_text(encoding="utf-8")
+        pyproject.write_text(text.replace('my_app.app:main', 'bad entry point'), encoding="utf-8")
+        bindir = self.parent / "binpkg"
+        bindir.mkdir(exist_ok=True)
+        (bindir / "dpkg-deb").write_text("#!/bin/sh\nexit 0\n")
+        (bindir / "dpkg-deb").chmod(0o755)
+        env = dict(self.env, PATH=str(bindir) + os.pathsep + self.env.get("PATH", ""))
+        process, result = self.cli("package", "--json", cwd=self.root, env=env)
+        self.assertNotEqual(process.returncode, 0)
+        self.assertEqual(result["status"], "error")
+        self.assertIn("entry point", result["message"].lower())
 
     def test_edit_without_editor_returns_structured_json(self):
         self.create()

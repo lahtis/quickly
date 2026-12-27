@@ -13,6 +13,8 @@ All notable changes to Quickly are recorded here.
   recovery.
 - Add deterministic JSON error contract tests for share, release, and package
   invalid-state paths.
+- Extend JSON error contract tests for existing release tags, invalid share
+  distribution/version, and invalid package entry points.
 
 ### Fixed
 
