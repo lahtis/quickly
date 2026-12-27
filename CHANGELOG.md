@@ -11,6 +11,8 @@ All notable changes to Quickly are recorded here.
 - Document in `AGENTS.md` that agents must never push to remotes.
 - Document that JSON error messages may include external tool output for
   recovery.
+- Add deterministic JSON error contract tests for share, release, and package
+  invalid-state paths.
 
 ### Fixed
 

@@ -97,6 +97,17 @@ class ShareTest(unittest.TestCase):
         self.assertEqual(result["status"], "error")
         self.assertIn("PPA name must be OWNER/NAME", result["message"])
 
+    def test_missing_config_returns_json_error(self):
+        config = self.root / "pyproject.toml"
+        text = config.read_text(encoding="utf-8")
+        config.write_text(text.replace('[tool.quickly.share.ppa]', '[tool.quickly.share.other]'), encoding="utf-8")
+        subprocess.run(["git", "add", "."], cwd=self.root, check=True, capture_output=True)
+        subprocess.run(["git", "commit", "-qm", "config"], cwd=self.root, check=True, capture_output=True)
+        code, result = self.cli("ppa", "--dry-run")
+        self.assertEqual(code, 1)
+        self.assertEqual(result["status"], "error")
+        self.assertIn("PPA name", result["message"])
+
     def test_missing_upload_tool_is_reported(self):
         which = shutil.which
         with patch("quickly.commands.share.shutil.which",

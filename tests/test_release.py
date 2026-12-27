@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 import contextlib
 import io
+import json
 import os
 import shutil
 import subprocess
@@ -62,6 +63,23 @@ class ReleaseTest(unittest.TestCase):
         self.assertIn("new.txt", error)
         self.assertIn('git add -A && git commit -m "message"', error)
         self.assertIn("git stash -u", error)
+
+    def test_dirty_tree_returns_json_error(self):
+        (self.root / "dirty.txt").touch()
+        with contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(io.StringIO()):
+            code = main(["release", "--dry-run", "--json"])
+        self.assertEqual(code, 1)
+        result = json.loads(out.getvalue())
+        self.assertEqual(result["status"], "error")
+        self.assertIn("working tree is not clean", result["message"])
+
+    def test_invalid_tag_returns_json_error(self):
+        with contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(io.StringIO()):
+            code = main(["release", "--dry-run", "--json", "--tag", "bad tag"])
+        self.assertEqual(code, 1)
+        result = json.loads(out.getvalue())
+        self.assertEqual(result["status"], "error")
+        self.assertIn("invalid Git tag", result["message"])
 
     def test_tag_validation(self):
         with self.assertRaises(QuicklyError):

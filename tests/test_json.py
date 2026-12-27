@@ -151,6 +151,20 @@ class JsonCliTest(unittest.TestCase):
         self.assertNotEqual(process.returncode, 0)
         self.assertIn("dpkg-deb not found", result["message"])
 
+    def test_package_invalid_metadata_returns_json_error(self):
+        self.create()
+        (self.root / "pyproject.toml").write_text("[project]\nname = \"my-app\"\n", encoding="utf-8")
+        from unittest import mock
+        from quickly.cli import main
+        fake_dpkg = self.parent / "dpkg-deb"
+        fake_dpkg.write_text("#!/bin/sh\nexit 0\n")
+        fake_dpkg.chmod(0o755)
+        env = dict(self.env, PATH=str(self.parent) + os.pathsep + self.env.get("PATH", ""))
+        process, result = self.cli("package", "--json", cwd=self.root, env=env)
+        self.assertNotEqual(process.returncode, 0)
+        self.assertEqual(result["status"], "error")
+        self.assertTrue(result["message"])
+
     def test_edit_without_editor_returns_structured_json(self):
         self.create()
         env = dict(self.env)
