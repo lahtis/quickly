@@ -977,6 +977,35 @@ CouchDB and Ubuntu Touch/Qt-specific snippets as legacy/low priority.
   `ubuntu-touch`, `python-create`/library-style template), with tests and docs.
 - Keep template packaging/install rules and template-license boundaries explicit.
 
+#### 22.2.1: `ubuntu-cli` template
+
+**Status: In progress**
+
+A command-line program that needs only Python: no GTK, desktop entry, or `po/`.
+The working example counts lines, words, and characters.
+
+- `NAME count [FILE...]` reads files, or standard input when none is given. `--json`
+  prints structured results. `--version` and `--help` are available.
+- Errors go to stderr. Exit codes: 0 for success, 1 for file errors, 2 for wrong usage.
+- Files: `src/<pkg>/{__init__,__main__,cli,core}.py`, `tests/test_cli.py`,
+  `pyproject.toml`, `quickly.json`, `README.md`, `CHANGELOG.md`, and `.gitignore`.
+
+Steps, one commit each:
+
+1. Let `package`, `release`, and `share` use `[project.scripts]`.
+2. Add the template, with a default description owned by each template.
+3. Add the `command` and `module` snippets for it.
+4. Make `design` explain that the project has no user interface. Update the guides
+   and CI.
+
+`i18n` and `tutorial` stay GTK-only in the first version.
+
+Completion criteria:
+
+- The generated program works and its own tests pass.
+- The program installed from its `.deb` package works without GTK.
+- Existing `ubuntu-application` projects behave as before.
+
 ### 22.3: Project upgrade
 
 - Add `quickly upgrade` to update an existing project to a newer template

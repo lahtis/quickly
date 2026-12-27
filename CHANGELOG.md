@@ -27,6 +27,7 @@ All notable changes to Quickly are recorded here.
 - Add the `dialog` snippet, which asks for a line of text, and the `module` snippet for
   application logic without GTK.
 - Mark the snippet catalog phase complete in the development plan.
+- Add the `ubuntu-cli` template plan.
 
 ### Fixed
 
