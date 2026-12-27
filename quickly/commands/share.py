@@ -120,9 +120,6 @@ def ppa_config(root, project, args):
 def write_debian_files(source, config):
     """Write a minimal debhelper package for the generated Python application."""
     base = config.package
-    # The entry point identifies the installed Python package.
-    module, function = base.entry_point.split(":")
-    pkg = module.split(".")[0]
     directory = source / "debian"
     if directory.exists():
         raise QuicklyError("the committed project already contains debian/; cannot replace it")
@@ -133,7 +130,7 @@ def write_debian_files(source, config):
         f"Source: {base.name}", f"Section: {base.section}", f"Priority: {base.priority}",
         f"Maintainer: {base.maintainer}", "Build-Depends: debhelper-compat (= 13)",
         "Standards-Version: 4.7.0", "Rules-Requires-Root: no", "",
-        f"Package: {base.name}", f"Architecture: {base.architecture}",
+        f"Package: {base.binary}", f"Architecture: {base.architecture}",
         f"Depends: {', '.join(depends)}", f"Description: {base.description}",
         *(" " + (line if line else ".") for line in base.long_description.splitlines()),
     ]
@@ -148,34 +145,35 @@ def write_debian_files(source, config):
     project = load_project(source)
     pkg_source = package_dir(source, project)
     if not pkg_source.is_dir():
-        raise QuicklyError(f"Python package directory '{pkg}' not found")
+        raise QuicklyError(f"Python package directory '{project['pkg']}' not found")
     pkg_relative = pkg_source.relative_to(source).as_posix()
-    # Use make-safe package and module names validated by package_config.
-    launcher = directory / "launcher"
-    launcher.write_text(
-        f"#!/usr/bin/python3\nimport sys\nfrom {module} import {function}\nsys.exit({function}())\n",
-        encoding="utf-8",
-    )
     rules = [
         "#!/usr/bin/make -f", "", "%:", "\tdh $@", "",
         "override_dh_auto_configure:", "", "override_dh_auto_build:", "",
         "override_dh_auto_test:", "", "override_dh_auto_clean:", "",
         "override_dh_auto_install:",
-        f"\tinstall -d debian/{base.name}/usr/lib/python3/dist-packages",
-        f"\tcp -a {pkg_relative} debian/{base.name}/usr/lib/python3/dist-packages/",
-        f"\tinstall -D -m 755 debian/launcher debian/{base.name}/usr/bin/{base.name}",
+        f"\tinstall -d debian/{base.binary}/usr/lib/python3/dist-packages",
+        f"\tcp -a {pkg_relative} debian/{base.binary}/usr/lib/python3/dist-packages/",
     ]
+    if base.entry_point:
+        # Use make-safe package and module names validated by package_config.
+        module, function = base.entry_point.split(":")
+        (directory / "launcher").write_text(
+            f"#!/usr/bin/python3\nimport sys\nfrom {module} import {function}\nsys.exit({function}())\n",
+            encoding="utf-8",
+        )
+        rules.append(f"\tinstall -D -m 755 debian/launcher debian/{base.binary}/usr/bin/{base.name}")
     if base.desktop:
         desktop = base.desktop.relative_to(source).as_posix()
         rules.append(
             f"\tinstall -D -m 644 {shlex.quote(desktop).replace('$', '$$')} "
-            f"debian/{base.name}/usr/share/applications/{base.name}.desktop"
+            f"debian/{base.binary}/usr/share/applications/{base.name}.desktop"
         )
     if base.license_file:
         license_path = base.license_file.relative_to(source).as_posix()
         rules.append(
             f"\tinstall -D -m 644 {shlex.quote(license_path).replace('$', '$$')} "
-            f"debian/{base.name}/usr/share/doc/{base.name}/LICENSE"
+            f"debian/{base.binary}/usr/share/doc/{base.binary}/LICENSE"
         )
     locale_root = source / "po" / "locale"
     if locale_root.is_dir():
@@ -183,7 +181,7 @@ def write_debian_files(source, config):
             rel = mo.relative_to(locale_root).as_posix()
             rules.append(
                 f"\tinstall -D -m 644 {shlex.quote('po/locale/' + rel).replace('$', '$$')} "
-                f"debian/{base.name}/usr/share/locale/{rel}"
+                f"debian/{base.binary}/usr/share/locale/{rel}"
             )
     rule_file = directory / "rules"
     rule_file.write_text("\n".join(rules) + "\n", encoding="utf-8")

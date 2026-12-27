@@ -20,7 +20,9 @@ Projektin nimi, versio, lyhyt kuvaus, lisenssimetatiedot ja aloituspiste
 tulevat `pyproject.toml`-tiedoston `[project]`-taulusta.
 Aloituspisteen nimen pitää olla sama kuin projektin nimi. Graafisen sovelluksen
 aloituspiste kuuluu tauluun `[project.gui-scripts]` ja komentoriviohjelman tauluun
-`[project.scripts]`.
+`[project.scripts]`. Kirjastolla ei ole aloituspistettä: aseta `library = true` tauluun
+`[tool.quickly.debian]`, jolloin paketin nimeksi tulee Debianin tavan mukaan
+`python3-<paketti>`.
 Aseta Debian-pakettikentät `[tool.quickly.debian]`-tauluun.
 
 ```toml

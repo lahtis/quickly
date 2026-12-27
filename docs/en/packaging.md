@@ -18,7 +18,9 @@ then Git's `user.name` and `user.email`. Set one of these when Git has no identi
 The project name, version, short description, license metadata, and entry
 point come from `[project]` in `pyproject.toml`. The entry point must have the same
 name as the project. Put it in `[project.gui-scripts]` for a graphical application or
-in `[project.scripts]` for a command-line program. Set Debian package fields in `[tool.quickly.debian]`.
+in `[project.scripts]` for a command-line program. A library has no entry point: set
+`library = true` in `[tool.quickly.debian]`, and the package is named
+`python3-<package>`, as is usual in Debian. Set Debian package fields in `[tool.quickly.debian]`.
 
 ```toml
 [tool.quickly.debian]

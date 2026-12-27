@@ -39,6 +39,8 @@ All notable changes to Quickly are recorded here.
   opening Cambalache.
 - Check in CI that an installed `ubuntu-cli` program works without GTK.
 - Add the `python-library` template plan.
+- Let `quickly package`, `release`, and `share ppa` build Python libraries that set
+  `library = true` in `[tool.quickly.debian]`. The package is named `python3-<package>`.
 
 ### Fixed
 

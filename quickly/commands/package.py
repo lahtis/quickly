@@ -42,8 +42,9 @@ class PackageConfig:
     copyright: str
     changelog: Path | None
     desktop: Path | None
-    entry_point: str
+    entry_point: str | None  # None for a library.
     source_exclude: tuple
+    binary: str  # Name of the installed package; the source package is called name.
 
 
 def register(subparsers):
@@ -116,6 +117,17 @@ def string_list(value, field):
     return tuple(single_line(item, field) for item in value)
 
 
+def check_entry_point(entry_point):
+    if not entry_point:
+        raise QuicklyError("set the application entry point in [project.gui-scripts] or [project.scripts]")
+    parts = single_line(entry_point, "entry point").split(":")
+    if len(parts) != 2 or not all(
+        part.isidentifier() and not keyword.iskeyword(part)
+        for part in [*parts[0].split("."), parts[1]]
+    ):
+        raise QuicklyError(f"invalid entry point: {entry_point}")
+
+
 def package_config(root, project, maintainer=None):
     data = read_config(root)
     metadata = data["project"]
@@ -168,36 +180,37 @@ def package_config(root, project, maintainer=None):
         names = [author["name"] for author in authors if isinstance(author, dict) and author.get("name")]
         copyright_text = ", ".join(names) if names else "See source files for copyright holders"
     copyright_text = single_line(copyright_text, "copyright")
+    library = options.get("library", False)
+    if not isinstance(library, bool):
+        raise QuicklyError("tool.quickly.debian.library must be true or false")
     entry_point = None
     for table in ("gui-scripts", "scripts"):  # Graphical and command-line programs.
         scripts = metadata.get(table, {})
         if not isinstance(scripts, dict):
             raise QuicklyError(f"[project.{table}] must be a table")
         entry_point = entry_point or scripts.get(metadata["name"])
-    if not entry_point:
-        raise QuicklyError("set the application entry point in [project.gui-scripts] or [project.scripts]")
-    entry_point = single_line(entry_point, "entry point")
-    parts = entry_point.split(":")
-    if len(parts) != 2 or not all(
-        part.isidentifier() and not keyword.iskeyword(part)
-        for part in [*parts[0].split("."), parts[1]]
-    ):
-        raise QuicklyError(f"invalid entry point: {entry_point}")
+    if library and entry_point:
+        raise QuicklyError("a library has no entry point: remove it or tool.quickly.debian.library")
+    if not library:
+        check_entry_point(entry_point)
+    binary = "python3-" + deb_name(project["pkg"]) if library else name  # Debian's name for Python modules.
     return PackageConfig(
         name, version, description, long_description, maintainer, depends, section, priority, architecture,
         distribution, identifier or ("custom" if license_file else "unlicensed"), license_file, copyright_text,
         project_file(root, options.get("changelog"), "changelog"),
         project_file(root, options.get("desktop-file"), "desktop-file"), entry_point,
-        string_list(options.get("source-exclude", []), "source-exclude"),
+        string_list(options.get("source-exclude", []), "source-exclude"), binary,
     )
 
 
 def build_control(name, version, description, maintainer, *, depends=(), section="utils",
-                  priority="optional", architecture="all", long_description=None):
+                  priority="optional", architecture="all", long_description=None, source=None):
     fields = [
         f"Package: {deb_name(name)}", f"Version: {version}", f"Section: {section}",
         f"Priority: {priority}", f"Architecture: {architecture}",
     ]
+    if source and source != deb_name(name):
+        fields.insert(1, f"Source: {source}")
     if depends:
         fields.append(f"Depends: {', '.join(depends)}")
     fields.extend((f"Maintainer: {maintainer}", f"Description: {description}"))
@@ -279,7 +292,7 @@ def stage(root, project, staging, config, control):
             target = staging / "usr/share/locale" / mo.relative_to(locale_root)
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(mo, target)
-    docs = staging / "usr/share/doc" / config.name
+    docs = staging / "usr/share/doc" / config.binary
     docs.mkdir(parents=True)
     (docs / "copyright").write_text(copyright_text(config), encoding="utf-8")
     (docs / "changelog.gz").write_bytes(gzip.compress(changelog_text(config).encode(), mtime=0))
@@ -287,11 +300,14 @@ def stage(root, project, staging, config, control):
         shutil.copyfile(config.license_file, docs / "LICENSE")
     (staging / "DEBIAN").mkdir()
     (staging / "DEBIAN/control").write_text(control, encoding="utf-8")
+    fix_permissions(staging)
+    if config.entry_point is None:
+        return
     launcher = staging / "usr/bin" / config.name
     launcher.parent.mkdir(parents=True)
+    launcher.parent.chmod(0o755)
     module, function = config.entry_point.split(":")
     launcher.write_text(f"#!/usr/bin/python3\nimport sys\n\nfrom {module} import {function}\n\nsys.exit({function}())\n", encoding="utf-8")
-    fix_permissions(staging)
     launcher.chmod(0o755)
 
 
@@ -300,13 +316,13 @@ def build_deb(root, project, maintainer=None):
     if not shutil.which("dpkg-deb"):
         raise QuicklyError("dpkg-deb not found. This command needs Debian or Ubuntu.")
     config = package_config(root, project, maintainer)
-    control = build_control(config.name, config.version, config.description, config.maintainer,
+    control = build_control(config.binary, config.version, config.description, config.maintainer,
                             depends=config.depends, section=config.section,
                             priority=config.priority, architecture=config.architecture,
-                            long_description=config.long_description)
+                            long_description=config.long_description, source=config.name)
     dist = root / "dist"
     dist.mkdir(exist_ok=True)
-    output = dist / f"{config.name}_{config.version}_{config.architecture}.deb"
+    output = dist / f"{config.binary}_{config.version}_{config.architecture}.deb"
     with tempfile.TemporaryDirectory() as tmp:
         staging = Path(tmp) / "pkgroot"
         staging.mkdir()

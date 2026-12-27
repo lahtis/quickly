@@ -10,6 +10,7 @@ from quickly.commands.new import create_project
 from quickly.commands.package import (
     build_control, build_deb, build_source_archive, copyright_text, deb_name, package_config, read_pyproject,
 )
+from quickly.commands.share import PpaConfig, write_debian_files
 from quickly.errors import QuicklyError
 from quickly.project import load_project
 
@@ -175,6 +176,37 @@ class PackageTest(unittest.TestCase):
                         .replace('dependencies = []', 'dependencies = []\nscripts = "my_app.app:main"'))
         with self.assertRaisesRegex(QuicklyError, "must be a table"):
             package_config(self.root, self.project, "Test <t@example.com>")
+
+    def test_library_has_no_launcher(self):
+        path = self.root / "pyproject.toml"
+        original = path.read_text()
+        path.write_text(original.replace("[tool.quickly.debian]", "[tool.quickly.debian]\nlibrary = true"))
+        with self.assertRaisesRegex(QuicklyError, "library has no entry point"):
+            package_config(self.root, self.project, "Test <t@example.com>")
+        text = original.replace('[project.gui-scripts]\nmy-app = "my_app.app:main"\n', "")
+        text = text.replace('desktop-file = "my-app.desktop"\n', "")
+        path.write_text(text.replace("[tool.quickly.debian]", '[tool.quickly.debian]\nlibrary = "yes"'))
+        with self.assertRaisesRegex(QuicklyError, "must be true or false"):
+            package_config(self.root, self.project, "Test <t@example.com>")
+        path.write_text(text.replace("[tool.quickly.debian]", "[tool.quickly.debian]\nlibrary = true"))
+        config = package_config(self.root, self.project, "Test <t@example.com>")
+        self.assertEqual((config.name, config.binary, config.entry_point), ("my-app", "python3-my-app", None))
+        if shutil.which("dpkg-deb"):
+            deb = build_deb(self.root, self.project, "Test <t@example.com>")
+            self.assertEqual(deb.name, "python3-my-app_0.1.0_all.deb")
+            files = subprocess.run(["dpkg-deb", "-c", str(deb)], capture_output=True, text=True, check=True).stdout
+            self.assertIn("dist-packages/my_app/__init__.py", files)
+            self.assertIn("usr/share/doc/python3-my-app/changelog.gz", files)
+            self.assertNotIn("usr/bin", files)
+            fields = subprocess.run(["dpkg-deb", "-f", str(deb)], capture_output=True, text=True, check=True).stdout
+            self.assertIn("Package: python3-my-app\nSource: my-app\n", fields)
+        write_debian_files(self.root, PpaConfig("me/test", "noble", "0.1.0-0ppa1", "0.1.0", None, config))
+        control = (self.root / "debian/control").read_text()
+        self.assertIn("Source: my-app\n", control)
+        self.assertIn("Package: python3-my-app\n", control)
+        self.assertIn("debian/python3-my-app/usr/lib/python3", (self.root / "debian/rules").read_text())
+        self.assertNotIn("usr/bin/my-app", (self.root / "debian/rules").read_text())
+        self.assertFalse((self.root / "debian/launcher").exists())
 
     def test_invalid_gui_entry_point(self):
         path = self.root / "pyproject.toml"

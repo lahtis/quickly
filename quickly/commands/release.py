@@ -83,7 +83,7 @@ def run(args):
     validate_tag(root, tag)
     notes = release_notes(config)
     names = (
-        f"{config.name}_{config.version}_{config.architecture}.deb",
+        f"{config.binary}_{config.version}_{config.architecture}.deb",
         f"{config.name}-{config.version}.tar.gz",
     )
     dist = root / "dist"
