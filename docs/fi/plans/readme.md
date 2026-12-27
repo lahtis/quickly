@@ -659,67 +659,70 @@ Laajenna Quickly nykyisen yhden templaten ja kahden snippetin yli.
 Tavoite: tee `quickly add` -komennosta hyödyllinen oikeassa projektikehityksessä
 lisäämällä pieni, hyvin tuettu snippet-joukko ja tekemällä snippeteistä löydettäviä.
 
-#### 22.1.1: Snippettien löytäminen ja ohje
+#### 22.1.1: Deterministinen snippet-ydin
+
+- Lisää erillinen stdlib-only -ydinmoduuli (esim. `quickly/commands/snippets.py`
+  tai `quickly/snippets_core.py`), jota sekä CLI että tulevat UI-virrat käyttävät.
+- Pidä logiikka erillään argumenttiparsinnasta: CLI/GTK kutsuvat samaa plan/apply-APIa.
+
+#### 22.1.2: Manifestiohjatut operaatiot
+
+- Jokaisella snippetillä on `snippet.json`-metadata ja templatet (esim.
+  `quickly/snippets/<template>/<name>/snippet.json` + `templates/*.tpl`).
+- Manifestikentät: `name`, `version`, `description`, `vars` (oletukset/validointi),
+  `requires` (template/markerit), `operations`, `post_notes`.
+- Tuetut operaatiot aluksi pieninä: `copy_template` (renderöi placeholderit,
+  ei ylikirjoita oletuksena). Lisää `insert_anchor`/JSON/desktop-patch vasta kun
+  oikea snippet tarvitsee niitä.
+- Muuttujarenderöinti tuottaa turvalliset muodot eksplisiittisesti
+  (`module_name`, `class_name`, `kebab_name`) eikä luota yhteen raakamerkkijonoon.
+
+#### 22.1.3: Turvallisuus, plan ja idempotenssi
+
+- `plan_snippet()` laskee deterministisen suunnitelman (write/skip/conflict)
+  ennen muutoksia; `apply_snippet()` suorittaa suunnitelman.
+- Tue `--dry-run` (ja JSON), joka näyttää suunnitellut muutokset.
+- Polkuturva: resolvaa kohteet ja hylkää projektijuuren ulkopuolelle karkaavat polut.
+- Ei sokeaa koko-tiedoston regex-muokkausta. Ankkurilisäykset vain Quicklyn
+  omistamissa/generoimissa template-tiedostoissa, joissa on eksplisiittiset
+  markerit (esim. `# quickly:imports` / `# quickly:actions`); muussa tapauksessa
+  snippet tulostaa selkeät kytkentäohjeet.
+- Idempotentti: toistettu ajo ei duplikoi ankkureita/sisältöä.
+- Rollback virheessä: varmuuskopioi kosketetut tiedostot temp-snapshottiin ja
+  palauta poikkeuksessa.
+
+#### 22.1.4: Löytäminen ja ohje
 
 - Lisää `quickly snippet list` (tai `quickly add --list`) listaamaan nykyisen
   templaten snippetit yhden rivin kuvauksella.
-- `quickly add` ilman snippet-nimeä näyttää myös saatavilla olevat snippetit/ohjeen.
-- `quickly add <nimi> --help` näyttää mitä tiedostoja/kytkentöjä snippet luo.
+- `quickly add` ilman snippet-nimeä näyttää myös vaihtoehdot/ohjeen.
+- `quickly add <nimi> --help` näyttää tiedostot/kytkennän/post-notes metadatasta.
 - Tuntematon snippet antaa virheen, jossa näkyvät saatavilla olevat nimet.
-- Snippetin metadata elää snippetin mukana (nimi, kuvaus, kosketettavat
-  tiedostot), jotta katalogi ei ole kovakoodattu CLI:hin.
+- JSON-tuloste sisältää snippet-katalogin / suunnitellut operaatiot työkaluja varten.
 
 Hyväksymiskriteerit:
 
-- Snippetit löytyvät ilman lähdekoodin lukemista (`quickly snippet list`).
-- Testit kattavat listauksen, ohjeen ja tuntemattoman snippetin virheen (plain + JSON).
+- Snippetit löytyvät ilman lähdekoodin lukemista.
+- Plain+JSON-testit kattavat listauksen/ohjeen/tuntemattoman snippetin,
+  dry-run-planin, no-overwrite-käytöksen, polkukarkauksen eston, idempotenssin
+  ja rollbackin virheessä.
 
-#### 22.1.2: Asetukset/preferenssidialogi-snippet
+#### 22.1.5: Ensimmäiset hyödylliset snippetit
 
-- Lisää `preferences` (tai `settings`) -snippet `ubuntu-application`-templateen.
-- Luo GTK-dialogi/ikkuna-UI:n + Python-moduulin ja kytkee actionin/valikon tai
-  selkeän integraatiopisteen appiin/ikkunaan.
-- Tallennus käyttää yksinkertaista modernia oletusta (pieni JSON-config XDG:n
-  config-hakemistoon tai GSettings vain jos perusteltu); ei Ubuntu Touch/CouchDB
-  -aikakauden riippuvuuksia.
-
-Hyväksymiskriteerit:
-
-- Generoitu koodi toimii olemassa olevan templaten kanssa.
-- Testit varmistavat luodut tiedostot, no-overwrite-käytöksen ja kytkennän.
-
-#### 22.1.3: Testisnippet
-
-- Lisää `test`-snippet, joka luo minimaalisen `tests/`-rakenteen generoituun
-  projektiin (unittest/pytest-yhteensopiva asettelu projektin oletuksen mukaan).
-- Sisältää yhden läpäisevän smoke-testin paketti/moduulirakenteelle.
+- `preferences`/`settings`: GTK-dialogi/ikkuna + Python-moduuli + kytkentäpiste;
+  tallennus oletuksena yksinkertainen XDG JSON -config (GSettings vain perustellusti).
+  Ei Ubuntu Touch/CouchDB -riippuvuuksia.
+- `test`: minimaalinen `tests/`-runko + yksi läpäisevä smoke-testi projektin
+  dokumentoidulla testikomennolla.
+- `url`/`open-link`: pieni apuri GTK/Gio-alustakäsittelijällä; mockatut testit.
+- `dialog`/`module`: pieniä uudelleenkäytettäviä generaattoreita selkeillä
+  kytkentäohjeilla; ei duplikoi nykyistä `window`/`about`-toimintoa.
 
 Hyväksymiskriteerit:
 
-- Generoidut testit ajautuvat generoidussa projektissa dokumentoidulla komennolla.
-- Testit varmistavat tiedostojen luonnin ja ohjeen.
-
-#### 22.1.4: URL / avaa-linkki -apuri-snippet
-
-- Lisää pieni `url`/`open-link`-apuri (tai utility-moduuli) URLien avaamiseen
-  turvallisesti alustan käsittelijällä.
-- Pidä riippuvuudet kevyinä (GTK/Gio missä sopii).
-
-Hyväksymiskriteerit:
-
-- Apurilla on selkeä API ja snippet kytkee/dokumentoi sen.
-- Testit kattavat generoinnin ja peruskäytöksen mockatuilla launch-kutsuilla.
-
-#### 22.1.5: Yksinkertaiset dialogi/moduuli-snippetit
-
-- Lisää pieniä uudelleenkäytettäviä rakenteita: `dialog` (geneerinen dialogi)
-  ja/tai `module` (uusi Python-moduuli + valinnainen UI-tiedosto) selkeillä
-  kytkentäohjeilla.
-- Älä duplikoi nykyistä `window`/`about`-käyttäytymistä; dokumentoi erot.
-
-Hyväksymiskriteerit:
-
-- Jokaisella snippetillä on metadata, testit ja generoitu-projekti smoke-kattavuus.
+- Jokaisella snippetillä on manifesti, templatet, testit ja generoitu-projekti smoke-kattavuus.
+- Generoidut tiedostot läpäisevät normaalit projektitarkistukset; snippet ei
+  ylikirjoita olemassa olevia tiedostoja ilman eksplisiittistä pyyntöä.
 
 Viite (alkuperäisen Quicklyn snippetit, arvioitavaksi):
 

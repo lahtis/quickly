@@ -868,65 +868,70 @@ Expand Quickly beyond the current single template and two snippets.
 Goal: make `quickly add` useful for real project growth by adding a small,
 well-supported snippet set and making snippets discoverable.
 
-#### 22.1.1: Snippet discovery and help
+#### 22.1.1: Deterministic snippet core
+
+- Add a separate stdlib-only core module (for example `quickly/commands/snippets.py`
+  or `quickly/snippets_core.py`) used by both CLI and future UI flows.
+- Keep logic out of argument parsing: CLI/GTK call the same plan/apply API.
+
+#### 22.1.2: Manifest-driven operations
+
+- Each snippet has `snippet.json` metadata and templates (for example
+  `quickly/snippets/<template>/<name>/snippet.json` + `templates/*.tpl`).
+- Manifest fields: `name`, `version`, `description`, `vars` (defaults/validation),
+  `requires` (template/markers), `operations`, and `post_notes`.
+- Supported operations start small: `copy_template` (render placeholders, no
+  overwrite by default). Add `insert_anchor`/JSON/desktop patch ops only when a
+  real snippet needs them.
+- Variable rendering derives safe forms explicitly (`module_name`, `class_name`,
+  `kebab_name`) instead of trusting one raw string.
+
+#### 22.1.3: Safety, plan, and idempotence
+
+- `plan_snippet()` computes a deterministic `Plan` (writes/skips/conflicts)
+  before any mutation; `apply_snippet()` executes the plan.
+- Support `--dry-run` (and JSON output) showing planned changes.
+- Path safety: resolve targets and reject paths escaping the project root.
+- No blind whole-file regex edits. Anchor insertions are allowed only in files
+  owned/generated from Quickly templates that carry explicit markers (for example
+  `# quickly:imports` / `# quickly:actions`); otherwise the snippet emits clear
+  wiring instructions.
+- Idempotent: repeated apply does not duplicate anchors/content.
+- Rollback on failure: back up touched files to a temp snapshot and restore on
+  exception.
+
+#### 22.1.4: Discovery and help
 
 - Add `quickly snippet list` (or `quickly add --list`) to list available
   snippets for the current template with a one-line description.
-- `quickly add` with no snippet name also shows the available snippets/help.
-- `quickly add <name> --help` shows what files/wiring the snippet creates.
+- `quickly add` with no snippet name also shows available snippets/help.
+- `quickly add <name> --help` shows files/wiring/post-notes from metadata.
 - Unknown snippet errors show available snippet names.
-- Snippet metadata lives with the snippet (name, description, files it may
-  touch) so the catalog is not hard-coded in the CLI.
+- JSON output includes snippet catalog / planned operations for tooling.
 
 Acceptance criteria:
 
-- Users can discover snippets without reading source (`quickly snippet list`).
-- Tests cover listing, help, and unknown-snippet error output (plain + JSON).
+- Users can discover snippets without reading source.
+- Plain+JSON tests cover list/help/unknown snippet, dry-run plan, no-overwrite,
+  path escape rejection, idempotence, and rollback on failure.
 
-#### 22.1.2: Preferences/settings dialog snippet
+#### 22.1.5: Initial useful snippets
 
-- Add a `preferences` (or `settings`) snippet for `ubuntu-application`.
-- Generates a GTK dialog/window UI + Python module and wires an action/menu or
-  clear integration point in the app/window.
-- Persistence uses a simple, modern default (small JSON config in XDG config dir
-  or GSettings only if already justified); avoid Ubuntu Touch/CouchDB-era deps.
-
-Acceptance criteria:
-
-- Generated code runs with the existing template.
-- Tests verify created files, no-overwrite behavior, and wiring.
-
-#### 22.1.3: Test snippet
-
-- Add a `test` snippet that creates a minimal `tests/` scaffold for the generated
-  project (unittest/pytest-compatible layout chosen to match project defaults).
-- Includes one passing smoke test for the package/module structure.
+- `preferences`/`settings`: GTK dialog/window + Python module + wiring point;
+  persistence via simple XDG JSON config by default (GSettings only when
+  justified). No Ubuntu Touch/CouchDB-era deps.
+- `test`: minimal `tests/` scaffold + one passing smoke test using the project's
+  documented test command.
+- `url`/`open-link`: small helper using GTK/Gio platform handler; mocked tests.
+- `dialog`/`module`: small reusable generator patterns with explicit wiring;
+  do not duplicate existing `window`/`about`.
 
 Acceptance criteria:
 
-- Generated tests run in the generated project with the documented command.
-- Tests verify file creation and command guidance.
-
-#### 22.1.4: URL / open-link helper snippet
-
-- Add a small `url`/`open-link` helper snippet (or utility module) for opening
-  URLs safely via the platform handler.
-- Keep it dependency-light (GTK/Gio where appropriate).
-
-Acceptance criteria:
-
-- Helper has a clear API and is wired/documented by the snippet.
-- Tests cover generation and basic behavior with mocked launch calls.
-
-#### 22.1.5: Simple dialog/module snippets
-
-- Add small reusable patterns: `dialog` (generic dialog) and/or `module`
-  (new Python module + optional UI file) with explicit wiring instructions.
-- Avoid duplicating existing `window`/`about` behavior; document differences.
-
-Acceptance criteria:
-
-- Each snippet has metadata, tests, and generated-project smoke coverage.
+- Each snippet has manifest metadata, templates, tests, and generated-project
+  smoke coverage.
+- Generated files pass normal project checks; snippets do not overwrite existing
+  files unless explicitly requested.
 
 Reference (original Quickly snippets, for evaluation):
 
