@@ -56,6 +56,8 @@ def load_project(root):
     for key in ("name", "pkg"):
         if not isinstance(data.get(key), str) or not data[key].strip():
             raise QuicklyError(f"{root / PROJECT_FILE} needs a nonempty '{key}'")
+    if not data["pkg"].isidentifier():  # Also used as a path, so "../x" must not pass.
+        raise QuicklyError(f"{root / PROJECT_FILE}: 'pkg' must be a Python package name")
     for key in ("schema_version", "template_version"):
         if key in data and (type(data[key]) is not int or data[key] < 1):
             raise QuicklyError(f"{root / PROJECT_FILE}: {key} must be a positive integer")

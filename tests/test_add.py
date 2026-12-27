@@ -56,6 +56,17 @@ class AddTest(unittest.TestCase):
         with self.assertRaises(QuicklyError):
             add_piece(self.root, self.project, "window", "settings")
 
+    def test_refuses_to_write_outside_the_project(self):
+        outside = self.tmp / "outside"
+        outside.mkdir()
+        # A cloned project can contain any package name or symlink.
+        with self.assertRaisesRegex(QuicklyError, "outside project"):
+            add_piece(self.root, dict(self.project, pkg="../../outside"), "window", "settings")
+        (self.root / "src" / "linked").symlink_to(outside, target_is_directory=True)
+        with self.assertRaisesRegex(QuicklyError, "outside project"):
+            add_piece(self.root, dict(self.project, pkg="linked"), "window", "settings")
+        self.assertEqual(list(outside.iterdir()), [])
+
     def test_add_about(self):
         for rel in ["src/my_app/about.py", "src/my_app/ui/about.ui"]:
             (self.root / rel).unlink()

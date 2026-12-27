@@ -21,6 +21,13 @@ Quickly-komennot, jotka vain lukevat projektin metatietoja, eivät kirjoita
 projektin metatietoja (kuten `quickly license`), muuttavat vain omat kenttänsä
 eivätkä lisää schema/template/generator-versiokenttiä vanhoihin projekteihin.
 
+## Paketin nimi
+
+`quickly.json`-tiedoston `pkg`-arvon on oltava Python-paketin nimi. Quickly hylkää
+polut, kuten `../other`, eikä `quickly add` kirjoita projektin ulkopuolelle edes
+symbolisen linkin kautta. Tämä suojaa sinua, kun työskentelet kloonatussa
+projektissa.
+
 ## Projektirakenne
 
 Uudet projektit sijoittavat Python-paketin hakemistoon `src/<paketti>/`.

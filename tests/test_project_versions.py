@@ -31,6 +31,12 @@ class ProjectVersionTest(unittest.TestCase):
         self.assertEqual(data["template_version"], template_revision(data["template"]))
         self.assertNotIn("developer", data)
 
+    def test_package_name_cannot_be_a_path(self):
+        for pkg in ("../../outside", "/tmp/outside", "..", "a/b"):
+            self.write_metadata({"name": "my-app", "pkg": pkg})
+            with self.subTest(pkg), self.assertRaisesRegex(QuicklyError, "'pkg' must be a Python package name"):
+                load_project(self.root)
+
     def test_legacy_project_remains_unchanged(self):
         fixture = Path(__file__).parent / "fixtures/legacy-project/quickly.json"
         self.metadata.write_bytes(fixture.read_bytes())

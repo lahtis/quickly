@@ -10,7 +10,7 @@ from pathlib import Path
 
 from .errors import QuicklyError
 from .project import source_root
-from .render import check_name, make_variables
+from .render import check_name, make_variables, render_file, substitute_path
 from .templates import discover_templates, resolve_template
 
 _NAME_RE = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9._+-]*\Z")
@@ -137,8 +137,8 @@ def variables_for(project: dict, snippet: Snippet, item: str | None) -> dict[str
     return variables
 
 
-def plan_files(root: Path, project: dict, snippet: Snippet, item: str | None = None) -> list[Path]:
-    """Return destination paths that would be created."""
+def plan_files(root: Path, project: dict, snippet: Snippet, item: str | None = None) -> list[tuple[Path, Path]]:
+    """Return (source, destination) pairs, rejecting conflicts and paths outside the project."""
     variables = variables_for(project, snippet, item)
     src = source_root(root, project)
 
@@ -147,51 +147,32 @@ def plan_files(root: Path, project: dict, snippet: Snippet, item: str | None = N
             return Path(*path.parts[1:])
         return path
 
-    from .render import substitute_path
-
-    source = snippet.path
-    targets = []
-    paths = [source] if source.is_file() else sorted(source.rglob("*"))
-    for path in paths:
+    pairs = []
+    for path in sorted(snippet.path.rglob("*")):
         if path.name == "snippet.json" or path.is_dir():
             continue
         if path.is_symlink():
             raise QuicklyError(f"snippet contains a symlink: {path}")
-        rel = path.relative_to(source)
-        rendered = substitute_path(rel, variables)
-        targets.append(root / relative(rendered))
-    conflicts = [t for t in targets if t.exists()]
+        rendered = relative(substitute_path(path.relative_to(snippet.path), variables))
+        target = root / rendered
+        # Resolving also catches symlinked directories that lead out of the project.
+        if not target.resolve().is_relative_to(root.resolve()):
+            raise QuicklyError(f"snippet would write outside project: {rendered}")
+        pairs.append((path, target))
+    conflicts = [target for _, target in pairs if target.exists()]
     if conflicts:
         names = ", ".join(str(p.relative_to(root)) for p in conflicts[:5])
         raise QuicklyError(f"refusing to overwrite existing files: {names}")
-    return targets
+    return pairs
 
 
 def add_piece(root: Path, project: dict, kind: str, item: str | None = None):
     """Add snippet to project. Returns (files created, variables)."""
     snippet = get_snippet(project.get("template", ""), kind)
     variables = variables_for(project, snippet, item)
-    plan_files(root, project, snippet, item)  # validates/conflict check
-
-    src = source_root(root, project)
-
-    def relative(path: Path) -> Path:
-        if src == root and path.parts[:1] == ("src",):
-            return Path(*path.parts[1:])
-        return path
-
-    from .render import render_file, substitute_path
 
     created = []
-    for path in sorted(snippet.path.rglob("*")):
-        if path.name == "snippet.json" or path.is_dir():
-            continue
-        if path.is_symlink():
-            raise QuicklyError(f"snippet contains a symlink: {path}")
-        rel = path.relative_to(snippet.path)
-        dest = root / relative(substitute_path(rel, variables))
-        if dest.exists():
-            raise QuicklyError(f"refusing to overwrite existing file: {dest.relative_to(root)}")
+    for path, dest in plan_files(root, project, snippet, item):
         dest.parent.mkdir(parents=True, exist_ok=True)
         render_file(path, dest, variables)
         created.append(dest)

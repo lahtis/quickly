@@ -28,6 +28,8 @@ All notable changes to Quickly are recorded here.
   the system copy that names the University of California.
 - Write an SPDX `license` string to generated `pyproject.toml` files and drop the
   deprecated license table from Quickly's own metadata.
+- Reject package names in `quickly.json` that are not Python package names, and
+  refuse `quickly add` targets that would be written outside the project.
 
 ## 1.0.1 - 2026-12-27
 

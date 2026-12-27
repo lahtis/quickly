@@ -22,6 +22,12 @@ Commands that intentionally update project metadata (such as `quickly license`)
 change only the fields they own and do not add schema/template/generator
 version fields to legacy projects.
 
+## Package name
+
+`pkg` in `quickly.json` must be a Python package name. Quickly rejects paths such
+as `../other`, and `quickly add` refuses to write outside the project, also when a
+symlink leads there. This protects you when you work in a cloned project.
+
 ## Project layout
 
 New projects place the Python package under `src/<package>/`. Older flat-layout
