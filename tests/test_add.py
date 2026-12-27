@@ -1,4 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+import contextlib
+import io
+import json
 import os
 import py_compile
 import shutil
@@ -6,12 +9,14 @@ import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from unittest import mock
 
 from quickly.cli import main
 from quickly.commands.add import add_piece, make_item_variables
 from quickly.commands.new import create_project
 from quickly.errors import QuicklyError
 from quickly.project import load_project
+from quickly.snippets_core import apply_snippet, plan_snippet
 
 
 class MakeItemVariablesTest(unittest.TestCase):
@@ -76,6 +81,64 @@ class AddTest(unittest.TestCase):
         shutil.rmtree(self.root / "po")
         add_piece(self.root, self.project, "window", "settings")
         self.assertFalse((self.root / "po").exists())
+
+    def snapshot(self):
+        return {path.relative_to(self.root): path.read_bytes() if path.is_file() else None
+                for path in self.root.rglob("*")}
+
+    def cli(self, *arguments):
+        with mock.patch("quickly.commands.add.find_project_root", return_value=self.root), \
+             contextlib.redirect_stdout(io.StringIO()) as output:
+            code = main(["add", *arguments])
+        return code, output.getvalue()
+
+    def test_dry_run_matches_the_real_change_and_writes_nothing(self):
+        before = self.snapshot()
+        code, text = self.cli("window", "settings", "--dry-run")
+        self.assertEqual((code, text), (0, "Would create src/my_app/ui/settings.ui\n"
+                                           "Would create src/my_app/settings_window.py\n"
+                                           "Would update po/POTFILES.in\n"))
+        planned = json.loads(self.cli("window", "settings", "--dry-run", "--json")[1])
+        self.assertEqual((planned["created"], planned["modified"]), ([], []))
+        self.assertEqual(self.snapshot(), before)
+        result = json.loads(self.cli("window", "settings", "--json")[1])
+        self.assertEqual(result["created"], planned["data"]["planned_outputs"])
+        self.assertEqual(result["modified"], planned["data"]["planned_updates"])
+        # A repeated addition is refused, also in a preview, and changes nothing.
+        before = self.snapshot()
+        self.assertEqual(self.cli("window", "settings", "--dry-run", "--json")[0], 1)
+        self.assertEqual(self.cli("window", "settings", "--json")[0], 1)
+        self.assertEqual(self.snapshot(), before)
+
+    def test_failed_addition_is_rolled_back(self):
+        shutil.rmtree(self.root / "src" / "my_app" / "ui")
+        before = self.snapshot()
+        write_bytes = Path.write_bytes
+
+        def fail_once(path, content):
+            write_bytes(path, content[:5])
+            patcher.stop()
+            raise OSError("disk full")
+
+        for target, effect in (("quickly.snippets_core.render_file", [None, OSError("disk full")]),
+                               ("quickly.snippets_core.render_file", KeyboardInterrupt())):
+            with mock.patch(target, side_effect=effect), self.assertRaises((OSError, KeyboardInterrupt)):
+                add_piece(self.root, self.project, "window", "settings")
+            self.assertEqual(self.snapshot(), before)
+        patcher = mock.patch.object(Path, "write_bytes", autospec=True, side_effect=fail_once)
+        patcher.start()
+        with self.assertRaisesRegex(OSError, "disk full"):
+            add_piece(self.root, self.project, "window", "settings")
+        self.assertEqual(self.snapshot(), before)
+
+    def test_file_created_after_planning_is_kept(self):
+        plan = plan_snippet(self.root, self.project, "window", "settings")
+        late = self.root / "src/my_app/settings_window.py"
+        late.write_text("mine")
+        with self.assertRaises(FileExistsError):
+            apply_snippet(plan)
+        self.assertEqual(late.read_text(), "mine")
+        self.assertFalse((self.root / "src/my_app/ui/settings.ui").exists())
 
     def test_refuses_to_overwrite(self):
         add_piece(self.root, self.project, "window", "settings")

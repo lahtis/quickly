@@ -3,13 +3,15 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
+import keyword
 import re
 from dataclasses import dataclass
 from pathlib import Path
 
 from .errors import QuicklyError
-from .project import source_root
+from .project import package_dir, source_root
 from .render import check_name, make_variables, render_file, substitute_path
 from .templates import discover_templates, resolve_template
 
@@ -139,9 +141,8 @@ def variables_for(project: dict, snippet: Snippet, item: str | None) -> dict[str
     return variables
 
 
-def plan_files(root: Path, project: dict, snippet: Snippet, item: str | None = None) -> list[tuple[Path, Path]]:
+def _plan_files(root: Path, project: dict, snippet: Snippet, variables: dict[str, str]) -> list[tuple[Path, Path]]:
     """Return (source, destination) pairs, rejecting conflicts and paths outside the project."""
-    variables = variables_for(project, snippet, item)
     src = source_root(root, project)
 
     def relative(path: Path) -> Path:
@@ -151,7 +152,7 @@ def plan_files(root: Path, project: dict, snippet: Snippet, item: str | None = N
 
     pairs = []
     for path in sorted(snippet.path.rglob("*")):
-        if path.name == "snippet.json" or path.is_dir():
+        if path.name == "snippet.json" or "__pycache__" in path.parts or path.is_dir():
             continue
         if path.is_symlink():
             raise QuicklyError(f"snippet contains a symlink: {path}")
@@ -160,6 +161,8 @@ def plan_files(root: Path, project: dict, snippet: Snippet, item: str | None = N
         # Resolving also catches symlinked directories that lead out of the project.
         if not target.resolve().is_relative_to(root.resolve()):
             raise QuicklyError(f"snippet would write outside project: {rendered}")
+        if target.suffix == ".py" and keyword.iskeyword(target.stem):
+            raise QuicklyError(f"'{target.stem}' is a reserved word in Python and cannot name a module")
         pairs.append((path, target))
     conflicts = [target for _, target in pairs if target.exists()]
     if conflicts:
@@ -168,32 +171,79 @@ def plan_files(root: Path, project: dict, snippet: Snippet, item: str | None = N
     return pairs
 
 
-def list_for_translation(root: Path, files: list[Path]) -> None:
-    """Add new source and UI files to po/POTFILES.in when the project has one."""
+def _plan_potfiles(root: Path, project: dict, files: list[Path]) -> bytes | None:
+    """Return the new po/POTFILES.in content, or None when it needs no change."""
     potfiles = root / POTFILES
     if not potfiles.is_file() or not potfiles.resolve().is_relative_to(root.resolve()):
-        return
+        return None
     content = potfiles.read_bytes()
     listed = {line.strip() for line in content.splitlines()}
-    names = [path.relative_to(root).as_posix().encode() for path in files if path.suffix in (".py", ".ui")]
+    package = package_dir(root, project)
+    names = [path.relative_to(root).as_posix().encode() for path in files
+             if path.suffix in (".py", ".ui") and path.is_relative_to(package)]
     missing = [name for name in names if name not in listed]
-    if missing:
-        separator = b"\n" if content and not content.endswith(b"\n") else b""
-        potfiles.write_bytes(content + separator + b"\n".join(missing) + b"\n")
+    if not missing:
+        return None
+    separator = b"\n" if content and not content.endswith(b"\n") else b""
+    return content + separator + b"\n".join(missing) + b"\n"
+
+
+@dataclass(frozen=True)
+class Plan:
+    """Everything one 'quickly add' would do. Building a plan writes nothing."""
+
+    snippet: Snippet
+    variables: dict[str, str]
+    license: str | None
+    files: list[tuple[Path, Path]]  # (snippet source, project destination)
+    updates: dict[Path, bytes]  # existing project file -> new content
+
+    @property
+    def created(self) -> list[Path]:
+        return [target for _, target in self.files]
+
+
+def plan_snippet(root: Path, project: dict, kind: str, item: str | None = None) -> Plan:
+    """Validate an addition and return what it would change."""
+    snippet = get_snippet(project.get("template", ""), kind)
+    variables = variables_for(project, snippet, item)
+    files = _plan_files(root, project, snippet, variables)
+    potfiles = _plan_potfiles(root, project, [target for _, target in files])
+    updates = {} if potfiles is None else {root / POTFILES: potfiles}
+    return Plan(snippet, variables, project.get("license"), files, updates)
+
+
+def apply_snippet(plan: Plan) -> None:
+    """Carry out a plan. On any failure, restore the project to its earlier state."""
+    from .commands.license import LICENSE_FILES, mark_generated_files
+
+    originals = {path: path.read_bytes() for path in plan.updates}
+    written, directories = [], []
+    try:
+        for source, target in plan.files:
+            missing = [parent for parent in target.parents if not parent.exists()]
+            target.parent.mkdir(parents=True, exist_ok=True)
+            directories += reversed(missing)
+            with target.open("x"):  # Never replace a file that appeared after planning.
+                written.append(target)
+            render_file(source, target, plan.variables)
+        if plan.license in LICENSE_FILES:
+            mark_generated_files(written, plan.license)
+        for path, content in plan.updates.items():
+            path.write_bytes(content)
+    except BaseException:  # Also undo when the user presses Ctrl+C.
+        for path in written:
+            path.unlink(missing_ok=True)
+        for directory in reversed(directories):
+            with contextlib.suppress(OSError):  # Keep directories that got other files.
+                directory.rmdir()
+        for path, content in originals.items():
+            path.write_bytes(content)
+        raise
 
 
 def add_piece(root: Path, project: dict, kind: str, item: str | None = None):
     """Add snippet to project. Returns (files created, variables)."""
-    snippet = get_snippet(project.get("template", ""), kind)
-    variables = variables_for(project, snippet, item)
-
-    created = []
-    for path, dest in plan_files(root, project, snippet, item):
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        render_file(path, dest, variables)
-        created.append(dest)
-    from .commands.license import LICENSE_FILES, mark_generated_files
-    if project.get("license") in LICENSE_FILES:
-        mark_generated_files(created, project["license"])
-    list_for_translation(root, created)
-    return created, variables
+    plan = plan_snippet(root, project, kind, item)
+    apply_snippet(plan)
+    return plan.created, plan.variables

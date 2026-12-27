@@ -59,7 +59,9 @@ Aja nämä komennot Quickly-projektin sisältä tai sen alihakemistosta:
   ohjeet uuden luomiseen generoidun UI-tiedoston kanssa. Se etsii `main.ui`-tiedoston
   tavallisesta pakettisijainnista ja sitten alihakemistoista.
 - `quickly add` (tai `quickly add --list`) listaa nykyisen projektin templaten
-  saatavilla olevat snippetit.
+  saatavilla olevat snippetit. Lisää mihin tahansa lisäykseen `--dry-run`, niin näet
+  luotavat ja muuttuvat tiedostot ilman, että mitään kirjoitetaan. Jos lisäys
+  epäonnistuu, Quickly poistaa jo luomansa tiedostot.
 - `quickly snippet list` listaa nykyisen projektin templaten saatavilla olevat snippetit.
 - `quickly add window NIMI` luo ikkunaluokan ja GtkBuilder UI -tiedoston
   mallipohjan snippetistä. Kehittäjän pitää yhdistää uusi ikkuna sovellukseen

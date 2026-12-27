@@ -16,6 +16,8 @@ All notable changes to Quickly are recorded here.
 - Add a CI test that starts a generated application in GTK with Finnish translations.
 - Add tests for the `quickly snippet` command.
 - Limit doctracker to code search and checks in the contributor instructions.
+- Add `quickly add --dry-run` to preview an addition. A failed addition is now undone
+  completely instead of leaving some of its files behind.
 
 ### Fixed
 

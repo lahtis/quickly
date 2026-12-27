@@ -48,6 +48,8 @@ Error messages may include details reported by external tools (for example
 ## Command-specific data
 
 - `--version` and `--about` return `version` and, for `--about`, `developer`.
+- `add` returns `snippet` and `template`. A dry run also returns `dry_run`,
+  `planned_outputs`, and `planned_updates`, and leaves `created` and `modified` empty.
 - `license` returns the selected `license`.
 - `save` returns `saved` and `commit`. When there is nothing to commit,
   `saved` is false and `commit` is null.

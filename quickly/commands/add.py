@@ -3,7 +3,7 @@
 
 from ..project import find_project_root, load_project
 from ..results import complete
-from ..snippets_core import POTFILES, add_piece, discover_snippets, get_snippet, make_item_variables  # noqa: F401
+from ..snippets_core import add_piece, apply_snippet, discover_snippets, make_item_variables, plan_snippet  # noqa: F401
 
 
 def register(subparsers):
@@ -11,6 +11,7 @@ def register(subparsers):
     parser.add_argument("kind", nargs="?", help="what to add (or use --list)")
     parser.add_argument("item", nargs="?", help="name of the new piece, e.g. settings")
     parser.add_argument("--list", action="store_true", help="list available snippets")
+    parser.add_argument("--dry-run", action="store_true", help="show the changes without writing files")
     parser.set_defaults(func=run)
 
 
@@ -41,11 +42,17 @@ def run(args):
         }
         return complete(args, message="\n".join(lines) if lines else f"No snippets available for template '{template}'.", data=data)
 
-    snippet = get_snippet(template, args.kind)
-    potfiles = root / POTFILES
-    before = potfiles.read_bytes() if potfiles.is_file() else None
-    files, v = add_piece(root, project, args.kind, args.item)
-    modified = [potfiles] if before is not None and potfiles.read_bytes() != before else []
+    plan = plan_snippet(root, project, args.kind, args.item)
+    snippet, v, files, modified = plan.snippet, plan.variables, plan.created, list(plan.updates)
+    if args.dry_run:
+        for path in files:
+            print(f"Would create {path.relative_to(root)}")
+        for path in modified:
+            print(f"Would update {path.relative_to(root)}")
+        return complete(args, data={"snippet": snippet.name, "template": template, "dry_run": True,
+                                    "planned_outputs": [str(path) for path in files],
+                                    "planned_updates": [str(path) for path in modified]})
+    apply_snippet(plan)
 
     for path in files:
         print(f"Created {path.relative_to(root)}")

@@ -59,7 +59,9 @@ Run these commands from inside a Quickly project or one of its subdirectories:
   instructions for creating one with the generated UI file. It looks for
   `main.ui` in the usual package location and then in subdirectories.
 - `quickly add` (or `quickly add --list`) lists available snippets for the
-  current project template.
+  current project template. Add `--dry-run` to any addition to see the files it would
+  create or update without writing them. If an addition fails, Quickly removes the
+  files it had already created.
 - `quickly snippet list` lists available snippets for the current project template.
 - `quickly add window NAME` creates a window class and GtkBuilder UI file from
   the template snippet. The new window must be connected to the application in

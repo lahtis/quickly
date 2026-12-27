@@ -50,6 +50,9 @@ jotta virheistä olisi mahdollista toipua.
 
 - `--version` ja `--about` palauttavat `version`-kentän ja `--about` myös
   `developer`-kentän.
+- `add` palauttaa `snippet`- ja `template`-kentät. Dry-run palauttaa lisäksi kentät
+  `dry_run`, `planned_outputs` ja `planned_updates` ja jättää `created`- ja
+  `modified`-kentät tyhjiksi.
 - `license` palauttaa valitun `license`-arvon.
 - `save` palauttaa `saved` ja `commit`. Kun commitoitavaa ei ole, `saved` on
   false ja `commit` on null.
