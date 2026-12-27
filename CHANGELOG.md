@@ -29,6 +29,8 @@ All notable changes to Quickly are recorded here.
 - Lock run-success and missing-editor JSON contract paths.
 - Add layout resolution regression test for src-layout and legacy flat-layout
   projects.
+- Reject symlinked template directories that escape the template root and lock
+  run_tool error formatting to tool name plus output (no command arguments).
 
 ### Fixed
 

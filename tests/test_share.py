@@ -153,6 +153,16 @@ class ShareTest(unittest.TestCase):
         self.assertEqual(result["status"], "error")
         self.assertIn("signing-key", result["message"])
 
+    def test_run_tool_error_reports_tool_name_and_output_only(self):
+        from quickly.commands.share import run_tool
+        with tempfile.TemporaryDirectory() as d:
+            with self.assertRaises(QuicklyError) as err:
+                run_tool(["sh", "-c", "echo details >&2; exit 1"], Path(d))
+        message = str(err.exception)
+        self.assertIn("sh failed:", message)
+        self.assertIn("details", message)
+        self.assertNotIn("echo details", message)
+
     def test_invalid_ppa_config_table_returns_json_error(self):
         config = self.root / "pyproject.toml"
         config.write_text(config.read_text().replace('[tool.quickly.share.ppa]', '[tool.quickly.share]\nppa = "bad"'), encoding="utf-8")

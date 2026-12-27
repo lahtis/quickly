@@ -102,6 +102,18 @@ class ExternalTemplatesTest(unittest.TestCase):
             with self.assertRaisesRegex(QuicklyError, "symlink"):
                 create_project("console-example", "my-app", self.temp.name, use_git=False)
 
+    def test_template_symlinked_directory_escape_is_rejected(self):
+        root = Path(self.temp.name) / "symlink-dir-template"
+        shutil.copytree(EXAMPLE, root)
+        outside_dir = Path(self.temp.name) / "outside"
+        outside_dir.mkdir()
+        (outside_dir / "secret.txt").write_text("secret", encoding="utf-8")
+        link = root / "templates" / "console-example" / "linked"
+        link.symlink_to(outside_dir, target_is_directory=True)
+        with patch.dict(os.environ, {"QUICKLY_TEMPLATE_PATH": str(root)}):
+            with self.assertRaisesRegex(QuicklyError, "template"):
+                create_project("console-example", "my-app", self.temp.name, use_git=False)
+
     def test_user_config_directory_is_discovered_without_environment_path(self):
         home = Path(self.temp.name)
         config = home / ".config/quickly"
