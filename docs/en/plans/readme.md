@@ -4,6 +4,8 @@ This plan prioritizes improvements to Quickly, a GTK 4 and Python project
 generator. Start with the phase marked **Next** and update its status when the
 work is completed or reprioritized. No phase is marked **Next** at the moment; choose
 one before starting new feature work. Phase 17 is the only planned phase left.
+Smaller items postponed in completed phases are listed under
+[Deferred items](#deferred-items).
 
 ## Phase 1: guided tutorial
 
@@ -372,8 +374,8 @@ New projects record the generator, schema, and template versions independently.
 Legacy metadata remains readable without being rewritten. Newer known schema
 and template revisions are rejected by metadata readers with update guidance.
 Tests cover legacy metadata and unsupported revisions. The
-[compatibility guide](../compatibility.md) documents the limits. An upgrade
-command is deferred until migration rules are defined.
+[compatibility guide](../compatibility.md) documents the limits. The
+`quickly upgrade` command was added later in Phase 22.3.
 
 ## Phase 11: template extensibility
 
@@ -834,6 +836,15 @@ Completion criteria:
 
 **Status: Complete**
 
+Translate the user-facing documentation into Finnish under `docs/fi/` while
+keeping English docs under `docs/en/` as the canonical source.
+
+Completion criteria:
+
+- `docs/fi/` mirrors the current `docs/en/` pages.
+- Links and command names remain accurate.
+- English remains canonical; Finnish docs are kept in sync when updated.
+
 ## Phase 21: Multi-series PPA sharing
 
 **Status: Complete**
@@ -846,15 +857,6 @@ Completion criteria:
 - For multiple series, Quickly builds/uploads one source package per series with a series-specific Debian version (default `{upstream}-0ppa1~{series}1`) unless an explicit version is given; explicit single-version override is rejected for multiple series.
 - Dry-run/JSON show all planned series.
 - Docs/changelog/tests updated.
-
-Translate the user-facing documentation into Finnish under `docs/fi/` while
-keeping English docs under `docs/en/` as the canonical source.
-
-Completion criteria:
-
-- `docs/fi/` mirrors the current `docs/en/` pages.
-- Links and command names remain accurate.
-- English remains canonical; Finnish docs are kept in sync when updated.
 
 ## Phase 22: More templates and snippets
 
@@ -1081,6 +1083,21 @@ Completion criteria:
 - New snippets/templates are bundled, documented, and covered by tests.
 - `quickly add` lists/selects the expanded snippet set.
 - `quickly upgrade` has a defined compatibility and safety contract.
+
+## Deferred items
+
+These were postponed or left optional in completed phases. None is scheduled; move an
+item into a phase of its own before starting it.
+
+- `quickly i18n update` for extracting and merging translations. The steps are
+  documented for manual use (Phase 16.2).
+- Translations of Quickly's own command-line messages (Phase 12).
+- PyPI and Flatpak distribution of Quickly (Phase 8).
+- `mypy` checks, once type annotations are maintained (Phase 18.5).
+- Snippets from the original Quickly that have not been evaluated: `indicator`,
+  `help-guide`, `treeview`, `desktop-entry`, and `autostart` (Phase 22.1.5).
+- `quickly upgrade` for template revisions 1 and 2, projects without a revision, and
+  custom templates (Phase 22.3).
 
 ## Out of scope for the initial plan
 

@@ -4,7 +4,8 @@ Tämä suunnitelma priorisoi Quicklyn, GTK 4- ja Python-projektigeneraattorin,
 parannukset. Aloita vaiheesta, joka on merkitty **Seuraava** (**Next**), ja
 päivitä sen tila, kun työ on valmis tai prioriteetit muuttuvat. Mikään vaihe ei ole
 nyt merkitty seuraavaksi; valitse sellainen ennen uuden ominaisuuden aloittamista.
-Vain vaihe 17 on enää suunniteltuna.
+Vain vaihe 17 on enää suunniteltuna. Valmiista vaiheista lykätyt pienemmät asiat ovat
+kohdassa [Lykätyt asiat](#lykätyt-asiat).
 
 ## Vaihe 1: ohjattu tutoriaali
 
@@ -293,8 +294,8 @@ Uudet projektit tallentavat generaattorin, skeeman ja mallipohjan versiot
 itsenäisesti. Legacy-metatiedot pysyvät luettavina ilman uudelleenkirjoitusta.
 Uudemmat tunnetut skeema- ja mallipohjarevisiot hylätään metatietojen lukijoissa
 päivitysohjeella. Testit kattavat legacy-metadatan ja ei-tuetut revisiot.
-[Yhteensopivuusohje](../compatibility.md) dokumentoi rajat. Upgrade-komento on
-lykätty, kunnes migraatiosäännöt on määritelty.
+[Yhteensopivuusohje](../compatibility.md) dokumentoi rajat. `quickly upgrade` -komento
+lisättiin myöhemmin vaiheessa 22.3.
 
 ## Vaihe 11: mallipohjien laajennettavuus
 
@@ -658,6 +659,15 @@ Laajenna Quickly nykyisen yhden templaten ja kahden snippetin yli.
 
 **Tila: Valmis**
 
+Toteutuksen aikana tehdyt päätökset:
+
+- Manifestin kentät ovat `name`, `version`, `description`, `requires_item`, `usage` ja
+  `post_notes`. Kaikki snippetit vain kopioivat tiedostoja, joten `vars`, `requires`,
+  `operations` ja ankkurilisäykset jätettiin pois, kunnes jokin snippet tarvitsee niitä.
+- Snippetin tiedostoilla on oikeat nimensä `templates/*.tpl`-tiedostojen sijaan.
+- Kytkentä näytetään ohjeina; Quickly ei muokkaa käyttäjän koodia.
+- Toistettu lisäys hylätään, ja epäonnistunut lisäys perutaan kokonaan.
+
 Tavoite: tee `quickly add` -komennosta hyödyllinen oikeassa projektikehityksessä
 lisäämällä pieni, hyvin tuettu snippet-joukko ja tekemällä snippeteistä löydettäviä.
 
@@ -780,6 +790,21 @@ Valmistumiskriteerit:
 - Uudet snippetit/templatet bundlattu, dokumentoitu ja testattu.
 - `quickly add` listaa/valitsee laajennetun snippet-joukon.
 - `quickly upgrade` -komennolla on määritelty yhteensopivuus- ja turvallisuussopimus.
+
+## Lykätyt asiat
+
+Nämä lykättiin tai jätettiin valinnaisiksi valmiissa vaiheissa. Mitään niistä ei ole
+aikataulutettu; tee asiasta oma vaihe ennen sen aloittamista.
+
+- `quickly i18n update` käännösten poimimiseen ja yhdistämiseen. Vaiheet on dokumentoitu
+  käsin tehtäviksi (vaihe 16.2).
+- Quicklyn omien komentoriviviestien käännökset (vaihe 12).
+- Quicklyn jakelu PyPI:ssä ja Flatpakina (vaihe 8).
+- `mypy`-tarkistukset, kun tyyppiannotaatioita ylläpidetään (vaihe 18.5).
+- Alkuperäisen Quicklyn snippetit, joita ei ole arvioitu: `indicator`, `help-guide`,
+  `treeview`, `desktop-entry` ja `autostart` (vaihe 22.1.5).
+- `quickly upgrade` mallipohjan revisioille 1 ja 2, projekteille ilman revisiota ja omille
+  mallipohjille (vaihe 22.3).
 
 ## Alkuperäisen suunnitelman ulkopuolella
 

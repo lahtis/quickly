@@ -88,6 +88,9 @@ All notable changes to Quickly are recorded here.
   the application version if an earlier Quickly already uploaded the same version.
 - Correct the localization guide about `quickly i18n compile`, list `i18n` and
   `snippet` in the README, and mark the next phase in the development plan.
+- Correct the development plans: list deferred items, mention the finished `quickly upgrade`
+  in Phase 10, restore the Phase 20 text to its own section, and add the Phase 22.1
+  decisions to the Finnish plan.
 
 ## 1.0.1 - 2026-12-27
 
