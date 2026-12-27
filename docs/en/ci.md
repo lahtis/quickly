@@ -12,6 +12,10 @@ and runs a real (non-simulated) `msgfmt`/`quickly i18n compile` and Git
 `quickly save` smoke path. The job also builds a source distribution and wheel
 and checks an isolated wheel installation outside the checkout.
 
+The GTK job starts a generated application on a virtual display in Finnish. It
+checks that the main window, an added window, and the About dialog open and show
+translated text.
+
 The PPA tests use simulated signing and upload tools. CI does not publish to
 Launchpad or create releases.
 
@@ -40,7 +44,9 @@ but CI and contributor docs use `unittest` as the supported runner.
 
 For the Debian integration tests, install `dpkg-dev`, `debhelper`, `make`, Git,
 and `gettext` (for `msgfmt`). Tests requiring unavailable tools are skipped and
-the verbose test output reports the reason.
+the verbose test output reports the reason. The GTK test also needs PyGObject,
+GTK 4, Xvfb, and a UTF-8 locale. Set `QUICKLY_REQUIRE_GTK=1` to make it fail
+instead of being skipped when something is missing.
 
 To check the wheel, install it in a second virtual environment and run
 `quickly new` and `quickly add` from outside the checkout.

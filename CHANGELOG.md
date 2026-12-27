@@ -13,6 +13,7 @@ All notable changes to Quickly are recorded here.
 - Harden existing ubuntu-application template and window/about snippets with safe UI loading checks and smoke tests.
 - Skip in-process i18n missing-source test when `msgfmt` is unavailable.
 - Add `quickly new --app-id` to choose the application ID, and store it in `quickly.json`.
+- Add a CI test that starts a generated application in GTK with Finnish translations.
 
 ### Fixed
 

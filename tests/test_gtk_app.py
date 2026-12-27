@@ -1,0 +1,142 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Start a generated application in GTK, in Finnish, through 'quickly run'."""
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+from quickly.commands.i18n import compile_catalogs
+from quickly.commands.new import create_project
+from quickly.project import load_project
+from quickly.snippets_core import add_piece
+
+# CI sets this so that a missing dependency fails the job instead of skipping the test.
+REQUIRED = os.environ.get("QUICKLY_REQUIRE_GTK") == "1"
+METADATA = {"author": "Matti \"Masa\" O'Neil", "website": "https://example.com/?a=1&b=2",
+            "description": "Notes & <lists>"}
+CATALOG = """msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\\n"
+msgid "Click me"
+msgstr "Paina"
+msgid "Button clicked!"
+msgstr "Painettu!"
+msgid "Settings"
+msgstr "Asetukset"
+msgid "Project website"
+msgstr "Projektin sivusto"
+"""
+# Python imports sitecustomize at startup, so the application itself runs unchanged.
+PROBE = '''
+import sys
+if sys.orig_argv[1:3] == ["-m", "gtk_demo"]:
+    import json, os
+    import gi
+    gi.require_version("Gtk", "4.0")
+    from gi.repository import Gio, GLib, Gtk
+
+    def labels(widget):
+        found = [widget.get_label()] if isinstance(widget, (Gtk.Label, Gtk.Button)) else []
+        child = widget.get_first_child()
+        while child is not None:
+            found += labels(child)
+            child = child.get_next_sibling()
+        return found
+
+    def probe():
+        app = Gio.Application.get_default()
+        window = app.get_active_window() if app else None
+        if window is None:
+            return GLib.SOURCE_CONTINUE
+        result = {"main": labels(window.get_child())}
+        try:
+            from gtk_demo.settings_window import SettingsWindow
+            window.on_hello_clicked(None)
+            result["clicked"] = window.hello_label.get_label()
+            settings = SettingsWindow(transient_for=window)
+            result["settings"] = [settings.get_title(), *labels(settings.get_child())]
+            app.activate_action("about", None)
+            about = next(w for w in Gtk.Window.list_toplevels() if isinstance(w, Gtk.AboutDialog))
+            result["about"] = [about.get_website_label(), about.get_comments(), about.get_website(),
+                               *about.get_authors()]
+        finally:
+            with open(os.environ["QUICKLY_PROBE_RESULT"], "w", encoding="utf-8") as stream:
+                json.dump(result, stream)
+            app.quit()
+        return GLib.SOURCE_REMOVE
+
+    GLib.timeout_add(50, probe)
+'''
+
+
+def finnish_locale():
+    """Return an installed UTF-8 locale; gettext ignores LANGUAGE in the C locale."""
+    names = subprocess.run(["locale", "-a"], capture_output=True, text=True, check=False).stdout.split()
+    usable = [name for name in names if name.lower().endswith((".utf8", ".utf-8")) and not name.startswith("C.")]
+    return next((name for name in usable if name.startswith("fi_FI")), usable[0] if usable else None)
+
+
+def missing_requirement():
+    for tool in ("Xvfb", "msgfmt", "locale"):
+        if not shutil.which(tool):
+            return f"{tool} is not installed"
+    check = "import gi; gi.require_version('Gtk', '4.0'); from gi.repository import Gtk"
+    if subprocess.run([sys.executable, "-c", check], capture_output=True, check=False).returncode:
+        return "PyGObject with GTK 4 is not installed"
+    return None if finnish_locale() else "no UTF-8 locale is installed"
+
+
+class GtkApplicationTest(unittest.TestCase):
+    def setUp(self):
+        missing = missing_requirement()
+        if missing:
+            (self.fail if REQUIRED else self.skipTest)(missing)
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.tmp = Path(self.temp.name)
+
+    def start_display(self):
+        """Start a private X server and return its display name."""
+        server = subprocess.Popen(["Xvfb", "-displayfd", "1", "-screen", "0", "800x600x24", "-nolisten", "tcp"],
+                                  stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+        self.addCleanup(server.stdout.close)
+        self.addCleanup(server.wait)
+        self.addCleanup(server.terminate)
+        number = server.stdout.readline().strip()
+        self.assertTrue(number, "Xvfb did not start")
+        return f":{number}"
+
+    def test_application_runs_translated(self):
+        root = create_project("ubuntu-application", "gtk-demo", self.tmp, use_git=False, **METADATA)
+        project = load_project(root)
+        add_piece(root, project, "window", "settings")
+        (root / "po" / "fi.po").write_text(CATALOG, encoding="utf-8")
+        compile_catalogs(root, project, language="fi")
+        probe = self.tmp / "probe"
+        probe.mkdir()
+        (probe / "sitecustomize.py").write_text(PROBE, encoding="utf-8")
+        result = self.tmp / "result.json"
+        env = dict(
+            os.environ, DISPLAY=self.start_display(), GDK_BACKEND="x11", GSK_RENDERER="cairo", GTK_A11Y="none",
+            DBUS_SESSION_BUS_ADDRESS="disabled:", LC_ALL=finnish_locale(), LANGUAGE="fi",
+            PYTHONPATH=os.pathsep.join((str(probe), str(Path(__file__).resolve().parents[1]))),
+            QUICKLY_PROBE_RESULT=str(result),
+        )
+        process = subprocess.run([sys.executable, "-m", "quickly", "run"], cwd=root, env=env,
+                                 capture_output=True, text=True, timeout=60, check=False)
+        self.assertEqual(process.returncode, 0, process.stderr)
+        self.assertTrue(result.is_file(), process.stderr)
+        shown = json.loads(result.read_text(encoding="utf-8"))
+        self.assertIn("Paina", shown["main"], process.stderr)
+        self.assertEqual(shown.get("clicked"), "Painettu!", process.stderr)
+        self.assertEqual(shown.get("settings", [])[:2], ["Asetukset", "Asetukset"], process.stderr)
+        self.assertEqual(shown.get("about"), ["Projektin sivusto", METADATA["description"], METADATA["website"],
+                                              METADATA["author"]], process.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()

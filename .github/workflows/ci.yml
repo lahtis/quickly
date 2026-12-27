@@ -28,6 +28,21 @@ jobs:
           coverage run -m unittest discover -s tests -v
           coverage report
 
+  gtk:
+    name: Generated application in GTK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install GTK, a virtual display, and a Finnish locale
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends python3-gi gir1.2-gtk-4.0 xvfb gettext locales
+          sudo locale-gen fi_FI.UTF-8
+      - name: Start the application
+        env:
+          QUICKLY_REQUIRE_GTK: "1"
+        run: /usr/bin/python3 -m unittest -v tests.test_gtk_app
+
   debian:
     name: Debian packages and installed wheel
     runs-on: ubuntu-latest

@@ -13,6 +13,10 @@ simuloidun) `msgfmt`/`quickly i18n compile` - ja Git `quickly save` -savupolun.
 Jobi rakentaa myös lähdejakelun ja wheelin ja tarkistaa eristetyn wheel-asennuksen
 checkoutin ulkopuolella.
 
+GTK-jobi käynnistää luodun sovelluksen virtuaalinäytöllä suomeksi. Se tarkistaa,
+että pääikkuna, lisätty ikkuna ja Tietoja-ikkuna avautuvat ja näyttävät
+käännetyn tekstin.
+
 PPA-testit käyttävät simuloituja allekirjoitus- ja lähetystyökaluja. CI ei julkaise
 Launchpadiin eikä luo julkaisuja.
 
@@ -41,7 +45,9 @@ mutta CI ja contributor-ohjeet käyttävät `unittest`iä tuettuna ajotapana.
 
 Debian-integraatiotestejä varten asenna `dpkg-dev`, `debhelper`, `make`, Git ja
 `gettext` (`msgfmt`-työkalua varten). Testit, jotka tarvitsevat puuttuvia työkaluja,
-ohitetaan ja verbose-tuloste kertoo syyn.
+ohitetaan ja verbose-tuloste kertoo syyn. GTK-testi tarvitsee lisäksi PyGObjectin,
+GTK 4:n, Xvfb:n ja UTF-8-lokaalin. Aseta `QUICKLY_REQUIRE_GTK=1`, niin testi
+epäonnistuu ohittamisen sijaan, jos jotain puuttuu.
 
 Wheelin tarkistamiseksi asenna se toiseen virtuaaliympäristöön ja aja
 `quickly new` ja `quickly add` checkoutin ulkopuolella.
