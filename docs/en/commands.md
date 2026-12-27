@@ -51,9 +51,10 @@ Run these commands from inside a Quickly project or one of its subdirectories:
 - `quickly add window NAME` creates a window class and GtkBuilder UI file from
   the template snippet. The new window must be connected to the application in
   code by the developer.
-- `quickly add about` creates an About dialog module and UI file. The command
-  prints an example for opening the dialog from an application window. It
-  refuses to overwrite existing files.
+- `quickly add about` creates an About dialog module and UI file. New
+  `ubuntu-application` projects already include an About dialog by default;
+  this command is mainly for older projects that do not have one. It prints
+  an example for opening the dialog and refuses to overwrite existing files.
 - `quickly license SPDX` changes the project's `LICENSE` file and updates its
   `quickly.json` license identifier, managed README notice, and package
   metadata. It updates source notices previously inserted by Quickly.

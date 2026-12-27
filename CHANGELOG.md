@@ -31,6 +31,8 @@ All notable changes to Quickly are recorded here.
   projects.
 - Reject symlinked template directories that escape the template root and lock
   run_tool error formatting to tool name plus output (no command arguments).
+- Update man page and command docs to note that new projects already include
+  the About dialog and fix man page formatting.
 
 ### Fixed
 
