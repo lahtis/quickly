@@ -14,7 +14,7 @@ from string import Template
 from .errors import QuicklyError
 from .project import package_dir, source_root
 from .render import check_name, make_variables, render_file, substitute_path
-from .templates import discover_templates, resolve_template
+from .templates import discover_templates, resolve_template, template_defaults
 
 POTFILES = Path("po/POTFILES.in")
 
@@ -149,6 +149,8 @@ def _item_for(snippet: Snippet, project: dict, item: str | None) -> str | None:
 def variables_for(project: dict, snippet: Snippet, item: str | None) -> dict[str, str]:
     item = _item_for(snippet, project, item)
     variables = {**make_variables(project["name"]), "pkg": project["pkg"]}
+    defaults = template_defaults(resolve_template(snippet.template)[1], variables)
+    variables.update({key: defaults[key] for key in ("description", "summary")})
     for key in ("app_id", "author", "website", "description", "license_name"):
         value = project.get(key)
         if isinstance(value, str) and value:

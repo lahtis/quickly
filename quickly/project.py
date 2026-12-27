@@ -7,7 +7,7 @@ from pathlib import Path
 
 from ._versio import __version__
 from .errors import QuicklyError
-from .templates import discover_templates, resolve_template
+from .templates import DEFAULTS_KEY, discover_templates, resolve_template
 
 PROJECT_FILE = "quickly.json"
 PROJECT_SCHEMA_VERSION = 1
@@ -26,6 +26,7 @@ def template_revision(template):
 def write_creation_metadata(root):
     """Record the generator and schema versions in a newly rendered project."""
     data = load_project(root)
+    data.pop(DEFAULTS_KEY, None)
     data["schema_version"] = PROJECT_SCHEMA_VERSION
     data["generator_version"] = __version__
     (root / PROJECT_FILE).write_text(

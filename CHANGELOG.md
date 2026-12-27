@@ -30,6 +30,9 @@ All notable changes to Quickly are recorded here.
 - Add the `ubuntu-cli` template plan.
 - Let `quickly package`, `release`, and `share ppa` build command-line programs that use
   `[project.scripts]`.
+- Add the `ubuntu-cli` template for command-line programs that need only Python.
+- Let each template define its default description and next steps with `_quickly_defaults`
+  in its `quickly.json`.
 
 ### Fixed
 

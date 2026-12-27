@@ -72,6 +72,20 @@ projektia luodessaan. Kasvata mallipohjan revisiota, kun muutat mallipohjan
 sopimusta. Vanhoja projekteja ei koskaan kirjoiteta uudelleen automaattisesti.
 Katso [Yhteensopivuus](compatibility.md).
 
+Saman tiedoston valinnainen `_quickly_defaults`-olio määrittää tekstit, joita Quickly
+käyttää, kun käyttäjä ei anna omiaan. Sitä ei kopioida projekteihin:
+
+```json
+"_quickly_defaults": {
+  "description": "$title is a command-line program.",
+  "summary": "$title command-line program",
+  "next_steps": {"quickly run -- --help": "show the commands"}
+}
+```
+
+`next_steps` sisältää komennot, jotka näytetään `quickly new` -komennon jälkeen, ja
+niiden lyhyet selitykset.
+
 ## Sijoitukset ja snippetit
 
 Tekstitiedostot käyttävät Pythonin string-template-sijoituksia. Saatavilla olevat

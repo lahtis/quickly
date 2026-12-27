@@ -71,6 +71,19 @@ versions when creating the project. Increment the template revision when
 changing the template contract. Older projects are never rewritten
 automatically. See [Compatibility](compatibility.md).
 
+An optional `_quickly_defaults` object in that file sets the texts Quickly uses when
+the user gives none. It is not copied into projects:
+
+```json
+"_quickly_defaults": {
+  "description": "$title is a command-line program.",
+  "summary": "$title command-line program",
+  "next_steps": {"quickly run -- --help": "show the commands"}
+}
+```
+
+`next_steps` maps the commands shown after `quickly new` to short explanations.
+
 ## Substitutions and snippets
 
 Text files use Python string-template substitutions. Available variables are

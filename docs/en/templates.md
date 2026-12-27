@@ -2,10 +2,14 @@
 
 ## Available templates
 
-Use `quickly new --help` for the creation options. The bundled template is
-`ubuntu-application`.
+Use `quickly new --help` for the creation options. The bundled templates are:
+
+- `ubuntu-application`: a GTK 4 application with a window.
+- `ubuntu-cli`: a command-line program that needs only Python.
 
 You can also configure [custom template collections](custom-templates.md).
+
+## Create a graphical application
 
 ```sh
 quickly new ubuntu-application my-app
@@ -20,6 +24,31 @@ selected.
 It initializes and verifies a Git repository unless `--no-git` is supplied.
 The repository starts without commits. See the [Git guide](git.md) for
 initialization and first-commit instructions.
+
+## Create a command-line program
+
+```sh
+quickly new ubuntu-cli my-tool
+cd my-tool
+quickly run -- count README.md
+```
+
+The working example counts lines, words, and characters in files or standard input:
+
+```sh
+my-tool count notes.txt
+cat notes.txt | my-tool count
+my-tool count --json notes.txt
+```
+
+Commands and messages are in `src/<package>/cli.py`, the logic is in `core.py`, and
+`tests/test_cli.py` has tests that pass from the start. Errors go to standard error.
+The exit code is 0 for success, 1 when a file cannot be read, and 2 for wrong usage.
+
+`quickly run` starts the program in the project directory, so relative file names are
+looked up there, even when you call it from a subdirectory. `quickly package` builds a
+`.deb` that depends only on Python. The template has no translation files, so
+`quickly i18n` does not apply to it.
 
 ## Add a window
 

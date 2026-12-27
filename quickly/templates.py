@@ -4,12 +4,14 @@
 import json
 import os
 from pathlib import Path
+from string import Template
 
 from .errors import QuicklyError
 from .render import NAME_PATTERN
 
 PACKAGE_DIR = Path(__file__).resolve().parent
 TEMPLATE_PATH_ENV = "QUICKLY_TEMPLATE_PATH"
+DEFAULTS_KEY = "_quickly_defaults"  # Template settings that are not copied into projects.
 
 
 def template_roots():
@@ -71,3 +73,26 @@ def resolve_template(name):
     if type(revision) is not int or revision < 1:
         raise QuicklyError(f"{metadata} needs a positive integer template_version")
     return root, data
+
+
+def template_defaults(metadata, variables):
+    """Return the template's own texts and settings, using general values for missing ones."""
+    title = variables["title"]
+    defaults = {
+        "description": f"{title} is a Python application.",
+        "summary": f"{title} Python application",
+        "next_steps": {"quickly run": "start the app"},
+    }
+    given = metadata.get(DEFAULTS_KEY, {})
+    if not isinstance(given, dict):
+        raise QuicklyError(f"{DEFAULTS_KEY} must be a JSON object")
+    for key, fallback in defaults.items():
+        value = given.get(key, fallback)
+        if type(value) is not type(fallback) or not value:
+            raise QuicklyError(f"{DEFAULTS_KEY}: '{key}' has an invalid value")
+        defaults[key] = value
+    for key in ("description", "summary"):
+        defaults[key] = Template(defaults[key]).safe_substitute(variables)
+    if not all(isinstance(comment, str) for comment in defaults["next_steps"].values()):
+        raise QuicklyError(f"{DEFAULTS_KEY}: 'next_steps' must map commands to explanations")
+    return defaults

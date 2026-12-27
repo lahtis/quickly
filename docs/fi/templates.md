@@ -2,10 +2,14 @@
 
 ## Saatavilla olevat mallipohjat
 
-Käytä `quickly new --help` nähdäksesi luontivalitsimet. Mukana tuleva mallipohja
-on `ubuntu-application`.
+Käytä `quickly new --help` nähdäksesi luontivalitsimet. Mukana tulevat mallipohjat:
+
+- `ubuntu-application`: GTK 4 -sovellus, jossa on ikkuna.
+- `ubuntu-cli`: komentoriviohjelma, joka tarvitsee vain Pythonin.
 
 Voit myös määrittää [omia mallipohjakokoelmia](custom-templates.md).
+
+## Luo graafinen sovellus
 
 ```sh
 quickly new ubuntu-application my-app
@@ -20,6 +24,32 @@ kun projektille valitaan lisenssi.
 Se alustaa ja tarkistaa Git-repositorion, ellei `--no-git`-valitsinta anneta.
 Repositorio alkaa ilman committeja. Katso [Git-ohje](git.md) alustuksesta ja
 ensimmäisen commitin ohjeista.
+
+## Luo komentoriviohjelma
+
+```sh
+quickly new ubuntu-cli my-tool
+cd my-tool
+quickly run -- count README.md
+```
+
+Toimiva esimerkki laskee tiedostojen tai vakiosyötteen rivit, sanat ja merkit:
+
+```sh
+my-tool count muistio.txt
+cat muistio.txt | my-tool count
+my-tool count --json muistio.txt
+```
+
+Komennot ja viestit ovat tiedostossa `src/<paketti>/cli.py`, logiikka tiedostossa
+`core.py` ja heti läpi menevät testit tiedostossa `tests/test_cli.py`. Virheet menevät
+virhevirtaan. Poistumiskoodi on 0, kun kaikki onnistuu, 1, kun tiedostoa ei voi lukea,
+ja 2, kun käyttö on väärä.
+
+`quickly run` käynnistää ohjelman projektin juuressa, joten suhteelliset tiedostonimet
+haetaan sieltä, vaikka ajaisit komennon alihakemistossa. `quickly package` rakentaa
+`.deb`-paketin, joka tarvitsee vain Pythonin. Mallipohjassa ei ole käännöstiedostoja,
+joten `quickly i18n` ei koske sitä.
 
 ## Lisää ikkuna
 

@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Quickly template source. Emitted files use the selected project license, if any.
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "$name"
+version = "0.1.0"
+description = "$summary"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+$name = "$pkg.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+packages = ["$pkg"]
+
+[tool.quickly.debian]
+long-description = "$title is a command-line program written in Python."
+depends = ["python3 (>= 3.10)"]
+section = "utils"
+priority = "optional"
+architecture = "all"
+distribution = "unstable"
+changelog = "CHANGELOG.md"
+source-exclude = [".env", ".env.*"]

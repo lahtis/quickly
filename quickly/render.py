@@ -94,8 +94,8 @@ def make_variables(name):
         "author": "",
         "year": str(datetime.now().year),
         "website": "",
-        "description": f"{title} is a GTK 4 application.",
-        "summary": f"{title} GTK 4 desktop application",  # Short form for package metadata.
+        "description": "",  # The template provides the defaults for these two.
+        "summary": "",
         "license_name": "",
     }
 

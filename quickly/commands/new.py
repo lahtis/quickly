@@ -9,7 +9,7 @@ from ..errors import QuicklyError
 from ..project import write_creation_metadata
 from ..render import NAME_PATTERN, check_app_id, check_metadata, check_project_name, copy_tree, make_variables  # noqa: F401
 from ..results import complete
-from ..templates import discover_templates, resolve_template
+from ..templates import discover_templates, resolve_template, template_defaults
 from .license import LICENSE_FILES, holder_hint, license_text, mark_generated_files, set_project_license
 
 GITIGNORE = "__pycache__/\n*.pyc\n*.egg-info/\nbuild/\ndist/\n.venv/\n.env\n.env.*\n!.env.example\n"
@@ -18,7 +18,7 @@ NO_LICENSE = "none"
 
 def register(subparsers):
     parser = subparsers.add_parser("new", help="create a new project from a template")
-    parser.add_argument("template", help="template name, e.g. ubuntu-application")
+    parser.add_argument("template", help="template name, e.g. ubuntu-application or ubuntu-cli")
     parser.add_argument("name", help="project name, e.g. my-app")
     parser.add_argument("--dir", default=".", help="directory to create the project in (default: current)")
     parser.add_argument("--no-git", action="store_true", help="do not run 'git init'")
@@ -51,7 +51,7 @@ def create_project(template, name, parent_dir, use_git=True, license_identifier=
     if license_identifier is not None:
         license_text(license_identifier)  # Validate before creating any files.
 
-    template_root, _ = resolve_template(template)
+    template_root, metadata = resolve_template(template)
     template_dir = template_root / "templates" / template
 
     project_dir = Path(parent_dir) / name
@@ -62,8 +62,10 @@ def create_project(template, name, parent_dir, use_git=True, license_identifier=
     if use_git and not git:
         raise QuicklyError("git was not found. Install Git or use --no-git.")
 
-    project_dir.mkdir(parents=True)
     variables = make_variables(name)
+    defaults = template_defaults(metadata, variables)
+    variables.update({key: defaults[key] for key in ("description", "summary")})
+    project_dir.mkdir(parents=True)
     if description.strip():
         variables["description"] = variables["summary"] = description.strip()
     if author:
@@ -123,11 +125,11 @@ def run(args):
     print(f"Created {project_dir}")
     print("Next steps:")
     print(f"  cd {project_dir}")
-    print("  quickly run      # start the app")
-    steps = [f"cd {project_dir}", "quickly run"]
-    if args.template == "ubuntu-application":
-        print("  quickly design   # edit the user interface in Cambalache")
-        steps.append("quickly design")
+    commands = template_defaults(resolve_template(args.template)[1], make_variables(args.name))["next_steps"]
+    width = max(map(len, commands)) + 2
+    for command, comment in commands.items():
+        print(f"  {command:<{width}} # {comment}")
+    steps = [f"cd {project_dir}", *commands]
     hint = holder_hint(project_dir, args.license) if args.license != NO_LICENSE else None
     if hint:
         print(hint)

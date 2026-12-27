@@ -13,7 +13,7 @@ from quickly.cli import main
 from quickly.commands.new import create_project
 from quickly.errors import QuicklyError
 from quickly.project import load_project
-from quickly.templates import discover_templates
+from quickly.templates import discover_templates, template_defaults
 
 EXAMPLE = Path(__file__).resolve().parents[1] / "examples/custom-templates"
 
@@ -131,3 +131,14 @@ class ExternalTemplatesTest(unittest.TestCase):
         with patch.dict(os.environ, {"XDG_CONFIG_HOME": str(config_home),
                                      "QUICKLY_TEMPLATE_PATH": str(config)}):
             self.assertIn("console-example", discover_templates())
+
+
+class TemplateDefaultsTest(unittest.TestCase):
+    def test_general_values_and_validation(self):
+        variables = {"title": "My App"}
+        self.assertEqual(template_defaults({}, variables)["description"], "My App is a Python application.")
+        given = template_defaults({"_quickly_defaults": {"summary": "$title tool"}}, variables)
+        self.assertEqual((given["summary"], given["next_steps"]), ("My App tool", {"quickly run": "start the app"}))
+        for bad in ([], {"summary": 1}, {"description": ""}, {"next_steps": []}, {"next_steps": {"quickly run": 1}}):
+            with self.subTest(bad), self.assertRaisesRegex(QuicklyError, "_quickly_defaults"):
+                template_defaults({"_quickly_defaults": bad}, variables)
