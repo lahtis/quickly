@@ -6,6 +6,7 @@ Käytä `quickly new --help` nähdäksesi luontivalitsimet. Mukana tulevat malli
 
 - `ubuntu-application`: GTK 4 -sovellus, jossa on ikkuna.
 - `ubuntu-cli`: komentoriviohjelma, joka tarvitsee vain Pythonin.
+- `python-library`: kirjasto, jota muut Python-ohjelmat käyttävät.
 
 Voit myös määrittää [omia mallipohjakokoelmia](custom-templates.md).
 
@@ -61,6 +62,32 @@ quickly add module task-list
 Komentotiedostossa on omat valitsimet ja työn tekevä funktio. Quickly tulostaa kaksi
 riviä, jotka lisäät tiedostoon `cli.py`. Moduulissa on pieni toimiva luokka logiikalle
 ilman tulostusta.
+
+## Luo kirjasto
+
+```sh
+quickly new python-library my-lib
+cd my-lib
+python3 -m unittest discover -s tests
+```
+
+Toimiva esimerkki muuttaa tekstin osoitteisiin ja tiedostonimiin sopivaksi:
+
+```python
+from my_lib import make_slug
+
+make_slug("Hyvää päivää!")  # "hyvaa-paivaa"
+```
+
+`src/<paketti>/__init__.py` luettelee julkiset funktiot, ja `py.typed` kertoo
+tyyppitarkistimille, että kirjastossa on tyyppimerkinnät. Asenna kirjasto omille
+ohjelmillesi komennolla `python3 -m pip install /polku/my-lib` tai rakenna
+`python3-my-lib`-niminen Debian-paketti komennolla `quickly package`.
+
+Kirjastossa ei ole ohjelmaa eikä käyttöliittymää, joten `quickly run` ja
+`quickly design` vain kertovat siitä. Myöskään `quickly i18n` ei koske sitä.
+
+## Graafisten sovellusten snippetit
 
 Alla olevat luvut kuvaavat `ubuntu-application`-mallipohjan snippetit.
 

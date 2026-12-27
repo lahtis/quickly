@@ -18,7 +18,7 @@ NO_LICENSE = "none"
 
 def register(subparsers):
     parser = subparsers.add_parser("new", help="create a new project from a template")
-    parser.add_argument("template", help="template name, e.g. ubuntu-application or ubuntu-cli")
+    parser.add_argument("template", help="template name, e.g. ubuntu-application, ubuntu-cli, or python-library")
     parser.add_argument("name", help="project name, e.g. my-app")
     parser.add_argument("--dir", default=".", help="directory to create the project in (default: current)")
     parser.add_argument("--no-git", action="store_true", help="do not run 'git init'")

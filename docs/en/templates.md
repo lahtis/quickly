@@ -6,6 +6,7 @@ Use `quickly new --help` for the creation options. The bundled templates are:
 
 - `ubuntu-application`: a GTK 4 application with a window.
 - `ubuntu-cli`: a command-line program that needs only Python.
+- `python-library`: a library that other Python programs import.
 
 You can also configure [custom template collections](custom-templates.md).
 
@@ -60,6 +61,32 @@ quickly add module task-list
 The command file has its own options and a function that does the work. Quickly prints
 the two lines to add to `cli.py`. The module holds a small working class for logic
 without printing.
+
+## Create a library
+
+```sh
+quickly new python-library my-lib
+cd my-lib
+python3 -m unittest discover -s tests
+```
+
+The working example turns text into names for addresses and files:
+
+```python
+from my_lib import make_slug
+
+make_slug("Hyvää päivää!")  # "hyvaa-paivaa"
+```
+
+`src/<package>/__init__.py` lists the public functions, and `py.typed` tells type
+checkers that the library has type hints. Install it for your own programs with
+`python3 -m pip install /path/to/my-lib`, or build a Debian package named
+`python3-my-lib` with `quickly package`.
+
+A library has no program or user interface, so `quickly run` and `quickly design` only
+explain that. `quickly i18n` does not apply to it either.
+
+## Snippets for graphical applications
 
 The sections below describe the snippets of `ubuntu-application`.
 

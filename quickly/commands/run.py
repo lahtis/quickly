@@ -7,7 +7,8 @@ import signal
 import subprocess
 import sys
 
-from ..project import find_project_root, load_project, source_root
+from ..errors import QuicklyError
+from ..project import find_project_root, load_project, package_dir, source_root
 from ..results import complete, json_enabled
 
 
@@ -36,9 +37,18 @@ def app_environment(root, project):
     return env
 
 
+def check_program(root, project):
+    """Explain why a library cannot be started, instead of Python's own error."""
+    package = package_dir(root, project)
+    if package.is_dir() and not (package / "__main__.py").is_file():
+        hint = " Run its tests with: python3 -m unittest discover -s tests" if (root / "tests").is_dir() else ""
+        raise QuicklyError(f"there is no program to start: {package.relative_to(root)}/__main__.py is missing.{hint}")
+
+
 def run(args):
     root = find_project_root()
     project = load_project(root)
+    check_program(root, project)
     # Only the first "--" is Quickly's own separator; later ones belong to the app.
     extra = args.app_args[1:] if args.app_args[:1] == ["--"] else args.app_args
     # Run from the project root so that 'python -m <pkg>' finds the package.
