@@ -141,6 +141,22 @@ class ShareTest(unittest.TestCase):
         self.assertEqual(result["status"], "error")
         self.assertIn("signing-key", result["message"])
 
+    def test_blank_signing_key_returns_json_error(self):
+        code, result = self.cli("ppa", "--dry-run", "--signing-key", " ")
+        self.assertEqual(code, 1)
+        self.assertEqual(result["status"], "error")
+        self.assertIn("signing-key", result["message"])
+
+    def test_invalid_ppa_config_table_returns_json_error(self):
+        config = self.root / "pyproject.toml"
+        config.write_text(config.read_text().replace('[tool.quickly.share.ppa]', '[tool.quickly.share]\nppa = "bad"'), encoding="utf-8")
+        subprocess.run(["git", "add", "."], cwd=self.root, check=True, capture_output=True)
+        subprocess.run(["git", "commit", "-qm", "config"], cwd=self.root, check=True, capture_output=True)
+        code, result = self.cli("ppa", "--dry-run")
+        self.assertEqual(code, 1)
+        self.assertEqual(result["status"], "error")
+        self.assertIn("must be a table", result["message"])
+
     def test_missing_upload_tool_is_reported(self):
         which = shutil.which
         with patch("quickly.commands.share.shutil.which",
@@ -191,7 +207,14 @@ class ShareTest(unittest.TestCase):
         with patch.dict(os.environ, env, clear=True):
             code, result = self.cli("ppa", "--yes")
         self.assertEqual(code, 0, result)
+        self.assertEqual(result["status"], "ok")
         self.assertEqual(result["data"]["upload_state"], "uploaded")
+        self.assertEqual(result["data"]["target"], "example/my-ppa")
+        self.assertEqual(result["data"]["distribution"], "noble")
+        self.assertIn("version", result["data"])
+        self.assertIn("commit", result["data"])
+        self.assertIn("ppa_url", result["data"])
+        self.assertIn("output_directory", result["data"])
         self.assertTrue((self.parent / "uploaded").exists())
         self.assertTrue(all(Path(path).is_file() for path in result["created"]))
         # A second version uses the failing simulated uploader.

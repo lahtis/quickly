@@ -21,6 +21,9 @@ All notable changes to Quickly are recorded here.
   command test that confirms metadata is not migrated.
 - Add JSON error contract tests for invalid share signing keys and invalid
   package version/maintainer/desktop/changelog configuration fields.
+- Expand package/share invalid-config JSON error coverage (section/priority/
+  architecture/distribution/depends/source-exclude, missing LICENSE file,
+  malformed PPA config table, blank signing key).
 
 ### Fixed
 

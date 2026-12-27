@@ -188,6 +188,21 @@ class JsonCliTest(unittest.TestCase):
         self.assertEqual(result["status"], "error")
         self.assertIn("entry point", result["message"].lower())
 
+    def test_package_missing_license_file_returns_json_error(self):
+        self.create()
+        meta = json.loads((self.root / "quickly.json").read_text(encoding="utf-8"))
+        meta["license"] = "MIT"
+        (self.root / "quickly.json").write_text(json.dumps(meta), encoding="utf-8")
+        bindir = self.parent / "binpkg3"
+        bindir.mkdir(exist_ok=True)
+        (bindir / "dpkg-deb").write_text("#!/bin/sh\nexit 0\n")
+        (bindir / "dpkg-deb").chmod(0o755)
+        env = dict(self.env, PATH=str(bindir) + os.pathsep + self.env.get("PATH", ""))
+        process, result = self.cli("package", "--json", cwd=self.root, env=env)
+        self.assertNotEqual(process.returncode, 0)
+        self.assertEqual(result["status"], "error")
+        self.assertIn("LICENSE file", result["message"])
+
     def test_package_invalid_config_fields_return_json_error(self):
         self.create()
         bindir = self.parent / "binpkg2"
@@ -200,6 +215,12 @@ class JsonCliTest(unittest.TestCase):
             ('[tool.quickly.debian]', '[tool.quickly.debian]\nmaintainer = "not-an-email"', "maintainer"),
             ('desktop-file = "my-app.desktop"', 'desktop-file = "../bad.desktop"', "desktop-file"),
             ('changelog = "CHANGELOG.md"', 'changelog = "missing.md"', "changelog"),
+            ('section = "utils"', 'section = "Bad Section"', "section"),
+            ('priority = "optional"', 'priority = "Bad"', "priority"),
+            ('architecture = "all"', 'architecture = "??"', "architecture"),
+            ('distribution = "unstable"', 'distribution = "Bad Dist"', "distribution"),
+            ('depends = ["python3 (>= 3.10)", "python3-gi", "gir1.2-gtk-4.0"]', 'depends = "nope"', "depends"),
+            ('source-exclude = [".env", ".env.*"]', 'source-exclude = "nope"', "source-exclude"),
         ]
         original = (self.root / "pyproject.toml").read_text(encoding="utf-8")
         for old_text, new_text, expected in cases:
