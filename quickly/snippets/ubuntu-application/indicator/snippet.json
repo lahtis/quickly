@@ -1,0 +1,41 @@
+{
+  "name": "indicator",
+  "version": 1,
+  "description": "Add an icon with a menu to the desktop's panel.",
+  "requires_item": false,
+  "vars": {
+    "icon": {
+      "default": "application-x-executable",
+      "description": "name of an icon in the icon theme",
+      "pattern": "[A-Za-z0-9._-]+"
+    }
+  },
+  "operations": [
+    {
+      "operation": "insert",
+      "file": "src/{{pkg}}/app.py",
+      "marker": "quickly:imports",
+      "lines": [
+        "from .indicator import Indicator  # noqa: E402"
+      ]
+    },
+    {
+      "operation": "insert",
+      "file": "src/{{pkg}}/app.py",
+      "marker": "quickly:startup",
+      "lines": [
+        "",
+        "self.indicator = Indicator(self)"
+      ]
+    }
+  ],
+  "usage": [
+    "from .indicator import Indicator",
+    "self.indicator = Indicator(self)  # at the end of Application.do_startup"
+  ],
+  "wired_notes": [],
+  "post_notes": [
+    "While the icon is visible, closing the window leaves the application running. Quit it from the icon's menu.",
+    "GNOME needs the AppIndicator extension, which Ubuntu includes. Without it, no icon is shown."
+  ]
+}

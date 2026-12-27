@@ -90,8 +90,9 @@ if sys.orig_argv[1:3] == ["-m", "gtk_demo"]:
 
 # Snippets that connect themselves, the menu they produce, and the window each action opens.
 WIRED = [("window", "settings"), ("dialog", "rename-item"), ("preferences", None), ("treeview", "fruit"),
-         ("help-guide", None)]
-MENU = ["Asetukset", "Rename Item…", "_Preferences", "Fruit", "_Help", "_About Gtk Demo", "_Quit"]
+         ("help-guide", None), ("autostart", None), ("indicator", None)]
+MENU = ["Asetukset", "Rename Item…", "_Preferences", "Fruit", "_Help",
+        "_Start at Login", "_About Gtk Demo", "_Quit"]
 OPENS = {"show-settings": ["Asetukset"], "ask-rename-item": ["Rename Item"], "preferences": ["Preferences"],
          "show-fruit-table": ["Fruit"], "help": ["Help"]}
 
@@ -102,6 +103,8 @@ SNIPPETS = [
     ("module", "task-list"),
     ("treeview", "fruit"),
     ("help-guide", None),
+    ("autostart", None),
+    ("indicator", None),
     ("test", None),
 ]
 SNIPPET_CHECKS = '''
@@ -212,8 +215,123 @@ while not (tools / "opened").exists() and time.monotonic() < deadline:
     time.sleep(0.02)
 assert (tools / "opened").read_text() == f"{help_guide.HELP_DIR / 'fi'}\\n"
 
+# autostart: the entry is created, read back, and removed; other tools can turn it off.
+from gtk_demo import autostart
+assert not autostart.is_autostart_enabled()
+assert autostart.set_autostart(True) and autostart.is_autostart_enabled()
+entry = autostart.autostart_file()
+assert entry.name == "gtk-demo.desktop" and "\\nExec=gtk-demo\\n" in entry.read_text()
+entry.write_text(entry.read_text() + "Hidden=true\\n")
+assert not autostart.is_autostart_enabled()
+assert autostart.set_autostart(True) and autostart.is_autostart_enabled()
+assert autostart.set_autostart(False) and not entry.exists() and autostart.set_autostart(False)
+entry.parent.rmdir()
+entry.parent.write_text("in the way")
+assert not autostart.set_autostart(True) and not autostart.is_autostart_enabled()
+entry.parent.unlink()
+
 print("done")
 '''
+
+# A panel on a private bus uses the icon of the real application like a desktop would.
+PANEL = '''
+import json, os, sys
+import gi
+gi.require_version("Gtk", "4.0")
+from gi.repository import Gio, GLib, Gtk
+from gtk_demo.app import Application
+
+WATCHER = "org.kde.StatusNotifierWatcher"
+XML = """<node><interface name="org.kde.StatusNotifierWatcher">
+  <method name="RegisterStatusNotifierItem"><arg type="s" direction="in"/></method></interface></node>"""
+flags = Gio.DBusConnectionFlags.AUTHENTICATION_CLIENT | Gio.DBusConnectionFlags.MESSAGE_BUS_CONNECTION
+panel = Gio.DBusConnection.new_for_address_sync(os.environ["DBUS_SESSION_BUS_ADDRESS"], flags, None, None)
+registered, replies = [], []
+
+def register(_connection, sender, _path, _interface, _method, parameters, invocation):
+    registered.append((sender, parameters.unpack()[0]))
+    invocation.return_value(None)
+
+def ask(path, interface, method, parameters):
+    del replies[:]
+    panel.call(registered[-1][0], path, interface, method, parameters, None, Gio.DBusCallFlags.NONE, 5000, None,
+               lambda connection, result: replies.append(connection.call_finish(result).unpack()))
+    return lambda: replies
+
+def wait(milliseconds):
+    end = GLib.get_monotonic_time() + milliseconds * 1000
+    return lambda: GLib.get_monotonic_time() > end
+
+def steps(app):
+    yield lambda: app.get_windows()
+    yield wait(100)
+    assert not app.indicator.visible  # There is no panel yet.
+    app.activate_action("autostart", None)
+    assert app.lookup_action("autostart").get_state().unpack() is True
+    app.activate_action("autostart", None)
+    assert app.lookup_action("autostart").get_state().unpack() is False
+    panel.register_object("/StatusNotifierWatcher", Gio.DBusNodeInfo.new_for_xml(XML).interfaces[0], register, None, None)
+    name = Gio.bus_own_name_on_connection(panel, WATCHER, Gio.BusNameOwnerFlags.NONE, None, None)
+    yield lambda: app.indicator.visible
+    assert registered[0][1] == "/StatusNotifierItem"
+    yield ask("/StatusNotifierItem", "org.freedesktop.DBus.Properties", "GetAll",
+              GLib.Variant("(s)", ("org.kde.StatusNotifierItem",)))
+    item = replies[0][0]
+    assert (item["Id"], item["Title"], item["Status"]) == ("gtk-demo", "Gtk Demo", "Active"), item
+    menu = (item["Menu"], "com.canonical.dbusmenu")
+    yield ask(*menu, "GetLayout", GLib.Variant("(iias)", (0, -1, [])))
+    assert replies[0][1][2] == [(1, {"label": "Show"}, []), (2, {"label": "Quit"}, [])], replies
+    yield ask(*menu, "GetGroupProperties", GLib.Variant("(aias)", ([1, 9], [])))
+    assert replies[0] == ([(1, {"label": "Show"})],), replies
+    yield ask(*menu, "GetProperty", GLib.Variant("(is)", (2, "label")))
+    assert replies[0] == ("Quit",)
+    yield ask(*menu, "AboutToShow", GLib.Variant("(i)", (0,)))
+    yield ask(*menu, "AboutToShowGroup", GLib.Variant("(ai)", ([0],)))
+    # Closing the window leaves the application running, and the icon brings a window back.
+    app.get_active_window().close()
+    yield wait(300)
+    assert not app.get_windows()
+    yield ask(*menu, "Event", GLib.Variant("(isvu)", (1, "clicked", GLib.Variant("i", 0), 0)))
+    yield lambda: app.get_windows()
+    app.get_active_window().close()
+    yield lambda: not app.get_windows()
+    yield ask("/StatusNotifierItem", "org.kde.StatusNotifierItem", "Activate", GLib.Variant("(ii)", (0, 0)))
+    yield lambda: app.get_windows()
+    # If the panel goes away, the application must not stay hidden.
+    app.get_active_window().close()
+    yield lambda: not app.get_windows()
+    Gio.bus_unown_name(name)
+    yield lambda: app.get_windows() and not app.indicator.visible
+    Gio.bus_own_name_on_connection(panel, WATCHER, Gio.BusNameOwnerFlags.NONE, None, None)
+    yield lambda: app.indicator.visible
+    print("quitting", flush=True)
+    data = GLib.Variant("(a(isvu))", ([(2, "clicked", GLib.Variant("i", 0), 0)],))
+    yield ask(*menu, "EventGroup", data)
+    yield wait(5000)
+    raise AssertionError("Quit did nothing")
+
+app = Application()
+script = steps(app)
+ready = [lambda: True]
+
+def advance():
+    try:
+        if ready[0]():
+            ready[0] = next(script)
+    except BaseException:
+        import traceback
+        traceback.print_exc()
+        sys.stderr.flush()
+        os._exit(1)
+    return True
+
+GLib.timeout_add(10, advance)
+sys.exit(app.run([]))
+'''
+BUS_CONFIG = """<!DOCTYPE busconfig PUBLIC "-//freedesktop//DTD D-Bus Bus Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd">
+<busconfig><type>session</type><listen>unix:dir={directory}</listen><policy context="default">
+<allow send_destination="*" eavesdrop="true"/><allow eavesdrop="true"/><allow own="*"/></policy></busconfig>"""
 
 
 def finnish_locale():
@@ -224,7 +342,7 @@ def finnish_locale():
 
 
 def missing_requirement():
-    for tool in ("Xvfb", "msgfmt", "locale"):
+    for tool in ("Xvfb", "msgfmt", "locale", "dbus-daemon"):
         if not shutil.which(tool):
             return f"{tool} is not installed"
     check = "import gi; gi.require_version('Gtk', '4.0'); from gi.repository import Gtk"
@@ -273,6 +391,30 @@ class GtkApplicationTest(unittest.TestCase):
                                  env=self.environment(), capture_output=True, text=True, timeout=60, check=False)
         self.assertEqual(process.returncode, 0, process.stderr)
         self.assertNotIn("skipped", process.stderr)
+
+    def start_bus(self):
+        """Start a private message bus that cannot start services, and return its address."""
+        config = self.tmp / "bus.conf"
+        config.write_text(BUS_CONFIG.format(directory=self.tmp), encoding="utf-8")
+        server = subprocess.Popen(["dbus-daemon", f"--config-file={config}", "--nofork", "--print-address"],
+                                  stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+        self.addCleanup(server.stdout.close)
+        self.addCleanup(server.wait)
+        self.addCleanup(server.terminate)
+        address = server.stdout.readline().strip()
+        self.assertTrue(address, "dbus-daemon did not start")
+        return address
+
+    def test_indicator_works_with_a_panel(self):
+        root = create_project("ubuntu-application", "gtk-demo", self.tmp, use_git=False)
+        project = load_project(root)
+        for kind in ("autostart", "indicator"):
+            add_piece(root, project, kind)
+        env = dict(self.environment(root / "src"), DBUS_SESSION_BUS_ADDRESS=self.start_bus())
+        process = subprocess.run([sys.executable, "-c", PANEL], cwd=root, env=env,
+                                 capture_output=True, text=True, timeout=60, check=False)
+        self.assertEqual((process.returncode, process.stdout), (0, "quitting\n"), process.stderr)
+        self.assertNotIn("Traceback", process.stderr)
 
     def test_application_runs_translated(self):
         root = create_project("ubuntu-application", "gtk-demo", self.tmp, use_git=False, **METADATA)

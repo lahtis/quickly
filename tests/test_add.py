@@ -135,6 +135,23 @@ class AddTest(unittest.TestCase):
         self.assertEqual(self.cli("about")[0], 1)
         self.assertEqual(self.snapshot(), before)
 
+    def test_desktop_entry(self):
+        entry = self.root / "my-app.desktop"
+        original = entry.read_text()
+        self.project["description"] = "Opens C:\\temp & more"
+        (self.root / "quickly.json").write_text(json.dumps(self.project))
+        self.assertEqual(self.cli("desktop-entry", "--set", "keywords=notes;text;")[0], 0)
+        self.assertIn("\nComment=Opens C:\\\\temp & more\nKeywords=notes;text;\n", entry.read_text())
+        self.assertIn(f"\nStartupWMClass={self.project['app_id']}\n", entry.read_text())
+        self.assertEqual(self.cli("desktop-entry", "--set", "keywords=notes")[0], 1)
+        # An entry that the user already described is left alone.
+        entry.write_text(original.replace("Terminal", "Comment=Mine\nTerminal"))
+        text = self.cli("desktop-entry")[1]
+        self.assertIn("Not connected automatically: my-app.desktop already contains Comment=", text)
+        self.assertNotIn("Keywords", entry.read_text())
+        entry.unlink()
+        self.assertIn("needs the file", json.loads(self.cli("desktop-entry", "--json")[1])["message"])
+
     def test_catalog_is_shown_without_a_snippet_name(self):
         text = self.cli()[1]
         self.assertEqual(self.cli("--list")[1], text)

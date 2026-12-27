@@ -1,0 +1,50 @@
+{
+  "name": "autostart",
+  "version": 1,
+  "description": "Let the user start the application at login.",
+  "requires_item": false,
+  "operations": [
+    {
+      "operation": "insert",
+      "file": "src/{{pkg}}/app.py",
+      "marker": "quickly:imports",
+      "lines": [
+        "from .autostart import is_autostart_enabled, set_autostart  # noqa: E402"
+      ]
+    },
+    {
+      "operation": "insert",
+      "file": "src/{{pkg}}/app.py",
+      "marker": "quickly:startup",
+      "lines": [
+        "",
+        "def change_autostart(action, value):",
+        "    if set_autostart(value.get_boolean()):",
+        "        action.set_state(value)",
+        "",
+        "autostart_action = Gio.SimpleAction.new_stateful(",
+        "    \"autostart\", None, GLib.Variant.new_boolean(is_autostart_enabled()))",
+        "autostart_action.connect(\"change-state\", change_autostart)",
+        "self.add_action(autostart_action)"
+      ]
+    },
+    {
+      "operation": "insert",
+      "file": "src/{{pkg}}/window.py",
+      "marker": "quickly:menu",
+      "lines": [
+        "menu.append(_(\"_Start at Login\"), \"app.autostart\")"
+      ]
+    }
+  ],
+  "usage": [
+    "from .autostart import is_autostart_enabled, set_autostart",
+    "set_autostart(True)"
+  ],
+  "wired_notes": [
+    "Choose Start at Login in the menu to turn it on or off."
+  ],
+  "post_notes": [
+    "It starts the installed program, so install the package to try it at login."
+  ]
+}

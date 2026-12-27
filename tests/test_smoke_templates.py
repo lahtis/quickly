@@ -2,6 +2,8 @@
 import ast
 import json
 import py_compile
+import shutil
+import subprocess
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
@@ -139,14 +141,19 @@ class SnippetCatalogTest(unittest.TestCase):
                     for name in ("about.py", "ui/about.ui"):
                         (root / "src/smoke_app" / name).unlink()
                 item = "my-item" if snippet.requires_item else None
-                if snippet.manifest.get("requires"):
+                if (snippet.template, snippet.name) == ("python-library", "test"):
                     with self.assertRaisesRegex(QuicklyError, "needs the file"):
                         add_piece(root, project, snippet.name, item)
                     add_piece(root, project, "module", item)
                 plan = plan_snippet(root, project, snippet.name, item)
                 self.assertNotEqual(plan.wired, False, plan.wiring_problem)
                 self.assertEqual(plan.wired, True if snippet.manifest.get("operations") else None)
+                entry = root / "smoke-app.desktop"
                 files, _ = add_piece(root, project, snippet.name, item)
+                if snippet.name == "desktop-entry":
+                    self.assertIn("\nComment=Smoke App is a GTK 4 application.\nKeywords=Smoke App;\n", entry.read_text())
+                    if shutil.which("desktop-file-validate"):
+                        subprocess.run(["desktop-file-validate", entry], check=True)
                 self.assertTrue(files or plan.wired)
                 for path in plan.updates:
                     self.assertNotIn("$", path.read_text(encoding="utf-8"), path)

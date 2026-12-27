@@ -1,0 +1,39 @@
+{
+  "name": "desktop-entry",
+  "version": 1,
+  "description": "Describe the application better in its .desktop file.",
+  "requires_item": false,
+  "requires": [
+    "{{name}}.desktop"
+  ],
+  "vars": {
+    "keywords": {
+      "default": "$title;",
+      "description": "search words that each end with a semicolon, such as notes;text;",
+      "pattern": "([^;]+;)+"
+    }
+  },
+  "operations": [
+    {
+      "operation": "insert",
+      "file": "{{name}}.desktop",
+      "marker": "quickly:desktop-entry",
+      "lines": [
+        "Comment=$description",
+        "Keywords=$keywords",
+        "StartupNotify=true",
+        "StartupWMClass=$app_id"
+      ],
+      "unless": "Comment="
+    }
+  ],
+  "usage": [
+    "Comment=$description",
+    "Keywords=$keywords",
+    "StartupNotify=true",
+    "StartupWMClass=$app_id"
+  ],
+  "post_notes": [
+    "Comment is the short description, Keywords helps in searches, and StartupWMClass lets the desktop match the windows to the icon."
+  ]
+}

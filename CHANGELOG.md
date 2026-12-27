@@ -68,6 +68,9 @@ All notable changes to Quickly are recorded here.
   `python-library`.
 - Add the `treeview` snippet, a window with a sortable and searchable table, and the
   `help-guide` snippet, help pages that open in Yelp with F1.
+- Add the `desktop-entry` snippet, which describes the application better in its `.desktop`
+  file, the `autostart` snippet, a menu item that starts the application at login, and the
+  `indicator` snippet, a panel icon with a menu.
 
 ### Fixed
 
