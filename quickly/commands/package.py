@@ -168,17 +168,21 @@ def package_config(root, project, maintainer=None):
         names = [author["name"] for author in authors if isinstance(author, dict) and author.get("name")]
         copyright_text = ", ".join(names) if names else "See source files for copyright holders"
     copyright_text = single_line(copyright_text, "copyright")
-    scripts = metadata.get("gui-scripts", {})
-    entry_point = scripts.get(metadata["name"])
+    entry_point = None
+    for table in ("gui-scripts", "scripts"):  # Graphical and command-line programs.
+        scripts = metadata.get(table, {})
+        if not isinstance(scripts, dict):
+            raise QuicklyError(f"[project.{table}] must be a table")
+        entry_point = entry_point or scripts.get(metadata["name"])
     if not entry_point:
-        raise QuicklyError("set the application entry point in [project.gui-scripts]")
-    entry_point = single_line(entry_point, "GUI entry point")
+        raise QuicklyError("set the application entry point in [project.gui-scripts] or [project.scripts]")
+    entry_point = single_line(entry_point, "entry point")
     parts = entry_point.split(":")
     if len(parts) != 2 or not all(
         part.isidentifier() and not keyword.iskeyword(part)
         for part in [*parts[0].split("."), parts[1]]
     ):
-        raise QuicklyError(f"invalid GUI entry point: {entry_point}")
+        raise QuicklyError(f"invalid entry point: {entry_point}")
     return PackageConfig(
         name, version, description, long_description, maintainer, depends, section, priority, architecture,
         distribution, identifier or ("custom" if license_file else "unlicensed"), license_file, copyright_text,

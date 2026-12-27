@@ -161,10 +161,25 @@ class PackageTest(unittest.TestCase):
         with self.assertRaisesRegex(QuicklyError, "application entry point"):
             package_config(self.root, self.project, "Test <t@example.com>")
 
+    def test_command_line_entry_point(self):
+        path = self.root / "pyproject.toml"
+        original = path.read_text()
+        path.write_text(original.replace("[project.gui-scripts]", "[project.scripts]"))
+        config = package_config(self.root, self.project, "Test <t@example.com>")
+        self.assertEqual(config.entry_point, "my_app.app:main")
+        # A helper command does not replace the graphical application.
+        path.write_text(original.replace("[project.gui-scripts]",
+                                         '[project.scripts]\nmy-app-helper = "my_app.helper:main"\n\n[project.gui-scripts]'))
+        self.assertEqual(package_config(self.root, self.project, "Test <t@example.com>").entry_point, "my_app.app:main")
+        path.write_text(original.replace('[project.gui-scripts]\nmy-app = "my_app.app:main"\n', "")
+                        .replace('dependencies = []', 'dependencies = []\nscripts = "my_app.app:main"'))
+        with self.assertRaisesRegex(QuicklyError, "must be a table"):
+            package_config(self.root, self.project, "Test <t@example.com>")
+
     def test_invalid_gui_entry_point(self):
         path = self.root / "pyproject.toml"
         path.write_text(path.read_text().replace('my-app = "my_app.app:main"', 'my-app = "bad entry"'))
-        with self.assertRaisesRegex(QuicklyError, "invalid GUI entry point"):
+        with self.assertRaisesRegex(QuicklyError, "invalid entry point"):
             package_config(self.root, self.project, "Test <t@example.com>")
 
     def test_missing_license_file_for_selected_license(self):

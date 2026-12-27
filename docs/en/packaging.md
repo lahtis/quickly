@@ -15,10 +15,10 @@ then Git's `user.name` and `user.email`. Set one of these when Git has no identi
 
 ## Project configuration
 
-The project name, version, short description, license metadata, and GUI entry
-point come from `[project]` in `pyproject.toml`. The entry point in
-`[project.gui-scripts]` must have the same name as the project. Set Debian
-package fields in `[tool.quickly.debian]`.
+The project name, version, short description, license metadata, and entry
+point come from `[project]` in `pyproject.toml`. The entry point must have the same
+name as the project. Put it in `[project.gui-scripts]` for a graphical application or
+in `[project.scripts]` for a command-line program. Set Debian package fields in `[tool.quickly.debian]`.
 
 ```toml
 [tool.quickly.debian]

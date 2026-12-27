@@ -120,7 +120,7 @@ def ppa_config(root, project, args):
 def write_debian_files(source, config):
     """Write a minimal debhelper package for the generated Python application."""
     base = config.package
-    # The GUI entry point identifies the installed Python package.
+    # The entry point identifies the installed Python package.
     module, function = base.entry_point.split(":")
     pkg = module.split(".")[0]
     directory = source / "debian"

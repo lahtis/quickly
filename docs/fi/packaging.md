@@ -16,9 +16,11 @@ Gitillä ei ole identiteettiä.
 
 ## Projektin asetukset
 
-Projektin nimi, versio, lyhyt kuvaus, lisenssimetatiedot ja GUI-aloituspiste
+Projektin nimi, versio, lyhyt kuvaus, lisenssimetatiedot ja aloituspiste
 tulevat `pyproject.toml`-tiedoston `[project]`-taulusta.
-`[project.gui-scripts]`-aloituspisteen nimen pitää olla sama kuin projektin nimi.
+Aloituspisteen nimen pitää olla sama kuin projektin nimi. Graafisen sovelluksen
+aloituspiste kuuluu tauluun `[project.gui-scripts]` ja komentoriviohjelman tauluun
+`[project.scripts]`.
 Aseta Debian-pakettikentät `[tool.quickly.debian]`-tauluun.
 
 ```toml
