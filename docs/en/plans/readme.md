@@ -971,7 +971,8 @@ CouchDB and Ubuntu Touch/Qt-specific snippets as legacy/low priority.
 
 ### 22.2: Template catalog
 
-**Status: Next** (`ubuntu-cli` is complete; choose the next template below)
+**Status: Next** (`ubuntu-cli` and `python-library` are complete; choose
+`ubuntu-touch` or continue with 22.3)
 
 - Add bundled templates beyond `ubuntu-application` (candidates: `ubuntu-cli`,
   `ubuntu-touch`, `python-library`), with tests and docs.
@@ -1011,7 +1012,7 @@ Completion criteria:
 
 #### 22.2.2: `python-library` template
 
-**Status: In progress**
+**Status: Complete**
 
 A library that other Python programs import. It has no command of its own and needs
 only Python. The working example, `make_slug("Hyvää päivää!")`, returns

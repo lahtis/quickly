@@ -45,6 +45,8 @@ See the [Git guide](git.md) for initialization errors and the first commit.
 Run these commands from inside a Quickly project or one of its subdirectories:
 
 - `quickly run [-- APP_ARGS...]` starts the application with Python.
+  In a project without a program, such as `python-library`, it says so and shows how to
+  run the tests.
 - `quickly edit` opens Python and GTK UI source files in the command specified
   by `EDITOR`. For example, run `EDITOR="code --wait" quickly edit` if
   Visual Studio Code is installed. Quoted arguments are supported. The command

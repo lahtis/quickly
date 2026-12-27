@@ -93,6 +93,16 @@ jobs:
           cd /
           if python3 -c 'import gi'; then echo 'GTK bindings are installed'; exit 1; fi
           test "$(printf 'a b\n' | deb-tool count)" = "-: lines 1, words 2, characters 4"
+          cd "$(mktemp -d)"
+          quickly new python-library deb-lib --no-git
+          cd deb-lib
+          quickly add module task-list
+          quickly add test task-list
+          python3 -m unittest discover -s tests
+          quickly package --maintainer "CI <ci@example.com>"
+          apt-get install -y --no-install-recommends ./dist/python3-deb-lib_*.deb
+          cd /
+          test "$(python3 -c 'import deb_lib; print(deb_lib.make_slug("Two words"))')" = "two-words"
       - name: Create build environment
         run: |
           python3 -m venv /tmp/quickly-build
@@ -121,3 +131,7 @@ jobs:
           quickly add command say-hello
           python3 -m unittest discover -s tests
           quickly run -- count README.md
+          cd "$(mktemp -d)"
+          quickly new python-library ci-lib --no-git
+          /tmp/quickly-installed/bin/python -m pip install ./ci-lib
+          test "$(python -c 'import ci_lib; print(ci_lib.make_slug("Two words"))')" = "two-words"

@@ -44,6 +44,8 @@ All notable changes to Quickly are recorded here.
 - Add the `python-library` template for libraries that other Python programs import.
 - Explain in `quickly run` when a project has no program to start.
 - Add the `module` and `test` snippets for `python-library` projects.
+- Check in CI that a `python-library` project works from its `.deb` package and with pip,
+  and update the Finnish plan.
 
 ### Fixed
 

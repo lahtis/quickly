@@ -45,6 +45,8 @@ Katso [Git-ohje](git.md) alustusvirheistä ja ensimmäisestä commitista.
 Aja nämä komennot Quickly-projektin sisältä tai sen alihakemistosta:
 
 - `quickly run [-- SOVELLUS_ARGIT...]` käynnistää sovelluksen Pythonilla.
+  Jos projektissa ei ole ohjelmaa, kuten `python-library`-projektissa, se kertoo asian
+  ja neuvoo, miten testit ajetaan.
 - `quickly edit` avaa Python- ja GTK UI -lähdetiedostot `EDITOR`-ympäristömuuttujan
   määrittämässä komennossa. Esimerkiksi aja `EDITOR="code --wait" quickly edit`,
   jos Visual Studio Code on asennettu. Lainatut argumentit ovat tuettuja. Komento

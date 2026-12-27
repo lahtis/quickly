@@ -62,7 +62,7 @@ tai ohita alustus valitsimella `--no-git`. Katso lisätiedot
 
 ## Generoidun sovelluksen vaatimukset
 
-`ubuntu-cli`-mallipohja tarvitsee vain Pythonin. `ubuntu-application`-mallipohja luo
+`ubuntu-cli`- ja `python-library`-mallipohjat tarvitsevat vain Pythonin. `ubuntu-application`-mallipohja luo
 GTK 4 -sovelluksen. Ubuntussa sen
 ajonaikaiset riippuvuudet asennetaan komennolla:
 

@@ -1,7 +1,7 @@
 # Quickly documentation
 
-Quickly is a command-line tool for creating GTK 4 applications and command-line
-programs in Python.
+Quickly is a command-line tool for creating GTK 4 applications, command-line
+programs, and libraries in Python.
 
 - [Installation and requirements](installation.md)
 - [Releasing Quickly](quickly-release.md)

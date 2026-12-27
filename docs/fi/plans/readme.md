@@ -654,7 +654,7 @@ Laajenna Quickly nykyisen yhden templaten ja kahden snippetin yli.
 
 ### 22.1: Snippet-katalogi
 
-**Tila: Suunniteltu**
+**Tila: Valmis**
 
 Tavoite: tee `quickly add` -komennosta hyödyllinen oikeassa projektikehityksessä
 lisäämällä pieni, hyvin tuettu snippet-joukko ja tekemällä snippeteistä löydettäviä.
@@ -754,8 +754,15 @@ legacy/matalan prioriteetin asioina.
 
 ### 22.2: Template-katalogi
 
-- Lisää bundlattuja templateja `ubuntu-application`in rinnalle (ehdokkaita:
-  `ubuntu-cli`, `ubuntu-touch`, `python-create`/kirjastotyyli), testein ja dokumentaatiolla.
+**Tila: Seuraava** (`ubuntu-cli` ja `python-library` ovat valmiit; valitse
+`ubuntu-touch` tai jatka vaiheeseen 22.3)
+
+- Lisää bundlattuja templateja `ubuntu-application`in rinnalle, testein ja
+  dokumentaatiolla.
+- Valmis: `ubuntu-cli` on komentoriviohjelma ja `python-library` kirjasto. Kumpikin
+  tarvitsee vain Pythonin. Tarkemmat päätökset ovat
+  [englanninkielisessä suunnitelmassa](../../en/plans/readme.md).
+- Ehdokas: `ubuntu-touch`.
 - Pidä template-paketointi/asennussäännöt ja template-lisenssiraja eksplisiittisinä.
 
 ### 22.3: Projektin päivitys

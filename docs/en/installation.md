@@ -63,7 +63,7 @@ package manager or pass `--no-git` to skip initialization. See the
 
 ## Generated application requirements
 
-The `ubuntu-cli` template needs only Python. The `ubuntu-application` template creates
+The `ubuntu-cli` and `python-library` templates need only Python. The `ubuntu-application` template creates
 a GTK 4 application. On Ubuntu, its
 runtime dependencies are installed with:
 
