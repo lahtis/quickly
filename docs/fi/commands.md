@@ -82,6 +82,9 @@ Aja nämä komennot Quickly-projektin sisältä tai sen alihakemistosta:
   [Mallipohjat ja generoidut projektit](templates.md).
 - `quickly add command NIMI` ja `add module NIMI` ovat `ubuntu-cli`-projektien snippetit,
   `add module NIMI` ja `add test NIMI` taas `python-library`-projektien.
+- `quickly upgrade [--dry-run] [--diff] [--yes] [--merge]` tuo mallipohjan uudet
+  korjaukset projektiin ja säilyttää omat muutoksesi. Katso
+  [Päivitä projekti](compatibility.md#päivitä-projekti).
 - `quickly license SPDX` vaihtaa projektin `LICENSE`-tiedoston ja päivittää
   `quickly.json`-lisenssitunnisteen, hallitun README-merkinnän ja
   paketointimetatiedot. Se päivittää Quicklyn aiemmin lisäämät lähdemerkinnät.

@@ -53,6 +53,9 @@ jotta virheistä olisi mahdollista toipua.
 - `add` palauttaa `snippet`- ja `template`-kentät. Dry-run palauttaa lisäksi kentät
   `dry_run`, `planned_outputs` ja `planned_updates` ja jättää `created`- ja
   `modified`-kentät tyhjiksi.
+- `upgrade` palauttaa kentät `template`, `old_revision`, `new_revision`, `dry_run` ja
+  `changes`. Jokaisella muutoksella on `path`, `action` (`update`, `merge`, `add`,
+  `conflict`, `deleted` tai `exists`) ja `reason`. `--diff` lisää kentän `diff`.
 - `license` palauttaa valitun `license`-arvon.
 - `save` palauttaa `saved` ja `commit`. Kun commitoitavaa ei ole, `saved` on
   false ja `commit` on null.

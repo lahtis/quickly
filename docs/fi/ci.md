@@ -15,7 +15,8 @@ checkoutin ulkopuolella.
 
 Se luo myös `ubuntu-cli`-ohjelman, asentaa sen `.deb`-paketin konttiin ja ajaa ohjelman
 siellä ilman GTK:ta. `python-library`-projekti tuodaan Pythoniin sekä `.deb`-paketin että
-pip-asennuksen jälkeen.
+pip-asennuksen jälkeen. Asennettu Quickly päivittää lisäksi projektin aiemmasta
+mallipohjan revisiosta.
 
 GTK-jobi käynnistää luodun sovelluksen virtuaalinäytöllä suomeksi. Se tarkistaa,
 että pääikkuna, lisätty ikkuna ja Tietoja-ikkuna avautuvat ja näyttävät

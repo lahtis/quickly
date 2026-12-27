@@ -79,6 +79,16 @@ is mainly for older projects that do not have one.
 .B snippet list
 List snippets available for the current project template.
 .TP
+.B upgrade [\-\-dry\-run] [\-\-diff] [\-\-yes] [\-\-merge]
+Bring later template changes into the project and keep the user's changes.
+The project must be in Git without unsaved changes.
+.B \-\-dry\-run
+shows the plan,
+.B \-\-diff
+the changed lines, and
+.B \-\-merge
+also writes files with conflicts.
+.TP
 .B license ID
 Set the project license using an identifier such as MIT.
 .TP

@@ -50,6 +50,9 @@ Error messages may include details reported by external tools (for example
 - `--version` and `--about` return `version` and, for `--about`, `developer`.
 - `add` returns `snippet` and `template`. A dry run also returns `dry_run`,
   `planned_outputs`, and `planned_updates`, and leaves `created` and `modified` empty.
+- `upgrade` returns `template`, `old_revision`, `new_revision`, `dry_run`, and `changes`.
+  Each change has a `path`, an `action` (`update`, `merge`, `add`, `conflict`, `deleted`,
+  or `exists`), and a `reason`. `--diff` adds `diff`.
 - `license` returns the selected `license`.
 - `save` returns `saved` and `commit`. When there is nothing to commit,
   `saved` is false and `commit` is null.

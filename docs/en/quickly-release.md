@@ -12,6 +12,9 @@ sudo apt install build-essential debhelper dh-python pybuild-plugin-pyproject \
     python3-all python3-setuptools python3-wheel dpkg-dev git
 ```
 
+If a bundled template changed, check that `scripts/record_template.py` reports it as
+recorded; `quickly upgrade` needs every released content.
+
 Set the upstream version in `quickly/_versio.py`, update
 `debian/changelog` and the release notes, move completed entries from
 `CHANGELOG.md` into a dated version section, and commit the changes. The upstream

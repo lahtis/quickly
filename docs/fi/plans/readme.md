@@ -754,8 +754,8 @@ legacy/matalan prioriteetin asioina.
 
 ### 22.2: Template-katalogi
 
-**Tila: Seuraava** (`ubuntu-cli` ja `python-library` ovat valmiit; valitse
-`ubuntu-touch` tai jatka vaiheeseen 22.3)
+**Tila: Seuraava** (vain `ubuntu-touch` on avoinna: suunnittele se tai päätä jättää
+se pois)
 
 - Lisää bundlattuja templateja `ubuntu-application`in rinnalle, testein ja
   dokumentaatiolla.
@@ -767,8 +767,11 @@ legacy/matalan prioriteetin asioina.
 
 ### 22.3: Projektin päivitys
 
-- Lisää `quickly upgrade` päivittämään olemassa oleva projekti uuteen
-  template-versioon turvallisesti (dry-run/diff/varmuuskopio tai selkeä konfliktien käsittely).
+**Tila: Valmis**
+
+- `quickly upgrade` tuo mallipohjan uudet korjaukset projektiin ja säilyttää käyttäjän
+  muutokset. Toiminta ja rajoitukset ovat
+  [yhteensopivuusohjeessa](../compatibility.md#päivitä-projekti).
 
 Valmistumiskriteerit:
 

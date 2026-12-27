@@ -91,7 +91,7 @@ Run `quickly tutorial` for a guided introduction that creates a sample project.
 
 Implemented commands: `new`, `tutorial`, `run`, `design`, `edit`, `add`,
 `snippet list`, `i18n compile`, `save`, `package`, `release`, `share`,
-and `license`. The bundled templates are `ubuntu-application`
+`license`, and `upgrade`. The bundled templates are `ubuntu-application`
 (GTK 4), `ubuntu-cli` (command line), and `python-library`.
 
 ## Licensing

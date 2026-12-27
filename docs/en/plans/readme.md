@@ -971,8 +971,7 @@ CouchDB and Ubuntu Touch/Qt-specific snippets as legacy/low priority.
 
 ### 22.2: Template catalog
 
-**Status: Next** (`ubuntu-cli` and `python-library` are complete; choose
-`ubuntu-touch` or continue with 22.3)
+**Status: Next** (only `ubuntu-touch` is open: plan it, or decide to leave it out)
 
 - Add bundled templates beyond `ubuntu-application` (candidates: `ubuntu-cli`,
   `ubuntu-touch`, `python-library`), with tests and docs.
@@ -1040,7 +1039,7 @@ Completion criteria:
 
 ### 22.3: Project upgrade
 
-**Status: In progress**
+**Status: Complete**
 
 `quickly upgrade` brings later template fixes into an existing project and keeps the
 user's own changes.

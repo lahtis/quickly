@@ -54,6 +54,7 @@ All notable changes to Quickly are recorded here.
 - Add `quickly upgrade` to merge template changes into a project after confirmation. It
   requires a clean Git state, keeps the user's changes, and restores everything if it
   fails. `--merge` writes conflicts into the files.
+- Add `quickly upgrade` to the guides, the manual page, and the CI checks.
 
 ### Fixed
 

@@ -14,7 +14,8 @@ and checks an isolated wheel installation outside the checkout.
 
 It also creates an `ubuntu-cli` program, installs its `.deb` package in the container,
 and runs it there without GTK. A `python-library` project is imported after installing
-its `.deb` package and again after installing it with pip.
+its `.deb` package and again after installing it with pip. The installed Quickly also
+upgrades a project from an earlier template revision.
 
 The GTK job starts a generated application on a virtual display in Finnish. It
 checks that the main window, an added window, and the About dialog open and show

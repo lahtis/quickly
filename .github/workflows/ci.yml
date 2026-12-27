@@ -82,6 +82,11 @@ jobs:
           git config user.email "ci@example.com"
           quickly save "Initial commit"
           git rev-parse --verify HEAD
+          sed -i 's/"template_version": [0-9]*/"template_version": 4/' quickly.json
+          quickly save "Use an older template revision"
+          quickly upgrade --dry-run
+          quickly upgrade --yes
+          quickly upgrade --dry-run | grep "already uses the latest"
           cd "$(mktemp -d)"
           quickly new ubuntu-cli deb-tool --no-git
           cd deb-tool
