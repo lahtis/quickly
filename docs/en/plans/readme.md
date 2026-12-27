@@ -863,8 +863,10 @@ Expand Quickly beyond the current single template and two snippets.
 
 ### 22.1: Snippet catalog
 
-- Add more `ubuntu-application` snippets (for example dialogs, preferences,
-  tests, URL handling, JSON/CouchDB helpers, sidebars, modules/help windows).
+- Prioritize still-useful snippets first: preferences/settings dialog, tests,
+  URL/open-link helper, and simple dialog/module patterns.
+- Treat legacy-specific snippets as optional/low priority: CouchDB integration
+  and Ubuntu Touch/Qt-specific pieces are likely outdated.
 - Make `quickly add` discover available snippets and show help for them.
 
 ### 22.2: Template catalog

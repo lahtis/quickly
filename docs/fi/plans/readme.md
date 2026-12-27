@@ -654,8 +654,10 @@ Laajenna Quickly nykyisen yhden templaten ja kahden snippetin yli.
 
 ### 22.1: Snippet-katalogi
 
-- Lisää `ubuntu-application`-snippettejä (esim. dialogit, asetukset,
-  testit, URL-käsittely, JSON/CouchDB-apurit, sivupalkit, moduulit/ohjeikkunat).
+- Priorisoi ensin edelleen hyödylliset snippetit: asetukset/preferenssidialogi,
+  testit, URL/avaa-linkki-apuri ja yksinkertaiset dialogi/moduulirakenteet.
+- Käsittele legacy-spesifit snippetit valinnaisina/matalan prioriteetin:
+  CouchDB-integraatio ja Ubuntu Touch/Qt -kohtaiset osat ovat todennäköisesti vanhentuneita.
 - Tee `quickly add` -komennosta snippettien löytäjä, joka listaa ja ohjeistaa vaihtoehdot.
 
 ### 22.2: Template-katalogi
