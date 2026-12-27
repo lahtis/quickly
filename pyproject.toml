@@ -41,7 +41,13 @@ version = {attr = "quickly._versio.__version__"}
 
 [tool.setuptools.data-files]
 "share/man/man1" = ["docs/man/quickly.1"]
+"share/man/de/man1" = ["docs/man/de/man1/quickly.1"]
+"share/man/es/man1" = ["docs/man/es/man1/quickly.1"]
 "share/man/fi/man1" = ["docs/man/fi/man1/quickly.1"]
+"share/man/fr/man1" = ["docs/man/fr/man1/quickly.1"]
+"share/man/pt/man1" = ["docs/man/pt/man1/quickly.1"]
+"share/man/ru/man1" = ["docs/man/ru/man1/quickly.1"]
+"share/man/zh_CN/man1" = ["docs/man/zh_CN/man1/quickly.1"]
 
 [tool.setuptools.package-data]
 quickly = [

@@ -1,0 +1,145 @@
+.\" SPDX-License-Identifier: GPL-3.0-or-later
+.TH QUICKLY 1 "" "Quickly" "用户命令"
+.SH 名称
+quickly \- 创建和管理 GTK 4 Python 应用程序项目
+.SH 概要
+.B quickly
+\fR[\fB\-\-version\fR | \fB\-\-about\fR] [\fB\-\-json\fR]
+.br
+.B quickly
+\fI命令\fR [\fI选项\fR] [\fB\-\-json\fR]
+.SH 描述
+Quickly 从模板创建项目，并提供用于编辑、运行、打包和发布的命令。请在项目目录或其子目录中运行项目命令。
+.PP
+使用
+.B quickly \-\-help
+或
+.B quickly 命令 \-\-help
+显示可用选项。
+.SH 命令
+.TP
+.B new TEMPLATE NAME
+创建项目。使用
+.B \-\-dir 目录
+选择父目录，
+.B \-\-no\-git
+跳过 Git 初始化，或
+.B \-\-license ID
+选择许可证。默认不选择许可证。内置模板为
+.BR ubuntu-application 。
+.TP
+.B tutorial
+启动交互式引导教程。选项包括
+.BR \-\-dir ,
+.B \-\-name
+和
+.BR \-\-license 。
+交互模式不支持 JSON 输出。
+.TP
+.B run [\-\- ARGS]
+运行应用程序，并将
+.B \-\-
+之后的参数传递给应用程序。
+.TP
+.B design
+在 Cambalache 中打开项目。
+.TP
+.B edit
+使用
+.BR EDITOR
+中配置的编辑器打开项目源文件。
+.TP
+.B add KIND [NAME]
+从项目模板添加功能。内置模板支持
+.B add window 名称
+和
+.BR "add about" 。
+新的 ubuntu-application 项目已默认包含“关于”对话框；
+.B add about
+主要用于没有该对话框的旧项目。
+.TP
+.B license ID
+使用 MIT 等标识符设置项目许可证。
+.TP
+.B save MESSAGE
+暂存更改并使用给定消息创建本地 Git 提交。
+.TP
+.B package [\-\-source] [\-\-maintainer NAME]
+构建 Debian 包。选项
+.B \-\-source
+还会创建源代码归档。维护者格式为 "Name <email>"。
+.TP
+.B release [\-\-dry\-run] [\-\-yes] [\-\-tag NAME]
+从干净且已提交的项目准备本地发布产物和带注释的 Git 标签。使用
+.BR \-\-dry\-run
+预览。选项
+.B \-\-yes
+在不提示的情况下确认发布。标签不会推送。
+.TP
+.B share ppa [\-\-ppa OWNER/NAME] [\-\-dry\-run] [\-\-yes]
+准备并将源代码包上传到已配置的 Launchpad PPA。使用
+.B \-\-dry\-run
+进行不上传的预览。需要干净的工作树和提交。有关发行版、签名密钥和版本覆盖，请参见命令帮助。
+.TP
+.B i18n compile [\-\-lang CODE] [\-\-dry\-run]
+将翻译目录从
+.B po/<语言>.po
+编译为
+.BR po/locale/<语言>/LC_MESSAGES/<域>.mo 。
+需要
+.BR msgfmt 。
+.SH 选项
+.TP
+.BR \-h , " " \-\-help
+显示帮助。
+.TP
+.B \-\-version
+显示 Quickly 版本。
+.TP
+.B \-\-about
+显示版本和开发者。
+.TP
+.B \-\-json
+将结构化结果写入标准输出。成功时退出状态为 0，失败时为非 0。交互式教程不支持此选项。
+.SH 环境
+.TP
+.B EDITOR
+供
+.BR "quickly edit"
+使用的编辑器命令。
+.TP
+.B XDG_CONFIG_HOME
+绝对配置目录。用户模板和片段在此目录下的
+.B quickly/templates
+和
+.B quickly/snippets
+中查找。默认为
+.BR ~/.config 。
+.TP
+.B QUICKLY_TEMPLATE_PATH
+额外的模板集合绝对目录，以平台路径分隔符分隔。
+.SH 文件
+.TP
+.B quickly.json
+项目元数据，包括模板和架构版本。
+.TP
+.B pyproject.toml
+应用程序元数据和 Debian 打包配置。
+.SH 示例
+.nf
+quickly new ubuntu-application my-app
+cd my-app
+quickly run
+quickly add window settings
+quickly save "Add settings window"
+quickly release --dry-run
+.fi
+.SH 退出状态
+零表示成功。非零表示错误；对于
+.BR run
+则表示应用程序退出不成功。
+.SH 缺陷
+请在 https://codeberg.org/lahtis/quickly/issues 报告问题。
+.SH 另见
+.BR git (1),
+.BR dpkg (1)

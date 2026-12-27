@@ -1,0 +1,143 @@
+.\" SPDX-License-Identifier: GPL-3.0-or-later
+.TH QUICKLY 1 "" "Quickly" "Commandes utilisateur"
+.SH NOM
+quickly \- créer et gérer des projets d'applications GTK 4 en Python
+.SH SYNOPSIS
+.B quickly
+\fR[\fB\-\-version\fR | \fB\-\-about\fR] [\fB\-\-json\fR]
+.br
+.B quickly
+\fICOMMANDE\fR [\fIOPTIONS\fR] [\fB\-\-json\fR]
+.SH DESCRIPTION
+Quickly crée des projets à partir de modèles et fournit des commandes pour les modifier, les exécuter, les empaqueter et les publier. Exécutez les commandes de projet depuis le répertoire du projet ou un sous-répertoire.
+.PP
+Utilisez
+.B quickly \-\-help
+ou
+.B quickly COMMANDE \-\-help
+pour afficher les options disponibles.
+.SH COMMANDES
+.TP
+.B new TEMPLATE NAME
+Créer un projet. Utilisez
+.B \-\-dir REP
+pour choisir le répertoire parent,
+.B \-\-no\-git
+pour ignorer l'initialisation Git, ou
+.B \-\-license ID
+pour choisir une licence. Par défaut, aucune licence. Le modèle fourni est
+.BR ubuntu-application .
+.TP
+.B tutorial
+Démarrer un tutoriel interactif guidé. Les options incluent
+.BR \-\-dir ,
+.B \-\-name
+et
+.BR \-\-license .
+Le mode interactif ne prend pas en charge la sortie JSON.
+.TP
+.B run [\-\- ARGS]
+Exécuter l'application en passant les arguments après
+.B \-\-
+à l'application.
+.TP
+.B design
+Ouvrir le projet dans Cambalache.
+.TP
+.B edit
+Ouvrir les fichiers source du projet avec l'éditeur configuré par
+.BR EDITOR .
+.TP
+.B add KIND [NAME]
+Ajouter une fonctionnalité depuis le modèle du projet. Le modèle fourni prend en charge
+.B add window NOM
+et
+.BR "add about" .
+Les nouveaux projets ubuntu-application incluent déjà une boîte de dialogue À propos ;
+.B add about
+sert principalement aux anciens projets qui n'en ont pas.
+.TP
+.B license ID
+Définir la licence du projet avec un identifiant comme MIT.
+.TP
+.B save MESSAGE
+Indexer les modifications et créer un commit Git local avec le message donné.
+.TP
+.B package [\-\-source] [\-\-maintainer NAME]
+Construire un paquet Debian. L'option
+.B \-\-source
+crée aussi une archive source. Le mainteneur est indiqué sous la forme "Nom <courriel>".
+.TP
+.B release [\-\-dry\-run] [\-\-yes] [\-\-tag NAME]
+Préparer les artefacts de publication locaux et une étiquette Git annotée depuis un projet propre et validé. Prévisualiser avec
+.BR \-\-dry\-run .
+L'option
+.B \-\-yes
+confirme sans invite. Les étiquettes ne sont pas poussées.
+.TP
+.B share ppa [\-\-ppa OWNER/NAME] [\-\-dry\-run] [\-\-yes]
+Préparer et envoyer un paquet source vers un PPA Launchpad configuré. Utilisez
+.B \-\-dry\-run
+pour prévisualiser sans envoi. Un arbre de travail propre et un commit sont requis. Voir l'aide de la commande pour la distribution, la clé de signature et la version.
+.TP
+.B i18n compile [\-\-lang CODE] [\-\-dry\-run]
+Compiler les catalogues de traduction de
+.B po/<langue>.po
+vers
+.BR po/locale/<langue>/LC_MESSAGES/<domaine>.mo .
+Nécessite
+.BR msgfmt .
+.SH OPTIONS
+.TP
+.BR \-h , " " \-\-help
+Afficher l'aide.
+.TP
+.B \-\-version
+Afficher la version de Quickly.
+.TP
+.B \-\-about
+Afficher la version et le développeur.
+.TP
+.B \-\-json
+Écrire un résultat structuré sur la sortie standard. Le code de sortie est 0 en cas de succès et non nul en cas d'erreur. Les tutoriels interactifs ne prennent pas en charge cette option.
+.SH ENVIRONNEMENT
+.TP
+.B EDITOR
+Commande d'éditeur utilisée par
+.BR "quickly edit" .
+.TP
+.B XDG_CONFIG_HOME
+Répertoire de configuration absolu. Les modèles et extraits utilisateur sont recherchés dans
+.B quickly/templates
+et
+.B quickly/snippets
+sous ce répertoire. Par défaut
+.BR ~/.config .
+.TP
+.B QUICKLY_TEMPLATE_PATH
+Répertoires absolus supplémentaires de collections de modèles, séparés par le séparateur de chemin de la plateforme.
+.SH FICHIERS
+.TP
+.B quickly.json
+Métadonnées du projet, y compris les versions de modèle et de schéma.
+.TP
+.B pyproject.toml
+Métadonnées de l'application et configuration du paquet Debian.
+.SH EXEMPLES
+.nf
+quickly new ubuntu-application my-app
+cd my-app
+quickly run
+quickly add window settings
+quickly save "Add settings window"
+quickly release --dry-run
+.fi
+.SH CODE DE SORTIE
+Zéro indique le succès. Une valeur non nulle indique une erreur ou, pour
+.BR run ,
+une sortie d'application non réussie.
+.SH BOGUES
+Signaler les problèmes sur https://codeberg.org/lahtis/quickly/issues.
+.SH VOIR AUSSI
+.BR git (1),
+.BR dpkg (1)

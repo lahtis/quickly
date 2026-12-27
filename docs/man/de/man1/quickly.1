@@ -1,0 +1,144 @@
+.\" SPDX-License-Identifier: GPL-3.0-or-later
+.TH QUICKLY 1 "" "Quickly" "Benutzerbefehle"
+.SH NAME
+quickly \- GTK-4-Python-Anwendungsprojekte erstellen und verwalten
+.SH ÜBERSICHT
+.B quickly
+\fR[\fB\-\-version\fR | \fB\-\-about\fR] [\fB\-\-json\fR]
+.br
+.B quickly
+\fIBEFEHL\fR [\fIOPTIONEN\fR] [\fB\-\-json\fR]
+.SH BESCHREIBUNG
+Quickly erstellt Projekte aus Vorlagen und bietet Befehle zum Bearbeiten, Ausführen, Paketieren und Veröffentlichen. Führen Sie Projektbefehle im Projektverzeichnis oder einem Unterverzeichnis aus.
+.PP
+Verwenden Sie
+.B quickly \-\-help
+oder
+.B quickly BEFEHL \-\-help
+um die verfügbaren Optionen anzuzeigen.
+.SH BEFEHLE
+.TP
+.B new TEMPLATE NAME
+Projekt erstellen. Verwenden Sie
+.B \-\-dir VERZ
+für das übergeordnete Verzeichnis,
+.B \-\-no\-git
+zum Überspringen der Git-Initialisierung oder
+.B \-\-license ID
+zum Auswählen einer Lizenz. Standard ist keine Lizenz. Die mitgelieferte Vorlage ist
+.BR ubuntu-application .
+.TP
+.B tutorial
+Interaktives Tutorial starten. Optionen sind
+.BR \-\-dir ,
+.B \-\-name
+und
+.BR \-\-license .
+Der interaktive Modus unterstützt keine JSON-Ausgabe.
+.TP
+.B run [\-\- ARGS]
+Anwendung starten und Argumente nach
+.B \-\-
+an die Anwendung übergeben.
+.TP
+.B design
+Projekt in Cambalache öffnen.
+.TP
+.B edit
+Projektquelldateien mit dem in
+.BR EDITOR
+konfigurierten Editor öffnen.
+.TP
+.B add KIND [NAME]
+Funktion aus der Projektvorlage hinzufügen. Die mitgelieferte Vorlage unterstützt
+.B add window NAME
+und
+.BR "add about" .
+Neue ubuntu-application-Projekte enthalten bereits einen Info-Dialog;
+.B add about
+ist hauptsächlich für ältere Projekte ohne diesen Dialog.
+.TP
+.B license ID
+Projektlizenz mit einer Kennung wie MIT festlegen.
+.TP
+.B save MESSAGE
+Änderungen vormerken und einen lokalen Git-Commit mit der angegebenen Nachricht erstellen.
+.TP
+.B package [\-\-source] [\-\-maintainer NAME]
+Debian-Paket erstellen. Die Option
+.B \-\-source
+erstellt zusätzlich ein Quellarchiv. Der Maintainer wird als "Name <E-Mail>" angegeben.
+.TP
+.B release [\-\-dry\-run] [\-\-yes] [\-\-tag NAME]
+Lokale Release-Artefakte und ein annotiertes Git-Tag aus einem sauberen, committeten Projekt vorbereiten. Vorschau mit
+.BR \-\-dry\-run .
+Die Option
+.B \-\-yes
+bestätigt ohne Nachfrage. Tags werden nicht gepusht.
+.TP
+.B share ppa [\-\-ppa OWNER/NAME] [\-\-dry\-run] [\-\-yes]
+Quellpaket für ein konfiguriertes Launchpad-PPA vorbereiten und hochladen. Verwenden Sie
+.B \-\-dry\-run
+für eine Vorschau ohne Upload. Ein sauberer Arbeitsbaum und ein Commit sind erforderlich. Siehe Befehlshilfe für Distribution, Signaturschlüssel und Versionsüberschreibungen.
+.TP
+.B i18n compile [\-\-lang CODE] [\-\-dry\-run]
+Übersetzungskataloge aus
+.B po/<sprache>.po
+nach
+.BR po/locale/<sprache>/LC_MESSAGES/<domain>.mo
+kompilieren. Erfordert
+.BR msgfmt .
+.SH OPTIONEN
+.TP
+.BR \-h , " " \-\-help
+Hilfe anzeigen.
+.TP
+.B \-\-version
+Quickly-Version anzeigen.
+.TP
+.B \-\-about
+Version und Entwickler anzeigen.
+.TP
+.B \-\-json
+Strukturiertes Ergebnis auf die Standardausgabe schreiben. Exit-Status ist 0 bei Erfolg und ungleich 0 bei Fehler. Interaktive Tutorials unterstützen diese Option nicht.
+.SH UMGEBUNG
+.TP
+.B EDITOR
+Editor-Befehl für
+.BR "quickly edit" .
+.TP
+.B XDG_CONFIG_HOME
+Absolutes Konfigurationsverzeichnis. Benutzervorlagen und Snippets werden unter
+.B quickly/templates
+und
+.B quickly/snippets
+gesucht. Standard ist
+.BR ~/.config .
+.TP
+.B QUICKLY_TEMPLATE_PATH
+Zusätzliche absolute Vorlagensammlungsverzeichnisse, getrennt durch den Pfadtrenner der Plattform.
+.SH DATEIEN
+.TP
+.B quickly.json
+Projektmetadaten einschließlich Vorlagen- und Schema-Versionen.
+.TP
+.B pyproject.toml
+Anwendungsmetadaten und Debian-Paketkonfiguration.
+.SH BEISPIELE
+.nf
+quickly new ubuntu-application my-app
+cd my-app
+quickly run
+quickly add window settings
+quickly save "Add settings window"
+quickly release --dry-run
+.fi
+.SH RÜCKGABEWERT
+Null bedeutet Erfolg. Ein Wert ungleich Null bedeutet Fehler oder bei
+.BR run
+einen nicht erfolgreichen Anwendungsstatus.
+.SH FEHLER
+Probleme melden unter https://codeberg.org/lahtis/quickly/issues.
+.SH SIEHE AUCH
+.BR git (1),
+.BR dpkg (1)

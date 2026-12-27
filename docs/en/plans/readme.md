@@ -815,17 +815,17 @@ Completion criteria:
 - Contributor docs name one canonical local test command.
 - Static-analysis scope is documented (what is enforced now vs deferred).
 
-## Phase 19: Finnish man page translation
+## Phase 19: Man page translations
 
 **Status: Complete**
 
-Add a Finnish translation of the Quickly man page while keeping the English man
-page as the canonical source.
+Add translations of the Quickly man page while keeping the English man page as
+the canonical source.
 
 Completion criteria:
 
-- `docs/man/fi/man1/quickly.1` exists and matches the current command surface.
-- Packaging installs the Finnish man page to `share/man/fi/man1/`.
+- Translated man pages exist under `docs/man/<locale>/man1/quickly.1`.
+- Packaging installs translated man pages to `share/man/<locale>/man1/`.
 - English documentation remains the canonical source under `docs/en/` and
   `docs/man/quickly.1`.
 

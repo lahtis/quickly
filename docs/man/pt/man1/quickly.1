@@ -1,0 +1,143 @@
+.\" SPDX-License-Identifier: GPL-3.0-or-later
+.TH QUICKLY 1 "" "Quickly" "Comandos do usuário"
+.SH NOME
+quickly \- criar e gerenciar projetos de aplicativos GTK 4 em Python
+.SH SINOPSE
+.B quickly
+\fR[\fB\-\-version\fR | \fB\-\-about\fR] [\fB\-\-json\fR]
+.br
+.B quickly
+\fICOMANDO\fR [\fIOPÇÕES\fR] [\fB\-\-json\fR]
+.SH DESCRIÇÃO
+Quickly cria projetos a partir de modelos e fornece comandos para editar, executar, empacotar e publicar. Execute comandos de projeto no diretório do projeto ou em um subdiretório.
+.PP
+Use
+.B quickly \-\-help
+ou
+.B quickly COMANDO \-\-help
+para mostrar as opções disponíveis.
+.SH COMANDOS
+.TP
+.B new TEMPLATE NAME
+Criar um projeto. Use
+.B \-\-dir DIR
+para selecionar o diretório pai,
+.B \-\-no\-git
+para pular a inicialização do Git, ou
+.B \-\-license ID
+para selecionar uma licença. O padrão é sem licença. O modelo incluído é
+.BR ubuntu-application .
+.TP
+.B tutorial
+Iniciar um tutorial interativo guiado. As opções incluem
+.BR \-\-dir ,
+.B \-\-name
+e
+.BR \-\-license .
+O modo interativo não suporta saída JSON.
+.TP
+.B run [\-\- ARGS]
+Executar o aplicativo, passando argumentos após
+.B \-\-
+para ele.
+.TP
+.B design
+Abrir o projeto no Cambalache.
+.TP
+.B edit
+Abrir arquivos fonte do projeto usando o editor configurado em
+.BR EDITOR .
+.TP
+.B add KIND [NAME]
+Adicionar um recurso do modelo do projeto. O modelo incluído suporta
+.B add window NOME
+e
+.BR "add about" .
+Novos projetos ubuntu-application já incluem uma caixa de diálogo Sobre;
+.B add about
+é principalmente para projetos antigos que não a possuem.
+.TP
+.B license ID
+Definir a licença do projeto usando um identificador como MIT.
+.TP
+.B save MESSAGE
+Preparar alterações e criar um commit Git local com a mensagem fornecida.
+.TP
+.B package [\-\-source] [\-\-maintainer NAME]
+Construir um pacote Debian. A opção
+.B \-\-source
+também cria um arquivo fonte. O mantenedor é informado como "Nome <email>".
+.TP
+.B release [\-\-dry\-run] [\-\-yes] [\-\-tag NAME]
+Preparar artefatos de lançamento locais e uma tag Git anotada a partir de um projeto limpo e com commit. Visualize com
+.BR \-\-dry\-run .
+A opção
+.B \-\-yes
+confirma sem prompt. As tags não são enviadas.
+.TP
+.B share ppa [\-\-ppa OWNER/NAME] [\-\-dry\-run] [\-\-yes]
+Preparar e enviar um pacote fonte para um PPA do Launchpad configurado. Use
+.B \-\-dry\-run
+para visualizar sem enviar. É necessário um diretório de trabalho limpo e um commit. Veja a ajuda do comando para distribuição, chave de assinatura e versão.
+.TP
+.B i18n compile [\-\-lang CODE] [\-\-dry\-run]
+Compilar catálogos de tradução de
+.B po/<idioma>.po
+para
+.BR po/locale/<idioma>/LC_MESSAGES/<dominio>.mo .
+Requer
+.BR msgfmt .
+.SH OPÇÕES
+.TP
+.BR \-h , " " \-\-help
+Mostrar ajuda.
+.TP
+.B \-\-version
+Mostrar a versão do Quickly.
+.TP
+.B \-\-about
+Mostrar a versão e o desenvolvedor.
+.TP
+.B \-\-json
+Escrever um resultado estruturado na saída padrão. O código de saída é 0 em caso de sucesso e diferente de 0 em caso de erro. Tutoriais interativos não suportam esta opção.
+.SH AMBIENTE
+.TP
+.B EDITOR
+Comando do editor usado por
+.BR "quickly edit" .
+.TP
+.B XDG_CONFIG_HOME
+Diretório de configuração absoluto. Modelos e snippets do usuário são procurados em
+.B quickly/templates
+e
+.B quickly/snippets
+neste diretório. O padrão é
+.BR ~/.config .
+.TP
+.B QUICKLY_TEMPLATE_PATH
+Diretórios absolutos adicionais de coleções de modelos, separados pelo separador de caminho da plataforma.
+.SH ARQUIVOS
+.TP
+.B quickly.json
+Metadados do projeto, incluindo versões de modelo e esquema.
+.TP
+.B pyproject.toml
+Metadados do aplicativo e configuração de empacotamento Debian.
+.SH EXEMPLOS
+.nf
+quickly new ubuntu-application my-app
+cd my-app
+quickly run
+quickly add window settings
+quickly save "Add settings window"
+quickly release --dry-run
+.fi
+.SH ESTADO DE SAÍDA
+Zero indica sucesso. Um valor diferente de zero indica erro ou, para
+.BR run ,
+uma saída malsucedida do aplicativo.
+.SH BUGS
+Relate problemas em https://codeberg.org/lahtis/quickly/issues.
+.SH VEJA TAMBÉM
+.BR git (1),
+.BR dpkg (1)

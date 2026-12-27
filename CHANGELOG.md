@@ -14,6 +14,8 @@ All notable changes to Quickly are recorded here.
 - Add deterministic JSON error contract tests for share, release, and package
   invalid-state paths.
 - Add a Finnish translation of the Quickly man page (`docs/man/fi/man1/quickly.1`).
+- Add translated Quickly man pages for German, Spanish, French, Portuguese,
+  Russian, and Chinese (`zh_CN`).
 - Extend JSON error contract tests for existing release tags, invalid share
   distribution/version, and invalid package entry points.
 - Lock JSON success payload fields for new/add, i18n compile, run/edit/design,
