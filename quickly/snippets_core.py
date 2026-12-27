@@ -277,6 +277,7 @@ class Operation:
     path: Path  # Relative to the project.
     marker: str
     lines: list[str]
+    unless: str = ""  # Text in the file that would clash with the lines.
 
 
 def snippet_operations(root: Path, project: dict, snippet: Snippet, variables: dict[str, str]) -> list[Operation]:
@@ -289,13 +290,14 @@ def snippet_operations(root: Path, project: dict, snippet: Snippet, variables: d
     for data in given:
         if not isinstance(data, dict) or data.get("operation") != "insert":
             raise QuicklyError(f"{manifest}: the only supported operation is 'insert'")
-        file, marker, lines = data.get("file"), data.get("marker"), data.get("lines")
-        if not isinstance(file, str) or not isinstance(marker, str) or not marker.startswith("quickly:") or \
+        file, marker, lines, unless = data.get("file"), data.get("marker"), data.get("lines"), data.get("unless", "")
+        if not isinstance(unless, str) or not isinstance(file, str) or not isinstance(marker, str) or not marker.startswith("quickly:") or \
                 not isinstance(lines, list) or not lines or not all(isinstance(line, str) for line in lines):
             raise QuicklyError(f"{manifest}: 'insert' needs 'file', 'lines', and a 'marker' that starts with quickly:")
         path = _project_path(root, project, substitute_path(file, variables))
         escaped = {key: escape_value(value, path.suffix) for key, value in variables.items()}
-        result.append(Operation(path, marker, [Template(line).safe_substitute(escaped) for line in lines]))
+        fill = [Template(line).safe_substitute(escaped) for line in [*lines, unless]]
+        result.append(Operation(path, marker, fill[:-1], fill[-1]))
     return result
 
 
@@ -306,6 +308,8 @@ def _insert(text: str, operation: Operation) -> str | None:
     wanted = [line.strip() for line in operation.lines]
     if any(present[start:start + len(wanted)] == wanted for start in range(len(present))):
         return None
+    if operation.unless and operation.unless in text:
+        raise QuicklyError(f"{operation.path} already contains {operation.unless}")
     comments = (f"# {operation.marker}", f"<!-- {operation.marker} -->")
     places = [number for number, line in enumerate(present) if line in comments]
     if len(places) != 1:

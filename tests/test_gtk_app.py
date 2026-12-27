@@ -47,6 +47,16 @@ if sys.orig_argv[1:3] == ["-m", "gtk_demo"]:
             child = child.get_next_sibling()
         return found
 
+    ACTIONS = json.loads(os.environ["QUICKLY_PROBE_ACTIONS"])
+
+    def menu_labels(window):
+        button = window.get_titlebar().get_first_child()
+        while not isinstance(button, Gtk.MenuButton):
+            button = button.get_first_child() or button.get_next_sibling() or button.get_parent().get_next_sibling()
+        model = button.get_menu_model()
+        return [model.get_item_attribute_value(number, "label", None).get_string()
+                for number in range(model.get_n_items())]
+
     def probe():
         app = Gio.Application.get_default()
         window = app.get_active_window() if app else None
@@ -59,6 +69,11 @@ if sys.orig_argv[1:3] == ["-m", "gtk_demo"]:
             result["clicked"] = window.hello_label.get_label()
             settings = SettingsWindow(transient_for=window)
             result["settings"] = [settings.get_title(), *labels(settings.get_child())]
+            result["menu"] = menu_labels(window)
+            for action in ACTIONS:
+                before = set(Gtk.Window.list_toplevels())
+                app.activate_action(action, None)
+                result[action] = [w.get_title() for w in set(Gtk.Window.list_toplevels()) - before]
             app.activate_action("about", None)
             about = next(w for w in Gtk.Window.list_toplevels() if isinstance(w, Gtk.AboutDialog))
             result["about"] = [about.get_website_label(), about.get_comments(), about.get_website(),
@@ -71,6 +86,11 @@ if sys.orig_argv[1:3] == ["-m", "gtk_demo"]:
 
     GLib.timeout_add(50, probe)
 '''
+
+# Snippets that connect themselves, the menu they produce, and the window each action opens.
+WIRED = [("window", "settings"), ("dialog", "rename-item"), ("preferences", None)]
+MENU = ["Asetukset", "Rename Item…", "_Preferences", "_About Gtk Demo", "_Quit"]
+OPENS = {"show-settings": ["Asetukset"], "ask-rename-item": ["Rename Item"], "preferences": ["Preferences"]}
 
 SNIPPETS = [
     ("preferences", None),
@@ -211,14 +231,16 @@ class GtkApplicationTest(unittest.TestCase):
     def test_application_runs_translated(self):
         root = create_project("ubuntu-application", "gtk-demo", self.tmp, use_git=False, **METADATA)
         project = load_project(root)
-        add_piece(root, project, "window", "settings")
+        for kind, item in WIRED:
+            add_piece(root, project, kind, item)
         (root / "po" / "fi.po").write_text(CATALOG, encoding="utf-8")
         compile_catalogs(root, project, language="fi")
         probe = self.tmp / "probe"
         probe.mkdir()
         (probe / "sitecustomize.py").write_text(PROBE, encoding="utf-8")
         result = self.tmp / "result.json"
-        env = dict(self.environment(probe, Path(__file__).resolve().parents[1]), QUICKLY_PROBE_RESULT=str(result))
+        env = dict(self.environment(probe, Path(__file__).resolve().parents[1]), QUICKLY_PROBE_RESULT=str(result),
+                   QUICKLY_PROBE_ACTIONS=json.dumps(list(OPENS)))
         process = subprocess.run([sys.executable, "-m", "quickly", "run"], cwd=root, env=env,
                                  capture_output=True, text=True, timeout=60, check=False)
         self.assertEqual(process.returncode, 0, process.stderr)
@@ -226,6 +248,10 @@ class GtkApplicationTest(unittest.TestCase):
         shown = json.loads(result.read_text(encoding="utf-8"))
         self.assertIn("Paina", shown["main"], process.stderr)
         self.assertEqual(shown.get("clicked"), "Painettu!", process.stderr)
+        self.assertEqual(shown["menu"], MENU, process.stderr)
+        self.assertEqual({action: shown.get(action) for action in OPENS}, OPENS, process.stderr)
+        for problem in ("Traceback", "CRITICAL"):
+            self.assertNotIn(problem, process.stderr)
         self.assertEqual(shown.get("settings", [])[:2], ["Asetukset", "Asetukset"], process.stderr)
         self.assertEqual(shown.get("about"), ["Projektin sivusto", METADATA["description"], METADATA["website"],
                                               METADATA["author"]], process.stderr)

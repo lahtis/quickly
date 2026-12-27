@@ -3,11 +3,31 @@
   "version": 1,
   "description": "Add a command to the program.",
   "requires_item": true,
+  "operations": [
+    {
+      "operation": "insert",
+      "file": "src/{{pkg}}/cli.py",
+      "marker": "quickly:imports",
+      "lines": [
+        "from . import ${item}_command"
+      ]
+    },
+    {
+      "operation": "insert",
+      "file": "src/{{pkg}}/cli.py",
+      "marker": "quickly:commands",
+      "lines": [
+        "${item}_command.register(commands)"
+      ],
+      "unless": "add_parser(\"${item_name}\""
+    }
+  ],
   "usage": [
-    "from . import ${item}_command",
+    "from . import ${item}_command  # in cli.py",
     "${item}_command.register(commands)  # in build_parser(), before return parser"
   ],
+  "wired_notes": [],
   "post_notes": [
-    "Put both lines in cli.py. Then try it: quickly run -- ${item_name} --help"
+    "Try it: quickly run -- ${item_name} --help"
   ]
 }

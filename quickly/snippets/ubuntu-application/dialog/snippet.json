@@ -3,11 +3,48 @@
   "version": 1,
   "description": "Add a dialog that asks for one line of text.",
   "requires_item": true,
+  "operations": [
+    {
+      "operation": "insert",
+      "file": "src/{{pkg}}/app.py",
+      "marker": "quickly:imports",
+      "lines": [
+        "from .${item}_dialog import ${item_class}Dialog  # noqa: E402"
+      ]
+    },
+    {
+      "operation": "insert",
+      "file": "src/{{pkg}}/app.py",
+      "marker": "quickly:startup",
+      "lines": [
+        "",
+        "def ask_${item}(*_args):",
+        "    dialog = ${item_class}Dialog(transient_for=self.props.active_window)",
+        "    dialog.connect(\"accepted\", lambda _dialog, text: print(text))  # Use the text here.",
+        "    dialog.present()",
+        "",
+        "ask_${item}_action = Gio.SimpleAction.new(\"ask-${item_name}\", None)",
+        "ask_${item}_action.connect(\"activate\", ask_${item})",
+        "self.add_action(ask_${item}_action)"
+      ]
+    },
+    {
+      "operation": "insert",
+      "file": "src/{{pkg}}/window.py",
+      "marker": "quickly:menu",
+      "lines": [
+        "menu.append(_(\"$item_title…\"), \"app.ask-${item_name}\")"
+      ]
+    }
+  ],
   "usage": [
     "from .${item}_dialog import ${item_class}Dialog",
     "dialog = ${item_class}Dialog(transient_for=self)",
     "dialog.connect(\"accepted\", lambda _dialog, text: print(text))",
     "dialog.present()"
+  ],
+  "wired_notes": [
+    "Choose $item_title… in the menu to open the dialog. app.py prints the answer; use it there."
   ],
   "post_notes": []
 }

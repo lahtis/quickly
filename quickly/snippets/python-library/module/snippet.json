@@ -3,10 +3,32 @@
   "version": 1,
   "description": "Add a module to the library.",
   "requires_item": true,
+  "operations": [
+    {
+      "operation": "insert",
+      "file": "src/{{pkg}}/__init__.py",
+      "marker": "quickly:imports",
+      "lines": [
+        "from .${item} import ${item_class}"
+      ]
+    },
+    {
+      "operation": "insert",
+      "file": "src/{{pkg}}/__init__.py",
+      "marker": "quickly:exports",
+      "lines": [
+        "\"${item_class}\","
+      ]
+    }
+  ],
   "usage": [
-    "from .${item} import ${item_class}"
+    "from .${item} import ${item_class}  # in __init__.py",
+    "\"${item_class}\",  # in __all__"
+  ],
+  "wired_notes": [
+    "Use it: from ${pkg} import ${item_class}"
   ],
   "post_notes": [
-    "Put the line in __init__.py and add \"${item_class}\" to __all__ to make it public. Then add a test: quickly add test ${item_name}"
+    "Add a test for it: quickly add test ${item_name}"
   ]
 }

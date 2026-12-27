@@ -3,9 +3,44 @@
   "version": 1,
   "description": "Add a new application window.",
   "requires_item": true,
+  "operations": [
+    {
+      "operation": "insert",
+      "file": "src/{{pkg}}/app.py",
+      "marker": "quickly:imports",
+      "lines": [
+        "from .${item}_window import ${item_class}Window  # noqa: E402"
+      ]
+    },
+    {
+      "operation": "insert",
+      "file": "src/{{pkg}}/app.py",
+      "marker": "quickly:startup",
+      "lines": [
+        "",
+        "def show_${item}(*_args):",
+        "    ${item_class}Window(transient_for=self.props.active_window).present()",
+        "",
+        "show_${item}_action = Gio.SimpleAction.new(\"show-${item_name}\", None)",
+        "show_${item}_action.connect(\"activate\", show_${item})",
+        "self.add_action(show_${item}_action)"
+      ]
+    },
+    {
+      "operation": "insert",
+      "file": "src/{{pkg}}/window.py",
+      "marker": "quickly:menu",
+      "lines": [
+        "menu.append(_(\"$item_title\"), \"app.show-${item_name}\")"
+      ]
+    }
+  ],
   "usage": [
     "from .${item}_window import ${item_class}Window",
     "${item_class}Window(transient_for=self).present()"
+  ],
+  "wired_notes": [
+    "Choose $item_title in the menu to open the window."
   ],
   "post_notes": []
 }

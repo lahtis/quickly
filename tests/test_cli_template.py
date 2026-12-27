@@ -86,8 +86,20 @@ class CliTemplateTest(unittest.TestCase):
             result = self.quickly(*step.split()[1:])
             self.assertEqual(result.returncode, 0, result.stderr)
 
+    def test_added_command_works(self):
+        self.assertIn("Updated src/my_tool/cli.py", self.quickly("add", "command", "say-hello").stdout)
+        self.assertEqual(self.quickly("add", "command", "wave").returncode, 0)
+        for name in ("say-hello", "wave"):
+            result = self.quickly("run", "--", name, "Quickly", "--upper")
+            self.assertEqual((result.returncode, result.stdout), (0, "HELLO, QUICKLY!\n"), result.stderr)
+        # A second command with the name of the example would stop the program from starting.
+        result = json.loads(self.quickly("add", "command", "count", "--json").stdout)["data"]
+        self.assertFalse(result["wired"])
+        self.assertIn('already contains add_parser("count"', result["wiring_problem"])
+        self.assertEqual(self.quickly("run", "--", "count", "README.md").returncode, 0)
+
     def test_added_command_works_when_wired_as_instructed(self):
-        steps = json.loads(self.quickly("add", "command", "say-hello", "--json").stdout)["next_steps"]
+        steps = json.loads(self.quickly("add", "command", "say-hello", "--no-wire", "--json").stdout)["next_steps"]
         cli = self.root / "src/my_tool/cli.py"
         text = cli.read_text(encoding="utf-8")
         text = text.replace("from . import __version__\n", f"from . import __version__\n{steps[0]}\n")

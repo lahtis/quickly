@@ -101,7 +101,9 @@ class AddTest(unittest.TestCase):
         code, text = self.cli("window", "settings", "--dry-run")
         self.assertEqual((code, text), (0, "Would create src/my_app/ui/settings.ui\n"
                                            "Would create src/my_app/settings_window.py\n"
-                                           "Would update po/POTFILES.in\n"))
+                                           "Would update po/POTFILES.in\n"
+                                           "Would update src/my_app/app.py\n"
+                                           "Would update src/my_app/window.py\n"))
         planned = json.loads(self.cli("window", "settings", "--dry-run", "--json")[1])
         self.assertEqual((planned["created"], planned["modified"]), ([], []))
         self.assertEqual(self.snapshot(), before)

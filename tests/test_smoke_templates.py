@@ -13,6 +13,8 @@ from quickly.commands.package import package_config
 from quickly.commands.new import create_project
 from quickly.errors import QuicklyError
 from quickly.project import load_project
+from quickly.snippets_core import plan_snippet
+from quickly.upgrade_core import problem_in
 
 
 def _xml_ids(path: Path) -> set[str]:
@@ -137,8 +139,18 @@ class SnippetCatalogTest(unittest.TestCase):
                     for name in ("about.py", "ui/about.ui"):
                         (root / "src/smoke_app" / name).unlink()
                 item = "my-item" if snippet.requires_item else None
+                if snippet.manifest.get("requires"):
+                    with self.assertRaisesRegex(QuicklyError, "needs the file"):
+                        add_piece(root, project, snippet.name, item)
+                    add_piece(root, project, "module", item)
+                plan = plan_snippet(root, project, snippet.name, item)
+                self.assertNotEqual(plan.wired, False, plan.wiring_problem)
+                self.assertEqual(plan.wired, True if snippet.manifest.get("operations") else None)
                 files, _ = add_piece(root, project, snippet.name, item)
-                self.assertTrue(files)
+                self.assertTrue(files or plan.wired)
+                for path in plan.updates:
+                    self.assertNotIn("$", path.read_text(encoding="utf-8"), path)
+                    self.assertEqual(problem_in(path.name, path.read_bytes()), "")
                 for path in files:
                     text = path.read_text(encoding="utf-8")
                     self.assertIn("SPDX-License-Identifier: MIT", text)
@@ -148,7 +160,7 @@ class SnippetCatalogTest(unittest.TestCase):
                         ast.parse(text)
                     else:
                         ET.parse(path)
-                with self.assertRaisesRegex(QuicklyError, "refusing to overwrite"):
+                with self.assertRaisesRegex(QuicklyError, "refusing to overwrite|already in the project"):
                     add_piece(root, project, snippet.name, item)
 
 

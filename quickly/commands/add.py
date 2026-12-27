@@ -120,9 +120,9 @@ def show_plan(args, root, plan):
         "wired": plan.wired, "wiring_problem": plan.wiring_problem})
 
 
-def print_guidance(usage, notes):
+def print_guidance(usage, notes, heading="To use it:"):
     if usage:
-        print("To use it:")
+        print(heading)
         for line in usage:
             print(f"  {line}")
     for note in notes:
@@ -148,9 +148,7 @@ def show_snippet_help(args, root, project):
                 print(title)
                 for line in lines:
                     print(f"  {line}")
-        if updates and usage:
-            print("If Quickly cannot connect it, or with --no-wire:")
-        print_guidance(usage, notes)
+        print_guidance(usage, notes, "To connect it yourself:" if updates else "To use it:")
     print(text.getvalue(), end="")
     return complete(args, message=text.getvalue().rstrip(), data={
         "snippet": snippet.name, "description": snippet.description, "files": files, "updates": updates,

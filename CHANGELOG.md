@@ -63,6 +63,9 @@ All notable changes to Quickly are recorded here.
   shows them.
 - Add the markers to the bundled templates: `ubuntu-application` revision 6, and `ubuntu-cli`
   and `python-library` revision 2. `quickly upgrade` adds them to existing projects.
+- `quickly add` connects `window`, `dialog`, and `preferences` to the application's menu,
+  `command` to the commands of `ubuntu-cli`, and `module` to the public names of
+  `python-library`.
 
 ### Fixed
 

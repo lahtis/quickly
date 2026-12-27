@@ -71,9 +71,9 @@ class LibraryTemplateTest(unittest.TestCase):
         steps = json.loads(self.quickly("add", "module", "task-list", "--json").stdout)["next_steps"]
         self.assertIn("quickly add test task-list", steps[-1])
         self.assertEqual(self.quickly("add", "test", "task-list").returncode, 0)
-        init = self.root / "src/my_lib/__init__.py"
-        init.write_text(init.read_text().replace("from .slug", f"{steps[0]}\nfrom .slug")
-                        .replace('"make_slug"]', '"make_slug", "TaskList"]'), encoding="utf-8")
+        result = subprocess.run([sys.executable, "-c", "from my_lib import *; print(TaskList().add('a'), make_slug('B'))"],
+                                cwd=self.root / "src", capture_output=True, text=True, check=False)
+        self.assertEqual(result.stdout, "a b\n", result.stderr)
         result = self.run_tests(self.root)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("Ran 4 tests", result.stderr)
@@ -83,7 +83,8 @@ class LibraryTemplateTest(unittest.TestCase):
         self.assertIn("documentation string is missing", self.run_tests(self.root).stderr)
         module.unlink()
         self.assertEqual(self.run_tests(self.root).returncode, 1)
-        # The template already has a test for slug.
+        # A test needs its module, and the template already has a test for slug.
+        self.assertIn("needs the file src/my_lib/missing.py", self.quickly("add", "test", "missing").stderr)
         self.assertEqual(self.quickly("add", "test", "slug").returncode, 1)
 
     def test_new_shows_the_test_command(self):
