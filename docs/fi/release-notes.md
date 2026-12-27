@@ -1,3 +1,28 @@
+# Quickly 1.0.0
+
+Vakauttaa Quickly 1.0:n CLI/JSON-sopimuksen ja koventaa julkaisu- ja
+mallipohjatyönkulkuja. Tämä julkaisu lisää myös monisarja-PPA-jaon,
+käännetyt man-sivut, täydellisen suomenkielisen dokumentaation ja vahvemmat
+CI-tarkistukset.
+
+## Kohokohdat
+
+- Lukitsee dokumentoidun JSON/CLI-sopimuksen ja parantaa jäsenneltyä virheenkäsittelyä.
+- Tukee useaa Ubuntu-sarjaa yhdellä `quickly share ppa` -ajolla sarjakohtaisella
+  oletusversioinnilla.
+- Lisää man-sivujen käännökset ja täydellisen suomenkielisen `docs/fi/`-dokumentaation.
+- Koventaa template-/polkukäsittelyä ja lisää oikeat Debian-integraatiosavupolut.
+- Ajaa `ruff`- ja `coverage`-tarkistukset CI:ssä kanonisen `unittest`-ajon rinnalla.
+
+## Asennus
+
+Lataa `quickly_1.0.0-1_all.deb` julkaisun asseteista ja aja
+
+```bash
+sudo apt install ./quickly_1.0.0-1_all.deb
+quickly --version
+```
+
 # Quickly 0.3.0
 
 Uusien `ubuntu-application`-projektien oletusrakenne on nyt `src/`-layout.

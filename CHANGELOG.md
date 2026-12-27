@@ -4,6 +4,8 @@ All notable changes to Quickly are recorded here.
 
 ## Unreleased
 
+## 1.0.0 - 2026-12-27
+
 ### Added
 
 - Add Phase 18 plan for 1.0 readiness hardening (contract lock, subprocess

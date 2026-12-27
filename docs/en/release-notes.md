@@ -1,3 +1,27 @@
+# Quickly 1.0.0
+
+Stabilize the Quickly 1.0 CLI/JSON contract and harden release and template
+workflows. This release also adds multi-series PPA sharing, translated man
+pages, a full Finnish documentation set, and stronger CI checks.
+
+## Highlights
+
+- Lock the documented JSON/CLI contract and improve structured error handling.
+- Support multiple Ubuntu series in one `quickly share ppa` run with
+  per-series default versioning.
+- Add translated man pages and a full Finnish `docs/fi/` documentation set.
+- Harden template/path handling and add real Debian integration smoke checks.
+- Run `ruff` and `coverage` in CI alongside the canonical `unittest` suite.
+
+## Installation
+
+Download `quickly_1.0.0-1_all.deb` from the release assets and run
+
+```bash
+sudo apt install ./quickly_1.0.0-1_all.deb
+quickly --version
+```
+
 # Quickly 0.3.0
 
 Default generated `ubuntu-application` projects to a `src/` layout, add a

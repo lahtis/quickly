@@ -1,3 +1,12 @@
+quickly (1.0.0-1) unstable; urgency=medium
+
+  * Declare the 1.0 stable CLI/JSON contract and harden error handling.
+  * Support multiple Ubuntu series in one quickly share ppa run.
+  * Add translated man pages and a full Finnish documentation set.
+  * Add ruff/coverage checks and real Debian integration smoke tests in CI.
+
+ -- Tuomas Lähteenmäki <lahtis@gmail.com>  Sun, 27 Dec 2026 10:40:56 +0200
+
 quickly (0.3.0-1) unstable; urgency=medium
 
   * Default new ubuntu-application projects to a src/<package>/ layout.
