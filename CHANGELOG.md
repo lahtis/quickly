@@ -49,6 +49,8 @@ All notable changes to Quickly are recorded here.
 - Add the `quickly upgrade` plan.
 - Store earlier contents of the bundled templates and require a new revision for every
   template change. `ubuntu-application` is now revision 5.
+- Add `quickly upgrade --dry-run` to show what a newer template would change in a project.
+  `--diff` also shows the changed lines.
 
 ### Fixed
 
