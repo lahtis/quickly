@@ -8,6 +8,7 @@ All notable changes to Quickly are recorded here.
 
 - Add Phase 18 plan for 1.0 readiness hardening (contract lock, subprocess
   safety, template-path safety, real integration coverage, and CI guardrails).
+- Document in `AGENTS.md` that agents must never push to remotes.
 
 ### Fixed
 

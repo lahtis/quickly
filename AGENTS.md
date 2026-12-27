@@ -24,3 +24,4 @@
 - Add an entry to `CHANGELOG.md` for every change.
 - Create a Git commit for each completed change, using a clear English commit message.
 - Before committing, inspect the diff and run only checks requested by the user or required by the change.
+- Never push to any remote. Do not run `git push`; the user pushes manually.
