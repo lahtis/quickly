@@ -135,6 +135,12 @@ class ShareTest(unittest.TestCase):
         self.assertEqual(result["status"], "error")
         self.assertIn("version", result["message"].lower())
 
+    def test_invalid_signing_key_returns_json_error(self):
+        code, result = self.cli("ppa", "--dry-run", "--signing-key", "bad\nkey")
+        self.assertEqual(code, 1)
+        self.assertEqual(result["status"], "error")
+        self.assertIn("signing-key", result["message"])
+
     def test_missing_upload_tool_is_reported(self):
         which = shutil.which
         with patch("quickly.commands.share.shutil.which",

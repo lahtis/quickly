@@ -188,6 +188,28 @@ class JsonCliTest(unittest.TestCase):
         self.assertEqual(result["status"], "error")
         self.assertIn("entry point", result["message"].lower())
 
+    def test_package_invalid_config_fields_return_json_error(self):
+        self.create()
+        bindir = self.parent / "binpkg2"
+        bindir.mkdir(exist_ok=True)
+        (bindir / "dpkg-deb").write_text("#!/bin/sh\nexit 0\n")
+        (bindir / "dpkg-deb").chmod(0o755)
+        env = dict(self.env, PATH=str(bindir) + os.pathsep + self.env.get("PATH", ""))
+        cases = [
+            ('version = "0.1.0"', 'version = "???"', "version"),
+            ('[tool.quickly.debian]', '[tool.quickly.debian]\nmaintainer = "not-an-email"', "maintainer"),
+            ('desktop-file = "my-app.desktop"', 'desktop-file = "../bad.desktop"', "desktop-file"),
+            ('changelog = "CHANGELOG.md"', 'changelog = "missing.md"', "changelog"),
+        ]
+        original = (self.root / "pyproject.toml").read_text(encoding="utf-8")
+        for old_text, new_text, expected in cases:
+            with self.subTest(expected=expected):
+                (self.root / "pyproject.toml").write_text(original.replace(old_text, new_text, 1), encoding="utf-8")
+                process, result = self.cli("package", "--json", cwd=self.root, env=env)
+                self.assertNotEqual(process.returncode, 0)
+                self.assertEqual(result["status"], "error")
+                self.assertIn(expected, result["message"].lower())
+
     def test_edit_without_editor_returns_structured_json(self):
         self.create()
         env = dict(self.env)

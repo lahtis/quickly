@@ -19,6 +19,8 @@ All notable changes to Quickly are recorded here.
   package, and release command paths.
 - Lock save/license/share JSON payload fields and add a legacy flat-layout JSON
   command test that confirms metadata is not migrated.
+- Add JSON error contract tests for invalid share signing keys and invalid
+  package version/maintainer/desktop/changelog configuration fields.
 
 ### Fixed
 
