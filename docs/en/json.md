@@ -61,7 +61,8 @@ Error messages may include details reported by external tools (for example
   `preview`, `uploaded`, and `failed`. Failed uploads may leave artifacts
   listed in `created`. When multiple series are requested, `series`
   contains per-series objects with `distribution`, `version`,
-  `output_directory`, and `upload_state`.
+  `output_directory`, and `upload_state`. A retry reports series uploaded by an
+  earlier run as `uploaded`.
 
 The interactive `tutorial` command rejects `--json` without creating a
 project. It returns `status: "error"` and the message

@@ -83,6 +83,58 @@ class ShareTest(unittest.TestCase):
         self.assertIn("untracked", message)
         self.assertIn("git stash -u", message)
 
+    def upload_series(self, failing=None, *extra):
+        """Upload noble and resolute with fake tools; dput fails for one series."""
+        uploads = []
+
+        def build(root, project, config, temporary, commit):
+            changes = temporary / f"my-app_{config.version}_source.changes"
+            changes.write_text(config.distribution)
+            return [changes], changes
+
+        def run_tool(command, cwd):
+            if command[0] == "dput":
+                series = Path(command[-1]).read_text()
+                if series == failing:
+                    raise QuicklyError("dput failed: network")
+                uploads.append(series)
+
+        with patch("quickly.commands.share.shutil.which", return_value="/usr/bin/tool"), \
+             patch("quickly.commands.share.release.clean_commit", side_effect=lambda root: self.commit), \
+             patch("quickly.commands.share.build_source_package", side_effect=build), \
+             patch("quickly.commands.share.run_tool", side_effect=run_tool):
+            code, result = self.cli("ppa", "--yes", "--distribution", "noble,resolute", *extra)
+        return code, result, uploads
+
+    def test_failed_series_can_be_retried(self):
+        self.commit = "first"
+        code, result, uploads = self.upload_series("resolute")
+        self.assertEqual((code, uploads), (1, ["noble"]))
+        self.assertEqual([s["upload_state"] for s in result["data"]["series"]], ["uploaded", "failed"])
+
+        code, result, uploads = self.upload_series()
+        self.assertEqual((code, uploads), (0, ["resolute"]), result)
+        self.assertEqual([s["upload_state"] for s in result["data"]["series"]], ["uploaded", "uploaded"])
+        self.assertTrue(all(Path(path).is_file() for path in result["created"]))
+        # The failed attempt is kept for inspection.
+        kept = list((self.root / "dist/ppa").glob("*_resolute.failed-1/*.changes"))
+        self.assertEqual(len(kept), 1)
+
+        code, result, uploads = self.upload_series()
+        self.assertEqual((code, uploads), (1, []))
+        self.assertIn("already uploaded", result["message"])
+
+    def test_retry_does_not_mix_commits_or_targets(self):
+        self.commit = "first"
+        self.upload_series("resolute")
+        code, result, uploads = self.upload_series(None, "--ppa", "team/other")
+        self.assertEqual((code, uploads), (1, []))
+        self.assertIn("output directory already exists", result["message"])
+        self.commit = "second"
+        code, result, uploads = self.upload_series()
+        self.assertEqual((code, uploads), (1, []))
+        self.assertIn("uploaded from another commit", result["message"])
+
     def test_cancel_does_not_build_or_upload(self):
         with patch("quickly.commands.share.shutil.which", return_value="/usr/bin/tool"), \
              patch("builtins.input", return_value="n"), patch("quickly.commands.share.build_source_package") as build, \

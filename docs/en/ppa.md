@@ -72,9 +72,18 @@ with `dput`. Existing output directories are never overwritten.
 
 ## Recover from failure
 
-Inspect the retained files and the reported tool error. Correct the problem
-before retrying. To rebuild with Quickly, move the previous output directory
-aside first. If signing succeeded and only upload failed, the signed
+Inspect the retained files and the reported tool error. Correct the problem and
+run the same command again from the same commit. Quickly records each result in
+`quickly-upload.json` in the output directory:
+
+- Series that were already uploaded are skipped.
+- A failed series is built again. Its earlier output directory is renamed with a
+  `.failed-1` suffix (then `.failed-2`, and so on).
+
+If one series was uploaded and the fix needs a new commit, increment the version.
+Quickly does not upload the same version from two commits. An output directory
+without a matching record, for example from an older Quickly or another PPA, must
+be moved aside by hand. If signing succeeded and only upload failed, the signed
 `_source.changes` and its referenced files can be uploaded with `dput` after
 reviewing the destination. Check the PPA page for acceptance and build status.
 

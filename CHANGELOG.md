@@ -32,6 +32,8 @@ All notable changes to Quickly are recorded here.
   refuse `quickly add` targets that would be written outside the project.
 - Reject project names that cannot work: single letters, Python reserved words, and
   names that hide a Python module, such as `signal` or `gi`.
+- Continue a `quickly share ppa` run that failed for some Ubuntu series: uploaded
+  series are skipped and the failed attempt is moved aside.
 
 ## 1.0.1 - 2026-12-27
 

@@ -63,7 +63,8 @@ jotta virheistä olisi mahdollista toipua.
   `preview`, `uploaded` ja `failed`. Epäonnistuneet lähetykset voivat jättää
   artefaktit `created`-kenttään. Kun pyydetään useita sarjoja, `series` sisältää
   sarjakohtaiset oliot kentillä `distribution`, `version`, `output_directory` ja
-  `upload_state`.
+  `upload_state`. Uusintayritys ilmoittaa aiemmin lähetetyt sarjat tilassa
+  `uploaded`.
 
 Vuorovaikutteinen `tutorial`-komento hylkää `--json`-valitsimen luomatta
 projektia. Se palauttaa `status: "error"` ja viestin

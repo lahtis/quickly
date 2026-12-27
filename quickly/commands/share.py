@@ -2,6 +2,7 @@
 """Prepare and upload source packages to publishing targets."""
 
 import gzip
+import json
 import re
 import shlex
 import shutil
@@ -18,6 +19,10 @@ from ..errors import QuicklyError
 from ..project import find_project_root, load_project, package_dir
 from ..results import complete, json_enabled
 from . import package, release
+
+
+# Written next to the artifacts; see _previous_state().
+STATE_FILE = "quickly-upload.json"
 
 
 @dataclass(frozen=True)
@@ -249,6 +254,48 @@ def _series_output(root, config):
     return root / "dist/ppa" / f"{config.package.name}_{config.version.replace(':', '%3a')}_{config.distribution}"
 
 
+def _write_state(output, config, commit, state):
+    """Record the upload result for a later run. Returns the files written."""
+    path = output / STATE_FILE
+    record = {"target": config.target, "version": config.version, "commit": commit, "upload_state": state}
+    try:
+        path.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    except OSError as error:  # The upload result itself must still be reported.
+        print(f"quickly: warning: cannot write {path}: {error}", file=sys.stderr)
+        return []
+    return [str(path)]
+
+
+def _previous_state(output, config, commit):
+    """Return "uploaded" or "failed" for an earlier run, or None when there was none."""
+    if not output.exists():
+        return None
+    try:
+        record = json.loads((output / STATE_FILE).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        record = None
+    if not isinstance(record, dict) or record.get("target") != config.target:
+        raise QuicklyError(f"output directory already exists: {output}")
+    state = record.get("upload_state")
+    if state == "uploaded" and record.get("commit") != commit:
+        raise QuicklyError(
+            f"{config.version} was already uploaded from another commit. "
+            "Increment the version before uploading new changes."
+        )
+    if state not in ("uploaded", "failed"):
+        raise QuicklyError(f"output directory already exists: {output}")
+    return state
+
+
+def _set_aside(output):
+    """Rename the output of a failed upload, keeping its files for inspection."""
+    number = 1
+    while (target := output.with_name(f"{output.name}.failed-{number}")).exists():
+        number += 1
+    output.rename(target)
+    print(f"Moved the failed attempt to {target}")
+
+
 def share_ppa(args):
     if json_enabled(args) and not (args.dry_run or args.yes):
         raise QuicklyError("share with --json requires --dry-run or --yes")
@@ -279,10 +326,17 @@ def share_ppa(args):
     print(f"Commit: {commit}")
     if args.dry_run:
         return complete(args, data=data)
-    for config in configs:
+    pending = []
+    for config, item in zip(configs, series_data):
         output = _series_output(root, config)
-        if output.exists():
-            raise QuicklyError(f"output directory already exists: {output}")
+        previous = _previous_state(output, config, commit)
+        if previous == "uploaded":
+            item["upload_state"] = "uploaded"
+            print(f"Already uploaded, skipping: {config.distribution}")
+        else:
+            pending.append((config, item, output, previous))
+    if not pending:
+        raise QuicklyError("this version is already uploaded. Increment the version to upload again.")
     for tool in ("dpkg-buildpackage", "dpkg-source", "dh", "make", "debsign", "dput"):
         if not shutil.which(tool):
             if tool == "dput":
@@ -291,28 +345,30 @@ def share_ppa(args):
     if not args.yes:
         try:
             prompt = "Build and upload this source package to the PPA? [y/N] "
-            if len(configs) > 1:
-                prompt = f"Build and upload {len(configs)} source packages to the PPA? [y/N] "
+            if len(pending) > 1:
+                prompt = f"Build and upload {len(pending)} source packages to the PPA? [y/N] "
             answer = input(prompt)
         except EOFError as error:
             raise QuicklyError("confirmation required; use --yes for noninteractive uploads") from error
         if answer.strip().lower() not in ("y", "yes"):
             print("Upload cancelled.")
             data["upload_state"] = "cancelled"
-            for item in series_data:
+            for _, item, _, _ in pending:
                 item["upload_state"] = "cancelled"
             return complete(args, message="Upload cancelled.", data=data)
 
     created = []
-    for index, config in enumerate(configs):
-        output = _series_output(root, config)
-        item = series_data[index]
+    for config, item, output, previous in pending:
+        built = False
         try:
             with tempfile.TemporaryDirectory() as directory:
                 artifacts, changes = build_source_package(root, project, config, Path(directory), commit)
                 if release.clean_commit(root) != commit:
                     raise QuicklyError("HEAD changed during the build. Review the new commit and retry.")
+                if previous == "failed":
+                    _set_aside(output)
                 output.mkdir(parents=True, exist_ok=False)
+                built = True
                 for artifact in artifacts:
                     destination = output / artifact.name
                     shutil.copyfile(artifact, destination)
@@ -324,7 +380,10 @@ def share_ppa(args):
             run_tool([*command, str(changes)], output)
             run_tool(["dput", f"ppa:{config.target}", str(changes)], output)
             item["upload_state"] = "uploaded"
+            created += _write_state(output, config, commit, "uploaded")
         except (QuicklyError, OSError) as error:
+            if built:
+                created += _write_state(output, config, commit, "failed")
             item["upload_state"] = "failed"
             data["upload_state"] = "failed"
             message = f"{error}. Inspect any artifacts in {output} before retrying."

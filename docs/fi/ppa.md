@@ -72,9 +72,18 @@ tulostehakemistoja ei koskaan ylikirjoiteta.
 
 ## Toipuminen virheestä
 
-Tarkista säilytetyt tiedostot ja raportoitu työkalun virhe. Korjaa ongelma ennen
-uudelleenyritystä. Jos haluat rakentaa Quicklylla uudelleen, siirrä edellinen
-tulostehakemisto ensin syrjään. Jos allekirjoitus onnistui mutta vain lähetys
+Tarkista säilytetyt tiedostot ja raportoitu työkalun virhe. Korjaa ongelma ja aja
+sama komento uudelleen samasta commitista. Quickly kirjaa jokaisen tuloksen
+tulostehakemiston `quickly-upload.json`-tiedostoon:
+
+- Jo lähetetyt sarjat ohitetaan.
+- Epäonnistunut sarja rakennetaan uudelleen. Sen aiempi tulostehakemisto saa
+  päätteen `.failed-1` (sitten `.failed-2` ja niin edelleen).
+
+Jos jokin sarja on jo lähetetty ja korjaus vaatii uuden commitin, nosta versiota.
+Quickly ei lähetä samaa versiota kahdesta commitista. Tulostehakemisto, jossa ei
+ole vastaavaa kirjausta (esimerkiksi vanhemman Quicklyn tai toisen PPA:n jäljiltä),
+on siirrettävä syrjään käsin. Jos allekirjoitus onnistui mutta vain lähetys
 epäonnistui, allekirjoitettu `_source.changes` ja sen viittaamat tiedostot voi
 lähettää `dput`-komennolla kohteen tarkistamisen jälkeen. Tarkista PPA-sivulta
 hyväksyntä- ja build-tila.
