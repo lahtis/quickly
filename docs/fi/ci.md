@@ -1,0 +1,55 @@
+# Jatkuva integraatio
+
+GitHub Actions -workflow tiedostossa `.github/workflows/ci.yml` ajaa pushien,
+GitHub-pull requestien ja manuaalisen käynnistyksen yhteydessä. Codeberg pysyy
+ensisijaisena repositoriona. Workflow ajetaan, kun muutokset saapuvat GitHub-
+peiliin.
+
+Python-jobi testaa tuetut Python-versiot. Se ajaa `ruff`-tarkistuksen (Pyflakes
+ja syntaksivirheet) ja `unittest`-testit `coverage`n alla. Debian-jobi rakentaa
+Quicklyn Debian-paketin commitatusta snapshotista ja asentaa sen konttiin. Se
+tarkistaa projektin luonnin ja snippetit asennuksesta, ja ajaa oikean (ei-
+simuloidun) `msgfmt`/`quickly i18n compile` - ja Git `quickly save` -savupolun.
+Jobi rakentaa myös lähdejakelun ja wheelin ja tarkistaa eristetyn wheel-asennuksen
+checkoutin ulkopuolella.
+
+PPA-testit käyttävät simuloituja allekirjoitus- ja lähetystyökaluja. CI ei julkaise
+Launchpadiin eikä luo julkaisuja.
+
+## Aja tarkistukset paikallisesti
+
+Repositorion juuresta asenna Quickly virtuaaliympäristöön ja aja:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install . build ruff coverage
+python -m ruff check quickly tests
+python -m coverage run -m unittest discover -s tests -v
+python -m coverage report
+python -m build
+```
+
+Kanoninen testikomento on:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+`pyproject.toml` sisältää myös minimaalisen pytest-asetuksen mukavuussyistä,
+mutta CI ja contributor-ohjeet käyttävät `unittest`iä tuettuna ajotapana.
+
+Debian-integraatiotestejä varten asenna `dpkg-dev`, `debhelper`, `make`, Git ja
+`gettext` (`msgfmt`-työkalua varten). Testit, jotka tarvitsevat puuttuvia työkaluja,
+ohitetaan ja verbose-tuloste kertoo syyn.
+
+Wheelin tarkistamiseksi asenna se toiseen virtuaaliympäristöön ja aja
+`quickly new` ja `quickly add` checkoutin ulkopuolella.
+
+## Peilin asetukset
+
+Ylläpitäjän pitää luoda ja synkronoida GitHub-peili. Varmista, että Codeberg-
+päivitys päätyy GitHubiin ja käynnistää workflow'n. Vain Codebergissa avatut pull
+requestit eivät suoraan käynnistä GitHubin pull request -tapahtumia. Tarkista
+niiden tulokset sen jälkeen, kun asiaankuuluvat commitit on peilattu tai avattu
+GitHubissa.

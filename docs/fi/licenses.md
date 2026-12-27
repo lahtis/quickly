@@ -1,0 +1,40 @@
+# Lisensointi
+
+## Quickly ja generoidut projektit
+
+Quickly itsessään on lisensoitu GPL-3.0-or-later -lisenssillä. Quicklyn ajaminen
+ei automaattisesti aseta generoitua projektia GPL-lisenssin alle. GPLv3:n kohta 2
+kattaa tulosteen vain silloin, kun sen sisältö muodostaa katetun teoksen.
+
+Quickly antaa erillisen [mallipohjan tulosteluvan](../../quickly/TEMPLATE-LICENSE)
+projektin omistamalle mallipohja- ja snippet-materiaalille. Se sallii materiaalin
+käytön, muokkauksen ja jakelun ehdoilla, jotka valitset projektille, mukaan lukien
+suljetut ehdot. Kolmannen osapuolen materiaali säilyttää omat ehtonsa.
+
+## Valitse projektin lisenssi
+
+Uusilla projekteilla ei oletuksena ole valittua lisenssiä. Valitse omalle
+projektille ehdot ennen jakelua. Valitaksesi tuetun SPDX-tunnisteen luontivaiheessa:
+
+```sh
+quickly new ubuntu-application my-app --license MIT
+```
+
+Quickly kirjoittaa `LICENSE`-tiedoston, tallentaa tunnisteen `quickly.json`iin
+ja päivittää projektin metatiedot sekä README:n hallitun lisenssiosion. Lähde- ja
+UI-tiedostot, jotka generoidaan valitun lisenssin kanssa, saavat SPDX-merkinnän.
+Valitaksesi lisenssin myöhemmin aja projektin sisällä:
+
+```sh
+quickly license MIT
+```
+
+Lisenssin vaihtaminen päivittää Quicklyn aiemmin lisäämät merkinnät. Tarkista
+olemassa olevat tiedostot ja kolmannen osapuolen merkinnät, kun valitset ehtoja
+olemassa olevalle projektille.
+
+Käytä `quickly new --help` nähdäksesi nykyisessä järjestelmässä saatavilla olevat
+tunnisteet. Lisenssitekstit luetaan Debian-pohjaisissa järjestelmissä polusta
+`/usr/share/common-licenses`; MIT-, ISC- ja BSD-2-Clause-tekstit sisältyvät
+Quicklyyn. Tarkista tekijänoikeuden haltijan ja vuoden paikkamerkit ennen projektin
+jakelua.

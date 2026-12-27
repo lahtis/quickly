@@ -1,0 +1,73 @@
+# Quickly 0.3.0
+
+Uusien `ubuntu-application`-projektien oletusrakenne on nyt `src/`-layout.
+Mukana tulevat oletuksena About-dialogi ja gettext-lokalisointirunko, sekä
+`quickly i18n compile` kieliluetteloiden kääntämiseen.
+
+## Asennus
+
+Lataa `quickly_0.3.0-1_all.deb` julkaisun asseteista ja aja
+
+```bash
+sudo apt install ./quickly_0.3.0-1_all.deb
+quickly --version
+```
+
+# Quickly 0.1.2
+
+Päivittää Debian-asennusohjeet, CI-dokumentaation ja julkaisumuistiot. Tämä
+paketti sisältää edelleen 0.1.1:ssä lisätyt asennuksen jälkeiset ja
+päätteen keskeytyksen korjaukset.
+
+## Asennus
+
+Lataa `quickly_0.1.2-1_all.deb` julkaisun asseteista ja aja
+
+```bash
+sudo apt install ./quickly_0.1.2-1_all.deb
+quickly --version
+```
+
+## Quickly 0.1.1
+
+Korjaa Debian-asennuksen jättämällä mallipohjadatan pois Pythonin
+tavukäännöksestä. Päätteen keskeytykset pysäyttävät nyt käynnissä olevat
+sovellukset.
+
+### Asennus
+
+Lataa `quickly_0.1.1-1_all.deb` julkaisun asseteista ja aja
+
+```bash
+sudo apt install ./quickly_0.1.1-1_all.deb
+quickly --version
+```
+
+## Quickly 0.1.0
+
+Ensimmäinen Debian-paketti modernille Quickly-projektigeneraattorille.
+
+### Kohokohdat
+
+- Luo GTK 4 Python -projekteja mukana tulevasta Ubuntu-sovellusmallipohjasta.
+- Lisää ikkunoita ja About-dialogeja, muokkaa lähteitä, aja sovelluksia ja
+  tallenna Git-commitit.
+- Valitse projektin lisenssi riippumatta Quicklyn GPL-3.0-or-later -lisenssistä.
+- Rakenna Debian-paketteja ja valmistele paikallisia julkaisuja tai Launchpad
+  PPA -lähetyksiä generoiduille projekteille.
+- Käytä omia mallipohjia polusta `~/.config/quickly/templates/` ja pyydä
+  jäsennelty tuloste `--json`-valitsimella.
+- Lue komentomanuaali komennolla `man quickly`.
+
+### Asennus
+
+Lataa `quickly_0.1.0-1_all.deb` julkaisun asseteista ja aja
+
+```bash
+sudo apt install ./quickly_0.1.0-1_all.deb
+quickly --version
+```
+
+GTK-sovelluksen ajaminen vaatii PyGObjectin ja GTK 4:n. Cambalache on valinnainen
+käyttöliittymän muokkaukseen. Paketti on allekirjoittamaton ja arkkitehtuuriltaan
+`all`.

@@ -1,0 +1,96 @@
+# Komentoviite
+
+Aja `quickly --help` nähdäksesi käytettävissä olevat komennot.
+
+## Yleiset valitsimet
+
+- `quickly --help` tulostaa komento-ohjeen.
+- `quickly --version` tulostaa Quickly-version.
+- `quickly --about` tulostaa version ja kehittäjän.
+- `--json` pyytää jäsennellyn tuloksen. Katso [JSON-ohje](json.md) kentistä,
+  poistumiskoodeista ja vuorovaikutteisten komentojen rajoituksista.
+
+## Luo projekti
+
+Käytä `quickly tutorial [--dir POLKU] [--name NIMI] [--license SPDX]`
+ohjattuun esittelyyn. Se voi luoda projektin ilman olemassa olevaa projektia.
+Katso [tutoriaaliohje](tutorial.md) navigoinnista ja tallennusvaihtoehdoista.
+
+```sh
+quickly new ubuntu-application my-app [--dir POLKU] [--no-git] [--license SPDX]
+```
+
+Projektin nimen täytyy alkaa pienellä kirjaimella ja sisältää pieniä kirjaimia,
+numeroita, yhdysmerkkejä tai alaviivoja. `--dir` valitsee ylähakemiston ja
+oletuksena on nykyinen hakemisto. Git alustetaan oletuksena; ohita se
+valitsimella `--no-git`. Quickly tarkistaa, että Git-alustus onnistui. Jos
+alustus epäonnistuu generoinnin jälkeen, projektitiedostot jäävät levylle.
+Aja `git init` projektihakemistossa yrittääksesi uudelleen. `--license` valitsee
+tuetun SPDX-lisenssitunnisteen. Ilman sitä projektille ei valita lisenssiä.
+Käytä `--license none` tehdäksesi valinnan eksplisiittiseksi.
+Katso [Git-ohje](git.md) alustusvirheistä ja ensimmäisestä commitista.
+
+## Työskentele projektissa
+
+Aja nämä komennot Quickly-projektin sisältä tai sen alihakemistosta:
+
+- `quickly run [-- SOVELLUS_ARGIT...]` käynnistää sovelluksen Pythonilla.
+- `quickly edit` avaa Python- ja GTK UI -lähdetiedostot `EDITOR`-ympäristömuuttujan
+  määrittämässä komennossa. Esimerkiksi aja `EDITOR="code --wait" quickly edit`,
+  jos Visual Studio Code on asennettu. Lainatut argumentit ovat tuettuja. Komento
+  ajaa ilman shelliä ja palauttaa editorin poistumiskoodin. Piilotetut hakemistot,
+  build-tulosteet ja Python-välimuistihakemistot ohitetaan.
+- `quickly save "VIESTI"` valmistelee projektin muutokset ja luo Git-commitin.
+  Se vaatii olemassa olevan repositorion eikä koskaan pushaa. Katso
+  [Git-ohje](git.md) valmistelukäyttäytymisestä ja virheistä toipumisesta.
+- `quickly design` avaa projektin Cambalachessa. Se etsii projektihakemistosta
+  ja sen alihakemistoista `.cmb`-tiedostoja, suosien lähintä ja sitten
+  aakkosjärjestyksessä ensimmäistä polkua. Jos tiedostoa ei ole, Quickly tulostaa
+  ohjeet uuden luomiseen generoidun UI-tiedoston kanssa. Se etsii `main.ui`-tiedoston
+  tavallisesta pakettisijainnista ja sitten alihakemistoista.
+- `quickly add window NIMI` luo ikkunaluokan ja GtkBuilder UI -tiedoston
+  mallipohjan snippetistä. Kehittäjän pitää yhdistää uusi ikkuna sovellukseen
+  koodissa.
+- `quickly add about` luo About-dialogimoduulin ja UI-tiedoston. Uusissa
+  `ubuntu-application`-projekteissa About-dialogi on jo oletuksena; tämä komento
+  on pääasiassa vanhemmille projekteille, joissa sitä ei ole. Se tulostaa
+  esimerkin dialogin avaamisesta ja kieltäytyy ylikirjoittamasta olemassa olevia
+  tiedostoja.
+- `quickly license SPDX` vaihtaa projektin `LICENSE`-tiedoston ja päivittää
+  `quickly.json`-lisenssitunnisteen, hallitun README-merkinnän ja
+  paketointimetatiedot. Se päivittää Quicklyn aiemmin lisäämät lähdemerkinnät.
+- `quickly package [--maintainer 'Nimi <sähköposti>'] [--source]` rakentaa
+  `.deb`-tiedoston `dist/`-hakemistoon. `--source` luo myös lähdearkiston.
+  Katso [paketointiohje](packaging.md) projektin asetuksista ja ylläpitäjän
+  valinnasta.
+- `quickly release [--dry-run] [--yes] [--tag NIMI] [--maintainer 'Nimi <sähköposti>']`
+  esikatselee tai luo paikalliset julkaisuartefaktit ja merkatun Git-tagin.
+  Katso [julkaisuohje](releases.md) vaatimuksista ja vahvistuksesta.
+- `quickly share ppa [--dry-run] [--yes]` valmistelee ja lähettää lähdepaketin
+  määritettyyn Launchpad PPA:han. `quickly share --ppa` on sama komento.
+  Katso [PPA-ohje](ppa.md) asetuksista, allekirjoituksesta ja palautumisesta.
+- `quickly i18n compile [--lang KIELI] [--dry-run]` kääntää `po/<kieli>.po`
+  -tiedostot muotoon `po/locale/<kieli>/LC_MESSAGES/<domain>.mo`. Katso
+  [lokalisointiohje](localization.md).
+
+# Sovelluksen keskeyttäminen
+
+Paina `Ctrl+C` päätteessä, jossa `quickly run` ajaa sovellusta, keskeyttääksesi
+sovelluksen. Quickly odottaa hetken sen sulkeutumista ja lopettaa sen, jos se
+ei vastaa. Keskeytetty komento palauttaa poistumiskoodin 130.
+Uudet Ubuntu-sovellusprojektit käsittelevät `SIGINT`-signaalin myös GTK-
+tapahtumasilmukassa. Olemassa olevat projektit eivät muutu ja voivat lisätä oman
+käsittelijänsä tarvittaessa.
+
+# Yleisiä toipumisohjeita
+
+- Puuttuvat työkalut: asenna raportoitu työkalu (`git`, `msgfmt`/gettext,
+  `dpkg-deb`, `dput`) ja aja komento uudelleen.
+- Puuttuva Git-identiteetti: aseta `user.name`/`user.email` (globaali tai
+  repositoriokohtainen) ja yritä committia uudelleen.
+- Likainen työpuu ennen release/share-komentoa: tee commit tai stash ensin.
+- Epäonnistunut PPA-lähetys/build: tarkista artefaktit `dist/ppa/`-hakemistosta,
+  korjaa raportoitu ongelma ja yritä uudelleen; älä käytä ristiriitaista versiota
+  uuteen lähetykseen.
+- JSON-tila: virheet palauttavat `status: "error"` -arvon, viestin ja nollasta
+  poikkeavan poistumiskoodin; katso [JSON-ohje](json.md).

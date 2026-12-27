@@ -829,6 +829,19 @@ Completion criteria:
 - English documentation remains the canonical source under `docs/en/` and
   `docs/man/quickly.1`.
 
+## Phase 20: Finnish documentation translation
+
+**Status: Complete**
+
+Translate the user-facing documentation into Finnish under `docs/fi/` while
+keeping English docs under `docs/en/` as the canonical source.
+
+Completion criteria:
+
+- `docs/fi/` mirrors the current `docs/en/` pages.
+- Links and command names remain accurate.
+- English remains canonical; Finnish docs are kept in sync when updated.
+
 ## Out of scope for the initial plan
 
 - Restoring the historical Bazaar integration. Phase 7 covers the Git-based
