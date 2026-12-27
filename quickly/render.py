@@ -83,6 +83,7 @@ def make_variables(name):
         "year": str(datetime.now().year),
         "website": "",
         "description": f"{title} is a GTK 4 application.",
+        "summary": f"{title} GTK 4 desktop application",  # Short form for package metadata.
         "license_name": "",
     }
 

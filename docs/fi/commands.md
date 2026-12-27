@@ -32,7 +32,8 @@ Aja `git init` projektihakemistossa yrittääksesi uudelleen. `--license` valits
 tuetun SPDX-lisenssitunnisteen. Ilman sitä projektille ei valita lisenssiä.
 Käytä `--license none` tehdäksesi valinnan eksplisiittiseksi.
 `--author`, `--website` ja `--description` tallennetaan tiedostoon
-`quickly.json` ja näytetään Tietoja-ikkunassa. Jokaisen on oltava yksirivinen;
+`quickly.json` ja näytetään Tietoja-ikkunassa. Kuvaus on myös paketin lyhyt
+kuvaus `pyproject.toml`-tiedostossa. Jokaisen on oltava yksirivinen;
 lainausmerkit ja muut erikoismerkit suojataan generoiduissa tiedostoissa.
 Katso [Git-ohje](git.md) alustusvirheistä ja ensimmäisestä commitista.
 

@@ -75,7 +75,8 @@ Katso [Yhteensopivuus](compatibility.md).
 ## Sijoitukset ja snippetit
 
 Tekstitiedostot käyttävät Pythonin string-template-sijoituksia. Saatavilla olevat
-muuttujat ovat `$name`, `$pkg`, `$title`, `$class_name` ja `$app_id`. Käytä `$$`
+muuttujat ovat `$name`, `$pkg`, `$title`, `$class_name`, `$app_id`, `$author`,
+`$website`, `$description`, `$summary` (paketin lyhyt kuvaus) ja `$year`. Käytä `$$`
 kirjoittaaksesi kirjaimellisen dollarimerkin. Tuntemattomat sijoitukset jätetään
 ennalleen. Polut käyttävät `{{pkg}}`-muotoa ja samoja muuttujanimiä kaksoisaaltosulkeissa.
 Binääritiedostot kopioidaan muuttamatta.

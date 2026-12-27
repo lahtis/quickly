@@ -60,8 +60,8 @@ def create_project(template, name, parent_dir, use_git=True, license_identifier=
 
     project_dir.mkdir(parents=True)
     variables = make_variables(name)
-    if description:
-        variables["description"] = description
+    if description.strip():
+        variables["description"] = variables["summary"] = description.strip()
     if author:
         variables["author"] = author
     if website:

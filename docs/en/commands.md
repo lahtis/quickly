@@ -32,7 +32,8 @@ Use `git init` in the project directory to retry. `--license` selects a supporte
 Without it, the project has no license selected. Use `--license none` to make
 that choice explicit.
 `--author`, `--website`, and `--description` are stored in `quickly.json` and
-shown in the About dialog. Each must be a single line; quotes and other special
+shown in the About dialog. The description is also the short package description
+in `pyproject.toml`. Each must be a single line; quotes and other special
 characters are escaped in the generated files.
 See the [Git guide](git.md) for initialization errors and the first commit.
 

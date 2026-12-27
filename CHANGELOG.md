@@ -39,6 +39,7 @@ All notable changes to Quickly are recorded here.
 - Report invalid UTF-8 in `quickly.json` as a normal error, also with `--json`.
 - Pass every `--` after the first one to the application in `quickly run`.
 - Ignore `.env` files in the generated `.gitignore` so `quickly save` does not commit them.
+- Use `--description` as the package description in the generated `pyproject.toml`.
 
 ## 1.0.1 - 2026-12-27
 

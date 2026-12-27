@@ -8,6 +8,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from quickly.commands.add import add_piece
+from quickly.commands.package import package_config
 from quickly.commands.new import create_project
 from quickly.errors import QuicklyError
 from quickly.project import load_project
@@ -87,6 +88,8 @@ class TemplateSmokeTest(unittest.TestCase):
             project = load_project(root)
             for key, value in metadata.items():
                 self.assertEqual(project[key], value)
+            config = package_config(root, project, "Dev <dev@example.com>")
+            self.assertEqual(config.description, metadata["description"])
             package = root / "src" / "smoke_app"
 
             def check_about():

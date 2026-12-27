@@ -74,7 +74,8 @@ automatically. See [Compatibility](compatibility.md).
 ## Substitutions and snippets
 
 Text files use Python string-template substitutions. Available variables are
-`$name`, `$pkg`, `$title`, `$class_name` and `$app_id`. Use `$$` for
+`$name`, `$pkg`, `$title`, `$class_name`, `$app_id`, `$author`, `$website`,
+`$description`, `$summary` (a short package description) and `$year`. Use `$$` for
 a literal dollar sign. Unknown substitutions are left unchanged. Paths use
 `{{pkg}}` and the same variable names in double braces. Binary files are
 copied unchanged.
