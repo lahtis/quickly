@@ -659,6 +659,13 @@ Laajenna Quickly nykyisen yhden templaten ja kahden snippetin yli.
 Tavoite: tee `quickly add` -komennosta hyödyllinen oikeassa projektikehityksessä
 lisäämällä pieni, hyvin tuettu snippet-joukko ja tekemällä snippeteistä löydettäviä.
 
+**Laatusaannot (aina):**
+
+- Ei tyhjiä kuoria: jokaisessa UI- ja koodipohjassa pitää olla toimiva
+  perusrakenne, turvallinen `None`/virhekäsittely ja järkevät muuttujapaikat.
+- Todiste mukana: jokaiselle templatelle ja snippetille savutesti (renderöinti,
+  `Gtk.Builder`/XML-parsinta tai vastaava tarkistus, idempotenssi / ei-ylikirjoitusta).
+
 #### 22.1.1: Deterministinen snippet-ydin
 
 - Lisää erillinen stdlib-only -ydinmoduuli (esim. `quickly/commands/snippets.py`

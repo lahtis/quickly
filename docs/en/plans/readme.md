@@ -868,6 +868,13 @@ Expand Quickly beyond the current single template and two snippets.
 Goal: make `quickly add` useful for real project growth by adding a small,
 well-supported snippet set and making snippets discoverable.
 
+**Quality rules (always):**
+
+- No empty shells: every UI and code template/snippet must have a working basic
+  structure, safe `None`/error handling, and sensible placeholder variables.
+- Proof required: add a smoke test for every template and snippet (rendering,
+  `Gtk.Builder`/XML parse or equivalent check, and idempotence/no-overwrite).
+
 #### 22.1.1: Deterministic snippet core
 
 - Add a separate stdlib-only core module (for example `quickly/commands/snippets.py`
