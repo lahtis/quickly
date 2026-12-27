@@ -31,6 +31,7 @@ All notable changes to Quickly are recorded here.
 - Add `ruff` and `coverage` checks to CI and document `unittest` as the
   canonical test runner.
 - Mark Phase 18 (1.0 readiness hardening) complete in the plan.
+- Fix a `tomllib`/`tomli` fallback typing issue found by mypy.
 - Add layout resolution regression test for src-layout and legacy flat-layout
   projects.
 - Reject symlinked template directories that escape the template root and lock

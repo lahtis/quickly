@@ -18,7 +18,7 @@ from pathlib import Path
 try:
     import tomllib
 except ModuleNotFoundError:  # Python 3.10
-    import tomli as tomllib
+    import tomli as tomllib  # type: ignore[no-redef,import-not-found]
 
 from ..errors import QuicklyError
 from ..project import find_project_root, load_project, package_dir
