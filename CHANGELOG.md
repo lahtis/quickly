@@ -18,6 +18,8 @@ All notable changes to Quickly are recorded here.
 - Limit doctracker to code search and checks in the contributor instructions.
 - Add `quickly add --dry-run` to preview an addition. A failed addition is now undone
   completely instead of leaving some of its files behind.
+- Add `quickly add KIND --help` with the files and usage of each snippet. Custom snippets
+  can define `usage` and `post_notes` in `snippet.json`.
 
 ### Fixed
 

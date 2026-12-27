@@ -90,6 +90,24 @@ Each snippet directory is a feature name. Run
 The bundled `ubuntu-application` additionally supports `quickly add about`
 without a name. Existing destination files are never overwritten.
 
+An optional `snippet.json` in the snippet directory describes the feature:
+
+```json
+{
+  "name": "panel",
+  "version": 1,
+  "description": "Add a side panel.",
+  "requires_item": true,
+  "usage": ["from .${item} import ${item_class}Panel"],
+  "post_notes": ["Open the panel from your window code."]
+}
+```
+
+`name` must match the directory. `requires_item` tells whether the feature needs a
+name. `usage` holds code lines or commands and `post_notes` holds explanations. Both
+can use the variables above; Quickly shows them after an addition and in
+`quickly add KIND --help`.
+
 For project-owned source material that can be emitted under the user's
 chosen terms, use the example's paired SPDX and template notice. Quickly
 removes that exact notice when rendering. Preserve third-party notices and

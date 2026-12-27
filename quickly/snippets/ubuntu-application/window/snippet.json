@@ -3,5 +3,9 @@
   "version": 1,
   "description": "Add a new application window.",
   "requires_item": true,
+  "usage": [
+    "from .${item}_window import ${item_class}Window",
+    "${item_class}Window(transient_for=self).present()"
+  ],
   "post_notes": []
 }

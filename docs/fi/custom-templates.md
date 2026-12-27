@@ -91,6 +91,24 @@ Jokainen snippet-hakemisto on ominaisuuden nimi. Aja
 Mukana tuleva `ubuntu-application` tukee lisäksi komentoa `quickly add about`
 ilman nimeä. Olemassa olevia kohdetiedostoja ei koskaan ylikirjoiteta.
 
+Snippet-hakemiston valinnainen `snippet.json` kuvaa ominaisuuden:
+
+```json
+{
+  "name": "panel",
+  "version": 1,
+  "description": "Add a side panel.",
+  "requires_item": true,
+  "usage": ["from .${item} import ${item_class}Panel"],
+  "post_notes": ["Open the panel from your window code."]
+}
+```
+
+`name`-arvon on vastattava hakemiston nimeä. `requires_item` kertoo, tarvitseeko
+ominaisuus nimen. `usage` sisältää koodirivejä tai komentoja ja `post_notes`
+selityksiä. Molemmissa voi käyttää yllä olevia muuttujia. Quickly näyttää ne
+lisäyksen jälkeen ja komennolla `quickly add TYYPPI --help`.
+
 Projektin omistamalle lähdemateriaalille, joka voidaan tulostaa käyttäjän
 valitsemin ehdoin, käytä esimerkin parillista SPDX- ja mallipohjamerkintää.
 Quickly poistaa täsmälleen tuon merkinnän renderöinnissä. Säilytä kolmannen

@@ -3,5 +3,9 @@
   "version": 1,
   "description": "Add an About dialog.",
   "requires_item": false,
+  "usage": [
+    "from .about import create_about_dialog",
+    "create_about_dialog(self).present()"
+  ],
   "post_notes": []
 }

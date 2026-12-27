@@ -9,6 +9,7 @@ import keyword
 import re
 from dataclasses import dataclass
 from pathlib import Path
+from string import Template
 
 from .errors import QuicklyError
 from .project import package_dir, source_root
@@ -36,6 +37,17 @@ class Snippet:
     def post_notes(self) -> list[str]:
         value = self.manifest.get("post_notes", [])
         return [str(item) for item in value] if isinstance(value, list) else []
+
+    @property
+    def usage(self) -> list[str]:
+        value = self.manifest.get("usage", [])
+        return [str(item) for item in value] if isinstance(value, list) else []
+
+    def notes_for(self, variables: dict[str, str]) -> tuple[list[str], list[str]]:
+        """Return the usage lines and notes with the variables filled in."""
+        def fill(lines):
+            return [Template(line).safe_substitute(variables) for line in lines]
+        return fill(self.usage), fill(self.post_notes)
 
     @property
     def requires_item(self):
@@ -112,16 +124,21 @@ def make_item_variables(item: str) -> dict[str, str]:
     }
 
 
-def _item_for(snippet: Snippet, project: dict, item: str | None) -> str | None:
+def _needs_item(snippet: Snippet) -> bool:
     requires_item = snippet.requires_item
-    if requires_item is None:
-        requires_item = snippet.name not in ("about",)
+    return snippet.name != "about" if requires_item is None else bool(requires_item)
+
+
+def _item_for(snippet: Snippet, project: dict, item: str | None) -> str | None:
+    requires_item = _needs_item(snippet)
     if snippet.name == "about" and project.get("template") == "ubuntu-application":
         if item is None:
             return "about"
         if item != "about":
             raise QuicklyError("'about' does not accept a custom name")
         return "about"
+    if requires_item is False and item is not None:
+        raise QuicklyError(f"'{snippet.name}' does not accept a custom name")
     if requires_item and item is None:
         raise QuicklyError(f"'{snippet.name}' requires a name")
     if item is not None:
@@ -141,8 +158,8 @@ def variables_for(project: dict, snippet: Snippet, item: str | None) -> dict[str
     return variables
 
 
-def _plan_files(root: Path, project: dict, snippet: Snippet, variables: dict[str, str]) -> list[tuple[Path, Path]]:
-    """Return (source, destination) pairs, rejecting conflicts and paths outside the project."""
+def _rendered_paths(root: Path, project: dict, snippet: Snippet, variables: dict[str, str]):
+    """Yield (source, destination relative to the project) for each snippet file."""
     src = source_root(root, project)
 
     def relative(path: Path) -> Path:
@@ -150,13 +167,29 @@ def _plan_files(root: Path, project: dict, snippet: Snippet, variables: dict[str
             return Path(*path.parts[1:])
         return path
 
-    pairs = []
     for path in sorted(snippet.path.rglob("*")):
         if path.name == "snippet.json" or "__pycache__" in path.parts or path.is_dir():
             continue
         if path.is_symlink():
             raise QuicklyError(f"snippet contains a symlink: {path}")
-        rendered = relative(substitute_path(path.relative_to(snippet.path), variables))
+        yield path, relative(substitute_path(path.relative_to(snippet.path), variables))
+
+
+def describe_snippet(root: Path, project: dict, kind: str, item: str | None = None) -> tuple[Snippet, list[str], dict]:
+    """Return the snippet, the files it creates, and its variables, for help texts."""
+    snippet = get_snippet(project.get("template", ""), kind)
+    if item is None and _needs_item(snippet):
+        variables = {**variables_for(project, snippet, "name"),
+                     "item": "<name>", "item_class": "<Name>", "item_title": "<Name>"}
+    else:
+        variables = variables_for(project, snippet, item)
+    return snippet, [path.as_posix() for _, path in _rendered_paths(root, project, snippet, variables)], variables
+
+
+def _plan_files(root: Path, project: dict, snippet: Snippet, variables: dict[str, str]) -> list[tuple[Path, Path]]:
+    """Return (source, destination) pairs, rejecting conflicts and paths outside the project."""
+    pairs = []
+    for path, rendered in _rendered_paths(root, project, snippet, variables):
         target = root / rendered
         # Resolving also catches symlinked directories that lead out of the project.
         if not target.resolve().is_relative_to(root.resolve()):

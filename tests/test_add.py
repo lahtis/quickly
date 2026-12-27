@@ -16,7 +16,7 @@ from quickly.commands.add import add_piece, make_item_variables
 from quickly.commands.new import create_project
 from quickly.errors import QuicklyError
 from quickly.project import load_project
-from quickly.snippets_core import apply_snippet, plan_snippet
+from quickly.snippets_core import apply_snippet, discover_snippets, plan_snippet, variables_for
 
 
 class MakeItemVariablesTest(unittest.TestCase):
@@ -109,6 +109,37 @@ class AddTest(unittest.TestCase):
         self.assertEqual(self.cli("window", "settings", "--dry-run", "--json")[0], 1)
         self.assertEqual(self.cli("window", "settings", "--json")[0], 1)
         self.assertEqual(self.snapshot(), before)
+
+    def test_help_describes_a_snippet(self):
+        before = self.snapshot()
+        code, text = self.cli("window", "--help")
+        self.assertEqual(code, 0)
+        for expected in ("usage: quickly add window NAME", "Add a new application window.",
+                         "src/my_app/<name>_window.py", "from .<name>_window import <Name>Window"):
+            self.assertIn(expected, text)
+        data = json.loads(self.cli("window", "settings", "--help", "--json")[1])["data"]
+        self.assertEqual(data["files"], ["src/my_app/ui/settings.ui", "src/my_app/settings_window.py"])
+        self.assertEqual(data["usage"][1], "SettingsWindow(transient_for=self).present()")
+        self.assertIn("usage: quickly add about [", self.cli("about", "-h")[1])
+        self.assertEqual(self.snapshot(), before)
+        code, text = self.cli("banana", "--help", "--json")
+        self.assertEqual(code, 1)
+        self.assertIn("Available: about", json.loads(text)["message"])
+
+    def test_general_help_works_outside_a_project(self):
+        with contextlib.redirect_stdout(io.StringIO()) as output, \
+             mock.patch("quickly.commands.add.find_project_root", side_effect=AssertionError):
+            self.assertEqual(main(["add", "--help"]), 0)
+        self.assertIn("--dry-run", output.getvalue())
+
+    def test_every_snippet_explains_its_use(self):
+        for snippet in discover_snippets("ubuntu-application"):
+            with self.subTest(snippet.name):
+                self.assertTrue(snippet.description)
+                usage, notes = snippet.notes_for(variables_for(
+                    self.project, snippet, "sample" if snippet.requires_item else None))
+                self.assertTrue(usage)
+                self.assertNotIn("$", "".join(usage + notes))
 
     def test_failed_addition_is_rolled_back(self):
         shutil.rmtree(self.root / "src" / "my_app" / "ui")
