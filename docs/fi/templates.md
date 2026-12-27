@@ -86,6 +86,17 @@ Tämä luo tiedoston `links.py`. `open_link(uri, parent=window)` avaa `http`-, `
 linkkityypit nostavat `ValueError`-virheen, joten ulkoa tullut linkki ei voi avata
 paikallisia tiedostoja.
 
+## Lisää dialogi tai moduuli
+
+```sh
+quickly add dialog rename-item
+quickly add module task-list
+```
+
+Dialogi kysyy yhden tekstirivin ja lähettää vastauksen `accepted`-signaalilla. Enter
+hyväksyy, ja Escape tai Cancel sulkee sen. Moduulissa on pieni toimiva luokka
+sovelluslogiikalle ilman GTK:ta. Korvaa esimerkki omalla koodillasi.
+
 ## Lisäysten säännöt
 
 Lisäykset käyttävät projektin valittua lisenssiä, jos sellainen on. Olemassa

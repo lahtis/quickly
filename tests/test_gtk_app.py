@@ -75,6 +75,9 @@ if sys.orig_argv[1:3] == ["-m", "gtk_demo"]:
 SNIPPETS = [
     ("preferences", None),
     ("open-link", None),
+    ("dialog", "rename-item"),
+    ("module", "task-list"),
+    ("test", None),
 ]
 SNIPPET_CHECKS = '''
 import gi
@@ -120,6 +123,28 @@ with mock.patch.object(Gio.AppInfo, "launch_default_for_uri", return_value=True)
             continue
         raise AssertionError(bad)
     launch.assert_not_called()
+
+# dialog: only nonempty text is accepted, once, and both buttons and Escape close it.
+from gtk_demo.rename_item_dialog import RenameItemDialog
+def closes(action):
+    dialog = RenameItemDialog(transient_for=window)
+    answers, closed = [], []
+    dialog.connect("accepted", lambda _dialog, text: answers.append(text))
+    dialog.connect("close-request", lambda _dialog: closed.append(True))
+    dialog.present()
+    assert dialog.get_title() == "Rename Item" and dialog.get_modal()
+    action(dialog)
+    assert closed == [True]
+    return answers
+def accept(dialog):
+    dialog.entry.set_text("   ")
+    assert not dialog.accept_button.get_sensitive()
+    dialog.entry.set_text(" New name ")
+    assert dialog.accept_button.get_sensitive() and dialog.get_default_widget() is dialog.accept_button
+    dialog.accept_button.emit("clicked")
+assert closes(accept) == ["New name"]
+assert closes(lambda dialog: dialog.cancel_button.emit("clicked")) == []
+assert closes(lambda dialog: dialog.on_escape()) == []
 
 print("done")
 '''
@@ -177,6 +202,11 @@ class GtkApplicationTest(unittest.TestCase):
         process = subprocess.run([sys.executable, "-c", SNIPPET_CHECKS], cwd=root, env=self.environment(root / "src"),
                                  capture_output=True, text=True, timeout=60, check=False)
         self.assertEqual((process.returncode, process.stdout), (0, "done\n"), process.stderr)
+        # The generated test imports every added module.
+        process = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests"], cwd=root,
+                                 env=self.environment(), capture_output=True, text=True, timeout=60, check=False)
+        self.assertEqual(process.returncode, 0, process.stderr)
+        self.assertNotIn("skipped", process.stderr)
 
     def test_application_runs_translated(self):
         root = create_project("ubuntu-application", "gtk-demo", self.tmp, use_git=False, **METADATA)

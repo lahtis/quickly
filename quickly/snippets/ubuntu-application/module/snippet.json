@@ -1,0 +1,14 @@
+{
+  "name": "module",
+  "version": 1,
+  "description": "Add a module for application logic without GTK.",
+  "requires_item": true,
+  "usage": [
+    "from .${item} import ${item_class}",
+    "${item} = ${item_class}()",
+    "${item}.add(\"First item\")"
+  ],
+  "post_notes": [
+    "Code without GTK is easy to test. Replace the example with your own data and rules."
+  ]
+}

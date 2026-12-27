@@ -1,0 +1,13 @@
+{
+  "name": "dialog",
+  "version": 1,
+  "description": "Add a dialog that asks for one line of text.",
+  "requires_item": true,
+  "usage": [
+    "from .${item}_dialog import ${item_class}Dialog",
+    "dialog = ${item_class}Dialog(transient_for=self)",
+    "dialog.connect(\"accepted\", lambda _dialog, text: print(text))",
+    "dialog.present()"
+  ],
+  "post_notes": []
+}

@@ -24,6 +24,8 @@ All notable changes to Quickly are recorded here.
   user's configuration directory.
 - Add the `test` snippet: a first `tests/test_app.py` that checks UI files and imports.
 - Add the `open-link` snippet: a helper that opens web and email links.
+- Add the `dialog` snippet, which asks for a line of text, and the `module` snippet for
+  application logic without GTK.
 
 ### Fixed
 

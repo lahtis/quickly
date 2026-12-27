@@ -4,6 +4,7 @@ import io
 import json
 import os
 import py_compile
+import runpy
 import shutil
 import subprocess
 import sys
@@ -143,6 +144,21 @@ class AddTest(unittest.TestCase):
                     self.project, snippet, "sample" if snippet.requires_item else None))
                 self.assertTrue(usage)
                 self.assertNotIn("$", "".join(usage + notes))
+
+    def test_module_works_and_cannot_use_a_reserved_word(self):
+        add_piece(self.root, self.project, "module", "task-list")
+        module = runpy.run_path(str(self.root / "src/my_app/task_list.py"))
+        tasks = module["TaskList"]()
+        self.assertEqual(tasks.add(" Write docs "), "Write docs")
+        for bad in ("  ", "Write docs"):
+            with self.assertRaises(ValueError):
+                tasks.add(bad)
+        tasks.remove("Write docs")
+        self.assertEqual((tasks.items, module["TaskList"]().items), ([], []))
+        before = self.snapshot()
+        with self.assertRaisesRegex(QuicklyError, "reserved word"):
+            add_piece(self.root, self.project, "module", "class")
+        self.assertEqual(self.snapshot(), before)
 
     def test_generated_test_passes_and_finds_broken_files(self):
         def run_tests(root):

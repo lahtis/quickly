@@ -73,6 +73,9 @@ Aja nämä komennot Quickly-projektin sisältä tai sen alihakemistosta:
   on pääasiassa vanhemmille projekteille, joissa sitä ei ole. Se tulostaa
   esimerkin dialogin avaamisesta ja kieltäytyy ylikirjoittamasta olemassa olevia
   tiedostoja.
+- `quickly add preferences`, `add test`, `add open-link`, `add dialog NIMI` ja
+  `add module NIMI` on kuvattu ohjeessa
+  [Mallipohjat ja generoidut projektit](templates.md).
 - `quickly license SPDX` vaihtaa projektin `LICENSE`-tiedoston ja päivittää
   `quickly.json`-lisenssitunnisteen, hallitun README-merkinnän ja
   paketointimetatiedot. Se päivittää Quicklyn aiemmin lisäämät lähdemerkinnät.

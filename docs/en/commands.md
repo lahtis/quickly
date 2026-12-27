@@ -72,6 +72,8 @@ Run these commands from inside a Quickly project or one of its subdirectories:
   `ubuntu-application` projects already include an About dialog by default;
   this command is mainly for older projects that do not have one. It prints
   an example for opening the dialog and refuses to overwrite existing files.
+- `quickly add preferences`, `add test`, `add open-link`, `add dialog NAME`, and
+  `add module NAME` are described in [Templates and generated projects](templates.md).
 - `quickly license SPDX` changes the project's `LICENSE` file and updates its
   `quickly.json` license identifier, managed README notice, and package
   metadata. It updates source notices previously inserted by Quickly.

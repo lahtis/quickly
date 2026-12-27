@@ -84,6 +84,17 @@ This creates `links.py`. `open_link(uri, parent=window)` opens `http`, `https`, 
 `mailto` links in the user's default application and returns whether that worked.
 Other link types raise `ValueError`, so a link from outside cannot open local files.
 
+## Add a dialog or a module
+
+```sh
+quickly add dialog rename-item
+quickly add module task-list
+```
+
+The dialog asks for one line of text and emits `accepted` with the answer. Enter
+accepts, and Escape or Cancel closes it. The module holds a small working class for
+application logic without GTK. Replace the example with your own code.
+
 ## Rules for additions
 
 Additions use the project's selected license, if any. Existing files are
