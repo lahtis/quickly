@@ -45,11 +45,18 @@ class SaveTest(unittest.TestCase):
         code, result, _ = self.cli("First commit")
         self.assertEqual(code, 0)
         commit = git(self.root, "rev-parse", "HEAD").stdout.strip()
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["data"]["saved"], True)
         self.assertEqual(result["data"]["commit"], commit)
+        self.assertEqual(result["created"], [])
+        self.assertEqual(result["modified"], [])
+        self.assertEqual(result["next_steps"], [])
         self.assertEqual(git(self.root, "log", "-1", "--format=%s").stdout.strip(), "First commit")
         code, result, _ = self.cli("No changes")
         self.assertEqual(code, 0)
+        self.assertEqual(result["status"], "ok")
         self.assertFalse(result["data"]["saved"])
+        self.assertIsNone(result["data"]["commit"])
         self.assertIn("Nothing to commit", result["message"])
 
     def test_additions_deletions_and_ignored_files(self):

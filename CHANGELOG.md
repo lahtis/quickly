@@ -17,6 +17,8 @@ All notable changes to Quickly are recorded here.
   distribution/version, and invalid package entry points.
 - Lock JSON success payload fields for new/add, i18n compile, run/edit/design,
   package, and release command paths.
+- Lock save/license/share JSON payload fields and add a legacy flat-layout JSON
+  command test that confirms metadata is not migrated.
 
 ### Fixed
 

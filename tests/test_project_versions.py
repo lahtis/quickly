@@ -56,6 +56,28 @@ class ProjectVersionTest(unittest.TestCase):
         self.assertTrue((self.root / "legacy_app/settings_window.py").is_file())
         self.assertEqual(self.metadata.read_bytes(), fixture.read_bytes())
 
+    def test_legacy_flat_layout_license_json_does_not_migrate_metadata(self):
+        fixture = Path(__file__).parent / "fixtures/legacy-project/quickly.json"
+        self.metadata.write_bytes(fixture.read_bytes())
+        (self.root / "src" / "my_app").rename(self.root / "legacy_app")
+        (self.root / "src").rmdir()
+        previous = Path.cwd()
+        os.chdir(self.root)
+        try:
+            with contextlib.redirect_stdout(io.StringIO()) as output:
+                status = main(["license", "GPL-3.0-or-later", "--json"])
+        finally:
+            os.chdir(previous)
+        self.assertEqual(status, 0)
+        result = json.loads(output.getvalue())
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["data"]["license"], "GPL-3.0-or-later")
+        data = json.loads(self.metadata.read_text(encoding="utf-8"))
+        self.assertEqual(data["license"], "GPL-3.0-or-later")
+        self.assertNotIn("schema_version", data)
+        self.assertNotIn("template_version", data)
+        self.assertNotIn("generator_version", data)
+
     def test_newer_schema_is_rejected_with_json_error(self):
         data = load_project(self.root)
         data["schema_version"] = PROJECT_SCHEMA_VERSION + 1

@@ -81,8 +81,11 @@ class JsonCliTest(unittest.TestCase):
         self.assertIn("editor output", process.stderr)
         process, result = self.cli("license", "MIT", "--json", cwd=self.root)
         self.assertEqual(process.returncode, 0)
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["data"]["license"], "MIT")
         self.assertIn(str(self.root / "LICENSE"), result["created"])
         self.assertIn(str(self.root / "quickly.json"), result["modified"])
+        self.assertIn(str(self.root / "pyproject.toml"), result["modified"])
 
     def test_design_keeps_launcher_output_out_of_json(self):
         self.create()

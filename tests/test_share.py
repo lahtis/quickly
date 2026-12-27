@@ -108,6 +108,21 @@ class ShareTest(unittest.TestCase):
         self.assertEqual(result["status"], "error")
         self.assertIn("PPA name", result["message"])
 
+    def test_dry_run_json_payload_fields(self):
+        code, result = self.cli("ppa", "--dry-run")
+        self.assertEqual(code, 0)
+        data = result["data"]
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(data["target"], "example/my-ppa")
+        self.assertEqual(data["distribution"], "noble")
+        self.assertEqual(data["upload_state"], "preview")
+        self.assertIn("version", data)
+        self.assertIsInstance(data["commit"], str)
+        self.assertIn("ppa_url", data)
+        self.assertIn("output_directory", data)
+        self.assertEqual(result["created"], [])
+        self.assertEqual(result["modified"], [])
+
     def test_invalid_distribution_returns_json_error(self):
         code, result = self.cli("ppa", "--dry-run", "--distribution", "Bad Series")
         self.assertEqual(code, 1)
@@ -178,5 +193,9 @@ class ShareTest(unittest.TestCase):
         with patch.dict(os.environ, env, clear=True):
             code, result = self.cli("ppa", "--yes", "--package-version", "0.1.0-0ppa2")
         self.assertEqual(code, 1)
+        self.assertEqual(result["status"], "error")
         self.assertEqual(result["data"]["upload_state"], "failed")
+        self.assertEqual(result["data"]["target"], "example/my-ppa")
+        self.assertIn("ppa_url", result["data"])
+        self.assertTrue(result["message"])
         self.assertTrue(all(Path(path).is_file() for path in result["created"]))
