@@ -661,8 +661,9 @@ lisäämällä pieni, hyvin tuettu snippet-joukko ja tekemällä snippeteistä l
 
 #### 22.1.1: Snippettien löytäminen ja ohje
 
-- `quickly add` (ilman argumentteja / `--help`) listaa nykyisen templaten
-  snippetit ja yhden rivin kuvauksen.
+- Lisää `quickly snippet list` (tai `quickly add --list`) listaamaan nykyisen
+  templaten snippetit yhden rivin kuvauksella.
+- `quickly add` ilman snippet-nimeä näyttää myös saatavilla olevat snippetit/ohjeen.
 - `quickly add <nimi> --help` näyttää mitä tiedostoja/kytkentöjä snippet luo.
 - Tuntematon snippet antaa virheen, jossa näkyvät saatavilla olevat nimet.
 - Snippetin metadata elää snippetin mukana (nimi, kuvaus, kosketettavat
@@ -670,7 +671,7 @@ lisäämällä pieni, hyvin tuettu snippet-joukko ja tekemällä snippeteistä l
 
 Hyväksymiskriteerit:
 
-- Snippetit löytyvät ilman lähdekoodin lukemista.
+- Snippetit löytyvät ilman lähdekoodin lukemista (`quickly snippet list`).
 - Testit kattavat listauksen, ohjeen ja tuntemattoman snippetin virheen (plain + JSON).
 
 #### 22.1.2: Asetukset/preferenssidialogi-snippet

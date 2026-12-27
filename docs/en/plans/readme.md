@@ -870,8 +870,9 @@ well-supported snippet set and making snippets discoverable.
 
 #### 22.1.1: Snippet discovery and help
 
-- `quickly add` (no args / `--help`) lists available snippets for the current
-  template with a one-line description.
+- Add `quickly snippet list` (or `quickly add --list`) to list available
+  snippets for the current template with a one-line description.
+- `quickly add` with no snippet name also shows the available snippets/help.
 - `quickly add <name> --help` shows what files/wiring the snippet creates.
 - Unknown snippet errors show available snippet names.
 - Snippet metadata lives with the snippet (name, description, files it may
@@ -879,7 +880,7 @@ well-supported snippet set and making snippets discoverable.
 
 Acceptance criteria:
 
-- Users can discover snippets without reading source.
+- Users can discover snippets without reading source (`quickly snippet list`).
 - Tests cover listing, help, and unknown-snippet error output (plain + JSON).
 
 #### 22.1.2: Preferences/settings dialog snippet
