@@ -117,6 +117,8 @@ All notable changes to Quickly are recorded here.
 - `quickly add --dry-run` lists every file to create, update, or skip and every conflict,
   instead of stopping at the first problem. Test the catalog, failures, and rollback of
   `quickly add` in JSON mode too.
+- Run the upgrade check in CI before adding snippets, since connected snippets change the
+  same lines as the simulated upgrade, and mark Phase 22 complete.
 
 ## 1.0.1 - 2026-12-27
 

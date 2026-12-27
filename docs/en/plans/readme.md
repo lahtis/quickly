@@ -2,8 +2,8 @@
 
 This plan prioritizes improvements to Quickly, a GTK 4 and Python project
 generator. Start with the phase marked **Next** and update its status when the
-work is completed or reprioritized. Phase 22.4 is **Next**. After it, Phase 17 is the only
-planned phase left.
+work is completed or reprioritized. Phase 22 is complete, and no phase is marked **Next**.
+Phase 17 is the only planned phase left.
 Smaller items postponed in completed phases are listed under
 [Deferred items](#deferred-items).
 
@@ -860,7 +860,7 @@ Completion criteria:
 
 ## Phase 22: More templates and snippets
 
-**Status: In progress (22.4)**
+**Status: Complete**
 
 Expand Quickly beyond the current single template and two snippets.
 
@@ -874,7 +874,7 @@ Decisions made during implementation:
   `post_notes`. Every snippet only copies files, so `vars`, `requires`, `operations`,
   and anchor insertion were left out until a snippet needs them.
 - Snippet files keep their real names instead of `templates/*.tpl`.
-- Wiring was shown as instructions only. Phase 22.4 adds automatic wiring.
+- Wiring was shown as instructions only. Phase 22.4 added automatic wiring.
 - A repeated addition is refused, and a failed one is undone completely.
 
 Goal: make `quickly add` useful for real project growth by adding a small,
@@ -1080,7 +1080,17 @@ flat layout), and custom templates (their history is not stored).
 
 ### 22.4: Automatic wiring and more snippets
 
-**Status: Next**
+**Status: Complete**
+
+Decisions made during implementation:
+
+- The marker for application code is `# quickly:startup`, not `# quickly:actions`, because
+  snippets add more than actions there.
+- The wiring of one snippet is done completely or not at all. `unless` in an operation
+  stops it when the user already has code that would clash.
+- Older projects get the markers with `quickly upgrade` (`ubuntu-application` revision 6,
+  the other templates revision 2).
+- The application stays running in the background only while a panel shows its icon.
 
 Phase 22.1 left the wiring to the user and did not cover every criterion. This phase
 completes it.

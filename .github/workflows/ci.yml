@@ -65,6 +65,16 @@ jobs:
           cd deb-app
           test -f src/deb_app/about.py
           test -f src/deb_app/ui/about.ui
+          git init -q
+          git config user.name "CI"
+          git config user.email "ci@example.com"
+          quickly save "Initial commit"
+          git rev-parse --verify HEAD
+          sed -i 's/"template_version": [0-9]*/"template_version": 4/' quickly.json
+          quickly save "Use an older template revision"
+          quickly upgrade --dry-run
+          quickly upgrade --yes
+          quickly upgrade --dry-run | grep "already uses the latest"
           quickly add window settings
           test -f src/deb_app/settings_window.py
           test -f src/deb_app/ui/settings.ui
@@ -83,16 +93,6 @@ jobs:
           PO
           quickly i18n compile --lang en
           test -f po/locale/en/LC_MESSAGES/deb_app.mo
-          git init -q
-          git config user.name "CI"
-          git config user.email "ci@example.com"
-          quickly save "Initial commit"
-          git rev-parse --verify HEAD
-          sed -i 's/"template_version": [0-9]*/"template_version": 4/' quickly.json
-          quickly save "Use an older template revision"
-          quickly upgrade --dry-run
-          quickly upgrade --yes
-          quickly upgrade --dry-run | grep "already uses the latest"
           cd "$(mktemp -d)"
           quickly new ubuntu-cli deb-tool --no-git
           cd deb-tool

@@ -2,9 +2,9 @@
 
 Tämä suunnitelma priorisoi Quicklyn, GTK 4- ja Python-projektigeneraattorin,
 parannukset. Aloita vaiheesta, joka on merkitty **Seuraava** (**Next**), ja
-päivitä sen tila, kun työ on valmis tai prioriteetit muuttuvat. Vaihe 22.4 on
-**Seuraava**. Sen jälkeen vain vaihe 17 on enää suunniteltuna. Valmiista vaiheista lykätyt pienemmät asiat ovat
-kohdassa [Lykätyt asiat](#lykätyt-asiat).
+päivitä sen tila, kun työ on valmis tai prioriteetit muuttuvat. Vaihe 22 on
+valmis, eikä mikään vaihe ole nyt **Seuraava**. Vain vaihe 17 on enää suunniteltuna.
+Valmiista vaiheista lykätyt pienemmät asiat ovat kohdassa [Lykätyt asiat](#lykätyt-asiat).
 
 ## Vaihe 1: ohjattu tutoriaali
 
@@ -650,13 +650,13 @@ Valmistumiskriteerit:
 
 ## Vaihe 22: Lisää templateja ja snippettejä
 
-**Tila: Käynnissä (22.4)**
+**Tila: Valmis**
 
 Laajenna Quickly nykyisen yhden templaten ja kahden snippetin yli.
 
 ### 22.1: Snippet-katalogi
 
-**Tila: Valmis, laajennetaan vaiheessa 22.4**
+**Tila: Valmis, laajennettu vaiheessa 22.4**
 
 Toteutuksen aikana tehdyt päätökset:
 
@@ -664,7 +664,7 @@ Toteutuksen aikana tehdyt päätökset:
   `post_notes`. Kaikki snippetit vain kopioivat tiedostoja, joten `vars`, `requires`,
   `operations` ja ankkurilisäykset jätettiin pois, kunnes jokin snippet tarvitsee niitä.
 - Snippetin tiedostoilla on oikeat nimensä `templates/*.tpl`-tiedostojen sijaan.
-- Kytkentä näytettiin vain ohjeina. Vaihe 22.4 lisää automaattisen kytkennän.
+- Kytkentä näytettiin vain ohjeina. Vaihe 22.4 lisäsi automaattisen kytkennän.
 - Toistettu lisäys hylätään, ja epäonnistunut lisäys perutaan kokonaan.
 
 Tavoite: tee `quickly add` -komennosta hyödyllinen oikeassa projektikehityksessä
@@ -786,7 +786,17 @@ legacy/matalan prioriteetin asioina.
 
 ### 22.4: Automaattinen kytkentä ja lisää snippettejä
 
-**Tila: Seuraava**
+**Tila: Valmis**
+
+Toteutuksen aikana tehdyt päätökset:
+
+- Sovelluskoodin merkki on `# quickly:startup` eikä `# quickly:actions`, koska snippetit
+  lisäävät siihen muutakin kuin toimintoja.
+- Yhden snippetin kytkentä tehdään kokonaan tai ei lainkaan. Operaation `unless` pysäyttää
+  sen, jos käyttäjällä on jo koodia, jonka kanssa se olisi ristiriidassa.
+- Vanhemmat projektit saavat merkit komennolla `quickly upgrade` (`ubuntu-application`
+  revisio 6, muut mallipohjat revisio 2).
+- Sovellus jää taustalle käyntiin vain, kun paneelissa näkyy sen kuvake.
 
 - **Esikatselu:** `add --dry-run` luettelee luotavat, päivitettävät, ohitettavat ja
   ristiriitaiset kohdat. JSON sisältää saman luettelon.
