@@ -135,6 +135,22 @@ class JsonCliTest(unittest.TestCase):
         self.assertNotEqual(process.returncode, 0)
         self.assertIn("msgfmt not found", result["message"])
 
+    def test_release_and_share_json_require_confirmation(self):
+        process, result = self.cli("release", "--json")
+        self.assertNotEqual(process.returncode, 0)
+        self.assertIn("--dry-run or --yes", result["message"])
+
+        process, result = self.cli("share", "ppa", "--json")
+        self.assertNotEqual(process.returncode, 0)
+        self.assertIn("--dry-run or --yes", result["message"])
+
+    def test_package_missing_tool_returns_structured_json(self):
+        self.create()
+        env = dict(self.env, PATH="/nonexistent")
+        process, result = self.cli("package", "--json", cwd=self.root, env=env)
+        self.assertNotEqual(process.returncode, 0)
+        self.assertIn("dpkg-deb not found", result["message"])
+
     @unittest.skipUnless(shutil.which("git") and shutil.which("dpkg-deb"), "git and dpkg-deb required")
     def test_package_and_release_preview(self):
         self.create()

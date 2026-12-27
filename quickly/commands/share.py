@@ -210,6 +210,8 @@ def run_tool(command, cwd):
 
 
 def share_ppa(args):
+    if json_enabled(args) and not (args.dry_run or args.yes):
+        raise QuicklyError("share with --json requires --dry-run or --yes")
     root = find_project_root()
     project = load_project(root)
     commit = release.clean_commit(root)
@@ -225,8 +227,6 @@ def share_ppa(args):
     print(f"Output: {output}")
     if args.dry_run:
         return complete(args, data=data)
-    if json_enabled(args) and not args.yes:
-        raise QuicklyError("share with --json requires --dry-run or --yes")
     if output.exists():
         raise QuicklyError(f"output directory already exists: {output}")
     for tool in ("dpkg-buildpackage", "dpkg-source", "dh", "make", "debsign", "dput"):

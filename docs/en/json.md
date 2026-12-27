@@ -62,6 +62,7 @@ Cambalache goes to stderr in JSON mode. It is not part of the JSON result.
 The interactive `tutorial` command rejects `--json` without creating a
 project. It returns `status: "error"` and the message
 `tutorial does not support --json in interactive mode`. Use `quickly new`
-for noninteractive creation. The command exits with a nonzero code. A JSON release
-requires `--dry-run` or `--yes` to avoid a confirmation prompt.
+for noninteractive creation. The command exits with a nonzero code. A JSON
+`release` or `share` command requires `--dry-run` or `--yes` to avoid a
+confirmation prompt.
 `--help --json` returns the help text in `message`.

@@ -17,6 +17,8 @@ All notable changes to Quickly are recorded here.
 - Return a structured JSON error (exit code 130) when a `--json` command is
   interrupted.
 - Avoid duplicate stderr error output when a `--json` share upload fails.
+- Reject `quickly share --json` without `--dry-run` or `--yes` before
+  repository checks, matching the JSON release contract.
 
 ## [0.3.0] - 2026-12-25
 
