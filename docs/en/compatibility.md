@@ -17,6 +17,11 @@ metadata fields. Quickly does not add version fields or migrate files when
 reading them. Commands may still require files or configuration appropriate to
 the feature being used.
 
+Quickly commands that only read project metadata do not rewrite `quickly.json`.
+Commands that intentionally update project metadata (such as `quickly license`)
+change only the fields they own and do not add schema/template/generator
+version fields to legacy projects.
+
 ## Project layout
 
 New projects place the Python package under `src/<package>/`. Older flat-layout

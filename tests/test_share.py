@@ -135,6 +135,12 @@ class ShareTest(unittest.TestCase):
         self.assertEqual(result["status"], "error")
         self.assertIn("version", result["message"].lower())
 
+    def test_version_without_revision_returns_json_error(self):
+        code, result = self.cli("ppa", "--dry-run", "--package-version", "0.1.0")
+        self.assertEqual(code, 1)
+        self.assertEqual(result["status"], "error")
+        self.assertIn("revision", result["message"].lower())
+
     def test_invalid_signing_key_returns_json_error(self):
         code, result = self.cli("ppa", "--dry-run", "--signing-key", "bad\nkey")
         self.assertEqual(code, 1)

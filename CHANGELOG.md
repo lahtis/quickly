@@ -24,6 +24,8 @@ All notable changes to Quickly are recorded here.
 - Expand package/share invalid-config JSON error coverage (section/priority/
   architecture/distribution/depends/source-exclude, missing LICENSE file,
   malformed PPA config table, blank signing key).
+- Document that metadata-reading commands do not migrate legacy `quickly.json`
+  files.
 
 ### Fixed
 
