@@ -863,11 +863,16 @@ Expand Quickly beyond the current single template and two snippets.
 
 ### 22.1: Snippet catalog
 
-**Status: Next**
+**Status: Complete**
 
-Done: the shared snippet core (`quickly/snippets_core.py`), `snippet.json`
-manifests, `quickly snippet list` and `quickly add --list`, no-overwrite checks,
-and rejection of paths outside the project. The remaining items below are open.
+Decisions made during implementation:
+
+- Manifests have `name`, `version`, `description`, `requires_item`, `usage`, and
+  `post_notes`. Every snippet only copies files, so `vars`, `requires`, `operations`,
+  and anchor insertion were left out until a snippet needs them.
+- Snippet files keep their real names instead of `templates/*.tpl`.
+- Wiring is shown as instructions; Quickly does not edit the user's code.
+- A repeated addition is refused, and a failed one is undone completely.
 
 Goal: make `quickly add` useful for real project growth by adding a small,
 well-supported snippet set and making snippets discoverable.
@@ -965,6 +970,8 @@ and update related project wiring, not just editor text fragments. Treat
 CouchDB and Ubuntu Touch/Qt-specific snippets as legacy/low priority.
 
 ### 22.2: Template catalog
+
+**Status: Next**
 
 - Add bundled templates beyond `ubuntu-application` (candidates: `ubuntu-cli`,
   `ubuntu-touch`, `python-create`/library-style template), with tests and docs.
