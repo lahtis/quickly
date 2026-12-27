@@ -26,6 +26,8 @@ All notable changes to Quickly are recorded here.
   `LICENSE` files, and print a reminder when no author is set.
 - Use a generic BSD-3-Clause text with the project's copyright holder instead of
   the system copy that names the University of California.
+- Write an SPDX `license` string to generated `pyproject.toml` files and drop the
+  deprecated license table from Quickly's own metadata.
 
 ## 1.0.1 - 2026-12-27
 

@@ -13,6 +13,7 @@ from unittest import mock
 from quickly.cli import main
 from quickly.commands.license import BUILTIN_LICENSE_NAMES, set_project_license
 from quickly.commands.new import create_project
+from quickly.commands.package import read_config
 
 
 class LicenseCopyrightTest(unittest.TestCase):
@@ -44,6 +45,19 @@ class LicenseCopyrightTest(unittest.TestCase):
         self.assertNotIn("University", text)
         self.assertNotIn("Regents", text)
         self.assertIn("3. Neither the name of the copyright holder", text)
+
+    def test_pyproject_uses_the_spdx_license_string(self):
+        root = self.create()
+        self.assertNotIn("license", read_config(root)["project"])
+        pyproject = root / "pyproject.toml"
+        # Projects from older Quickly versions have the deprecated table form.
+        pyproject.write_text(pyproject.read_text(encoding="utf-8").replace(
+            "[project]\n", '[project]\nlicense = {file = "LICENSE"}\n', 1), encoding="utf-8")
+        for identifier in ("MIT", "ISC"):
+            set_project_license(root, identifier)
+            config = read_config(root)
+            self.assertEqual(config["project"]["license"], identifier)
+            self.assertEqual(config["build-system"]["requires"], ["setuptools>=77.0.3"])
 
     def test_missing_author_is_reported_and_can_be_fixed(self):
         arguments = ("new", "ubuntu-application", "my-app", "--dir", self.temp.name, "--no-git",

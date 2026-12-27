@@ -46,5 +46,11 @@ quickly new ubuntu-application my-app --license MIT --author "Oma Nimi"
 Ilman tekijää paikkamerkki `[fullname]` jää `LICENSE`-tiedostoon ja Quickly
 muistuttaa siitä. Aseta `author` tiedostoon `quickly.json` ja aja
 `quickly license` uudelleen, tai muokkaa `LICENSE`-tiedostoa. Lisenssin valinta
-kirjoittaa koko `LICENSE`-tiedoston uudelleen. Tarkista tekijänoikeusrivi ennen
-projektin jakelua.
+kirjoittaa koko `LICENSE`-tiedoston uudelleen.
+
+Lisenssi kirjoitetaan `pyproject.toml`-tiedostoon SPDX-merkkijonona, esimerkiksi
+`license = "MIT"`. Python-paketin rakentaminen vaatii tällöin setuptoolsin version
+77.0.3 tai uudemman; Quickly nostaa generoidun build-vaatimuksen vastaavaksi.
+`quickly package` ei käytä setuptoolsia.
+
+Tarkista tekijänoikeusrivi ennen projektin jakelua.

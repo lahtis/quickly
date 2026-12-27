@@ -46,4 +46,10 @@ quickly new ubuntu-application my-app --license MIT --author "Your Name"
 Without an author, the `[fullname]` placeholder stays in `LICENSE` and Quickly
 prints a reminder. Set `author` in `quickly.json` and run `quickly license`
 again, or edit `LICENSE`. Selecting a license rewrites the whole `LICENSE` file.
+
+The license is written to `pyproject.toml` as an SPDX string, such as
+`license = "MIT"`. Building a Python package with it needs setuptools 77.0.3 or
+newer; Quickly raises the generated build requirement to match. `quickly package`
+does not use setuptools.
+
 Review the copyright line before distributing a project.

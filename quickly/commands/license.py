@@ -27,6 +27,10 @@ LICENSE_FILES = {
     "ISC": ("ISC", "ISC License"),
 }
 
+# SPDX license strings in pyproject.toml need a newer setuptools than the template asks for.
+TEMPLATE_REQUIREMENT = 'requires = ["setuptools>=64"]'
+SPDX_REQUIREMENT = 'requires = ["setuptools>=77.0.3"]'
+
 BUILTIN_LICENSE_NAMES = {"MIT", "ISC", "BSD-2-Clause", "BSD-3-Clause"}
 LICENSE_FILES = {
     identifier: details
@@ -230,12 +234,13 @@ def set_project_license(root, identifier):
         section = re.search(r'(^\[project\][^\S\n]*\n)(.*?)(?=^\[|\Z)', content, re.M | re.S)
         if section:
             body = section.group(2)
-            license_line = 'license = {file = "LICENSE"}'
+            license_line = f'license = "{identifier}"'
             if re.search(r'^license\s*=', body, re.M):
                 body = re.sub(r'^license\s*=.*$', license_line, body, count=1, flags=re.M)
             else:
                 body = license_line + "\n" + body
             content = content[: section.start(2)] + body + content[section.end(2) :]
+            content = content.replace(TEMPLATE_REQUIREMENT, SPDX_REQUIREMENT, 1)
             pyproject.write_text(content, encoding="utf-8")
 
     readme = root / "README.md"
