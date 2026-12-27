@@ -2,6 +2,7 @@
 import json
 import py_compile
 import shutil
+import subprocess
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
@@ -65,6 +66,15 @@ class CreateProjectTest(unittest.TestCase):
         for py in p.rglob("*.py"):
             py_compile.compile(str(py), doraise=True, cfile=str(self.tmp / "x.pyc"))
         ET.parse(p / "src/my_app/ui/main.ui")
+
+    @unittest.skipUnless(shutil.which("git"), "git is required")
+    def test_environment_files_are_ignored_by_git(self):
+        project = create_project("ubuntu-application", "my-app", self.tmp)
+        for name in (".env", ".env.local", ".env.example"):
+            (project / name).write_text("SECRET=1\n")
+        status = subprocess.run(["git", "status", "--porcelain", "-uall"], cwd=project,
+                                capture_output=True, text=True, check=True).stdout
+        self.assertEqual([line for line in status.splitlines() if ".env" in line], ["?? .env.example"])
 
     def test_unusable_project_names_are_rejected_before_creation(self):
         for name, reason in (("a", "two characters"), ("class", "reserved word"), ("signal", "hide a Python module"),

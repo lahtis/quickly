@@ -38,6 +38,7 @@ All notable changes to Quickly are recorded here.
   gettext domain and list the new files in `po/POTFILES.in`.
 - Report invalid UTF-8 in `quickly.json` as a normal error, also with `--json`.
 - Pass every `--` after the first one to the application in `quickly run`.
+- Ignore `.env` files in the generated `.gitignore` so `quickly save` does not commit them.
 
 ## 1.0.1 - 2026-12-27
 

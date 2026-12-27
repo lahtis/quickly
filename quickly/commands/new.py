@@ -12,7 +12,7 @@ from ..results import complete
 from ..templates import discover_templates, resolve_template
 from .license import LICENSE_FILES, holder_hint, license_text, mark_generated_files, set_project_license
 
-GITIGNORE = "__pycache__/\n*.pyc\n*.egg-info/\nbuild/\ndist/\n.venv/\n"
+GITIGNORE = "__pycache__/\n*.pyc\n*.egg-info/\nbuild/\ndist/\n.venv/\n.env\n.env.*\n!.env.example\n"
 NO_LICENSE = "none"
 
 
