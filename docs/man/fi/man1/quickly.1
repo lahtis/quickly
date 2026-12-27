@@ -1,0 +1,154 @@
+.\" SPDX-License-Identifier: GPL-3.0-or-later
+.TH QUICKLY 1 "" "Quickly" "Käyttäjän komennot"
+.SH NIMI
+quickly \- luo ja hallitse GTK 4 Python \-sovellusprojekteja
+.SH YLEISKATSAUS
+.B quickly
+\fR[\fB\-\-version\fR | \fB\-\-about\fR] [\fB\-\-json\fR]
+.br
+.B quickly
+\fIKOMENTO\fR [\fIVALITSIMET\fR] [\fB\-\-json\fR]
+.SH KUVAUS
+Quickly luo projekteja mallipohjista ja tarjoaa komennot niiden muokkaamiseen,
+ajamiseen, paketointiin ja julkaisuun. Suorita projektikomennot projektin
+hakemistossa tai sen alihakemistossa.
+.PP
+Käytä komentoa
+.B quickly \-\-help
+tai
+.B quickly KOMENTO \-\-help
+nähdäksesi käytettävissä olevat valitsimet.
+.SH KOMENNOT
+.TP
+.B new MALLI NIMI
+Luo projekti. Käytä valitsinta
+.B \-\-dir HAK
+valitaksesi ylähakemiston,
+.B \-\-no\-git
+ohittaaksesi Git-alustuksen, tai
+.B \-\-license ID
+valitaksesi lisenssin. Oletus on ei lisenssiä. Mukana tuleva mallipohja on
+.BR ubuntu-application .
+.TP
+.B tutorial
+Käynnistä vuorovaikutteinen opastettu tutoriaali. Valitsimia ovat
+.BR \-\-dir ,
+.B \-\-name
+ja
+.BR \-\-license .
+Vuorovaikutteinen tila ei tue JSON-tulostetta.
+.TP
+.B run [\-\- ARGUMENTIT]
+Käynnistä sovellus ja välitä
+.B \-\-
+-merkin jälkeiset argumentit sille.
+.TP
+.B design
+Avaa projekti Cambalachessa.
+.TP
+.B edit
+Avaa projektin lähdetiedostot
+.BR EDITOR
+-ympäristömuuttujassa määritetyllä editorilla.
+.TP
+.B add TYYPPI [NIMI]
+Lisää ominaisuus projektin mallipohjasta. Mukana tuleva mallipohja tukee
+komentoja
+.B add window NIMI
+ja
+.BR "add about" .
+Uusissa ubuntu-application-projekteissa About-ikkuna on jo mukana;
+.B add about
+on pääasiassa vanhemmille projekteille, joissa sitä ei ole.
+.TP
+.B license ID
+Aseta projektin lisenssi tunnisteella, kuten MIT.
+.TP
+.B save VIESTI
+Lisää muutokset valmisteluun ja luo paikallinen Git-commit annetulla viestillä.
+.TP
+.B package [\-\-source] [\-\-maintainer NIMI]
+Rakenna Debian-paketti. Valitsin
+.B \-\-source
+luo myös lähdearkiston. Ylläpitäjä annetaan muodossa "Nimi <sähköposti>".
+.TP
+.B release [\-\-dry\-run] [\-\-yes] [\-\-tag NIMI]
+Valmistele paikalliset julkaisuartefaktit ja merkitty Git-tagi puhtaasta,
+commitoidusta projektista. Esikatsele komennolla
+.BR \-\-dry\-run .
+Valitsin
+.B \-\-yes
+vahvistaa julkaisun ilman kehotetta. Tageja ei työnnetä etärepoon.
+.TP
+.B share ppa [\-\-ppa OMISTAJA/NIMI] [\-\-dry\-run] [\-\-yes]
+Valmistele ja lähetä lähdepaketti määritettyyn Launchpad-PPA:han.
+Käytä
+.B \-\-dry\-run
+esikatseluun ilman lähetystä. Puhdas työpuu ja commit vaaditaan.
+Katso komennon ohjeesta jakelun, allekirjoitusavaimen ja version ohitusvalitsimet.
+.TP
+.B i18n compile [\-\-lang KOODI] [\-\-dry\-run]
+Käännä käännösluettelot
+.B po/<kieli>.po
+-tiedostoista muotoon
+.BR po/locale/<kieli>/LC_MESSAGES/<domain>.mo .
+Vaatii työkalun
+.BR msgfmt .
+.SH VALITSIMET
+.TP
+.BR \-h , " " \-\-help
+Näytä ohje.
+.TP
+.B \-\-version
+Näytä Quickly-versio.
+.TP
+.B \-\-about
+Näytä versio ja kehittäjä.
+.TP
+.B \-\-json
+Kirjoita jäsennelty tulos vakiotulosteeseen. Poistumiskoodi on nolla
+onnistumisessa ja muu kuin nolla virheessä. Vuorovaikutteinen tutoriaali ei
+tue tätä valitsinta.
+.SH YMPÄRISTÖ
+.TP
+.B EDITOR
+Komentona
+.BR "quickly edit"
+käytettävä editorikomento.
+.TP
+.B XDG_CONFIG_HOME
+Absoluuttinen asetushakemisto. Käyttäjän mallipohjat ja snippetit etsitään
+hakemistoista
+.B quickly/templates
+ja
+.B quickly/snippets
+tämän hakemiston alta. Oletus on
+.BR ~/.config .
+.TP
+.B QUICKLY_TEMPLATE_PATH
+Lisähakemistot mallipohjakokoelmille, erotettuna alustan polkuerottimella.
+.SH TIEDOSTOT
+.TP
+.B quickly.json
+Projektin metatiedot, mukaan lukien mallipohjan ja skeeman versiot.
+.TP
+.B pyproject.toml
+Sovelluksen metatiedot ja Debian-paketoinnin asetukset.
+.SH ESIMERKKEJÄ
+.nf
+quickly new ubuntu-application my-app
+cd my-app
+quickly run
+quickly add window settings
+quickly save "Add settings window"
+quickly release --dry-run
+.fi
+.SH POISTUMISTILA
+Nolla tarkoittaa onnistumista. Muu kuin nolla tarkoittaa virhettä tai komennolla
+.BR run
+sovelluksen virheellistä poistumista.
+.SH VIAT
+Ilmoita ongelmista osoitteessa https://codeberg.org/lahtis/quickly/issues.
+.SH KATSO MYÖS
+.BR git (1),
+.BR dpkg (1)

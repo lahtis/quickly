@@ -41,6 +41,7 @@ version = {attr = "quickly._versio.__version__"}
 
 [tool.setuptools.data-files]
 "share/man/man1" = ["docs/man/quickly.1"]
+"share/man/fi/man1" = ["docs/man/fi/man1/quickly.1"]
 
 [tool.setuptools.package-data]
 quickly = [
