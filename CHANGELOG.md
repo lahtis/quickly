@@ -10,6 +10,7 @@ All notable changes to Quickly are recorded here.
 - Improve the built-in About dialog template/snippet with useful GTK4 defaults and safe metadata placeholders.
 - Improve the built-in window snippet UI with margins and a usable placeholder layout.
 - Store and render project author/website/description metadata for templates and snippets.
+- Harden existing ubuntu-application template and window/about snippets with safe UI loading checks and smoke tests.
 - Skip in-process i18n missing-source test when `msgfmt` is unavailable.
 
 ## 1.0.1 - 2026-12-27

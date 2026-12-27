@@ -6,16 +6,32 @@
   <object class="GtkBox" id="content">
     <property name="orientation">vertical</property>
     <property name="spacing">12</property>
+    <property name="margin-top">24</property>
+    <property name="margin-bottom">24</property>
+    <property name="margin-start">24</property>
+    <property name="margin-end">24</property>
     <property name="halign">center</property>
     <property name="valign">center</property>
     <child>
       <object class="GtkLabel" id="hello_label">
         <property name="label" translatable="yes">Hello from $title!</property>
+        <property name="wrap">true</property>
+        <style>
+          <class name="title-1"/>
+        </style>
+      </object>
+    </child>
+    <child>
+      <object class="GtkLabel" id="status_label">
+        <property name="label" translatable="yes">Edit this UI in Cambalache or ui/main.ui.</property>
+        <property name="wrap">true</property>
+        <property name="justify">center</property>
       </object>
     </child>
     <child>
       <object class="GtkButton" id="hello_button">
         <property name="label" translatable="yes">Click me</property>
+        <property name="halign">center</property>
       </object>
     </child>
   </object>

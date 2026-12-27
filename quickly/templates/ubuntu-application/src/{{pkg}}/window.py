@@ -32,10 +32,19 @@ class MainWindow(Gtk.ApplicationWindow):
         builder = Gtk.Builder()
         builder.set_translation_domain(DOMAIN)
         builder.add_from_file(str(UI_FILE))
-        self.set_child(builder.get_object("content"))
+        content = builder.get_object("content")
+        if not isinstance(content, Gtk.Widget):
+            raise RuntimeError("content object is missing or not a Gtk.Widget")
+        self.set_child(content)
 
-        self.hello_label = builder.get_object("hello_label")
-        builder.get_object("hello_button").connect("clicked", self.on_hello_clicked)
+        hello_label = builder.get_object("hello_label")
+        hello_button = builder.get_object("hello_button")
+        if not isinstance(hello_label, Gtk.Label):
+            raise RuntimeError("hello_label object is missing or not a Gtk.Label")
+        if not isinstance(hello_button, Gtk.Button):
+            raise RuntimeError("hello_button object is missing or not a Gtk.Button")
+        self.hello_label = hello_label
+        hello_button.connect("clicked", self.on_hello_clicked)
 
     def on_hello_clicked(self, _button):
         self.hello_label.set_label(_("Button clicked!"))

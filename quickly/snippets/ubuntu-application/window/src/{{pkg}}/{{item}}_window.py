@@ -14,8 +14,11 @@ class ${item_class}Window(Gtk.Window):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         self.set_title("$item_title")
-        self.set_default_size(360, 240)
+        self.set_default_size(480, 320)
 
         # The interface is defined in ui/$item.ui. Objects are looked up by their id.
         builder = Gtk.Builder.new_from_file(str(UI_FILE))
-        self.set_child(builder.get_object("content"))
+        content = builder.get_object("content")
+        if not isinstance(content, Gtk.Widget):
+            raise RuntimeError("content object is missing or not a Gtk.Widget in $item.ui")
+        self.set_child(content)
