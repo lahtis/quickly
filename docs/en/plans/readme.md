@@ -2,7 +2,8 @@
 
 This plan prioritizes improvements to Quickly, a GTK 4 and Python project
 generator. Start with the phase marked **Next** and update its status when the
-work is completed or reprioritized.
+work is completed or reprioritized. No phase is marked **Next** at the moment; choose
+one before starting new feature work. Phase 17 is the only planned phase left.
 
 ## Phase 1: guided tutorial
 
@@ -857,7 +858,7 @@ Completion criteria:
 
 ## Phase 22: More templates and snippets
 
-**Status: In progress**
+**Status: Complete**
 
 Expand Quickly beyond the current single template and two snippets.
 
@@ -971,10 +972,12 @@ CouchDB and Ubuntu Touch/Qt-specific snippets as legacy/low priority.
 
 ### 22.2: Template catalog
 
-**Status: Next** (only `ubuntu-touch` is open: plan it, or decide to leave it out)
+**Status: Complete**
 
-- Add bundled templates beyond `ubuntu-application` (candidates: `ubuntu-cli`,
-  `ubuntu-touch`, `python-library`), with tests and docs.
+- Add bundled templates beyond `ubuntu-application`: `ubuntu-cli` and
+  `python-library`, with tests and docs.
+- `ubuntu-touch` was left out. It needs its own build tools and packaging, and a real
+  device for testing.
 - Keep template packaging/install rules and template-license boundaries explicit.
 
 #### 22.2.1: `ubuntu-cli` template
@@ -1085,6 +1088,7 @@ Completion criteria:
   `quickly save` command.
 - Restoring the historical Ubuntu Software Center upload workflow.
 - Publishing targets beyond Launchpad PPA in Phase 6.
+- An `ubuntu-touch` template. See Phase 22.2.
 
 ## License boundary for contributors
 

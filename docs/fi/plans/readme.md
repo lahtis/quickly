@@ -2,7 +2,9 @@
 
 Tämä suunnitelma priorisoi Quicklyn, GTK 4- ja Python-projektigeneraattorin,
 parannukset. Aloita vaiheesta, joka on merkitty **Seuraava** (**Next**), ja
-päivitä sen tila, kun työ on valmis tai prioriteetit muuttuvat.
+päivitä sen tila, kun työ on valmis tai prioriteetit muuttuvat. Mikään vaihe ei ole
+nyt merkitty seuraavaksi; valitse sellainen ennen uuden ominaisuuden aloittamista.
+Vain vaihe 17 on enää suunniteltuna.
 
 ## Vaihe 1: ohjattu tutoriaali
 
@@ -648,7 +650,7 @@ Valmistumiskriteerit:
 
 ## Vaihe 22: Lisää templateja ja snippettejä
 
-**Tila: Käynnissä**
+**Tila: Valmis**
 
 Laajenna Quickly nykyisen yhden templaten ja kahden snippetin yli.
 
@@ -754,15 +756,15 @@ legacy/matalan prioriteetin asioina.
 
 ### 22.2: Template-katalogi
 
-**Tila: Seuraava** (vain `ubuntu-touch` on avoinna: suunnittele se tai päätä jättää
-se pois)
+**Tila: Valmis**
 
 - Lisää bundlattuja templateja `ubuntu-application`in rinnalle, testein ja
   dokumentaatiolla.
 - Valmis: `ubuntu-cli` on komentoriviohjelma ja `python-library` kirjasto. Kumpikin
   tarvitsee vain Pythonin. Tarkemmat päätökset ovat
   [englanninkielisessä suunnitelmassa](../../en/plans/readme.md).
-- Ehdokas: `ubuntu-touch`.
+- `ubuntu-touch` jätettiin pois. Se vaatii omat rakennustyökalunsa ja paketointinsa sekä
+  oikean laitteen testaamiseen.
 - Pidä template-paketointi/asennussäännöt ja template-lisenssiraja eksplisiittisinä.
 
 ### 22.3: Projektin päivitys
@@ -785,6 +787,7 @@ Valmistumiskriteerit:
   `quickly save` -komennon.
 - Historiallisen Ubuntu Software Center -lähetystyönkulun palauttaminen.
 - Muut julkaisukohteet kuin Launchpad PPA vaiheessa 6.
+- `ubuntu-touch`-mallipohja. Katso vaihe 22.2.
 
 ## Lisenssiraja kontribuuttoreille
 

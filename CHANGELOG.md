@@ -55,6 +55,7 @@ All notable changes to Quickly are recorded here.
   requires a clean Git state, keeps the user's changes, and restores everything if it
   fails. `--merge` writes conflicts into the files.
 - Add `quickly upgrade` to the guides, the manual page, and the CI checks.
+- Mark Phase 22 complete in the development plans and leave out the `ubuntu-touch` template.
 
 ### Fixed
 
