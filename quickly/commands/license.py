@@ -3,6 +3,7 @@
 
 import json
 import re
+from datetime import datetime
 from pathlib import Path
 
 from ..errors import QuicklyError
@@ -56,6 +57,28 @@ def license_text(identifier):
         return path.read_text(encoding="utf-8")
     except OSError as error:
         raise QuicklyError(f"license text '{filename}' is not installed at {path}") from error
+
+
+HOLDER_PLACEHOLDER = "[fullname]"
+HOLDER_HINT = (
+    'LICENSE has no copyright holder. Set "author" in quickly.json and run '
+    "'quickly license {identifier}' again, or edit LICENSE."
+)
+
+
+def fill_copyright(text, author):
+    """Fill the year and, when known, the copyright holder in a license text."""
+    text = text.replace("[year]", str(datetime.now().year))
+    return text.replace(HOLDER_PLACEHOLDER, author) if author else text
+
+
+def holder_hint(root, identifier):
+    """Return a hint when LICENSE still needs a copyright holder, or None."""
+    if LICENSE_FILES[identifier][0] not in BUILTIN_LICENSE_NAMES:
+        return None
+    if HOLDER_PLACEHOLDER not in (root / "LICENSE").read_text(encoding="utf-8"):
+        return None
+    return HOLDER_HINT.format(identifier=identifier)
 
 
 def mark_generated_files(files, identifier):
@@ -160,6 +183,9 @@ def set_project_license(root, identifier):
     """Apply a license to a generated project and its managed metadata."""
     project = load_project(root)
     text = license_text(identifier)
+    if LICENSE_FILES[identifier][0] in BUILTIN_LICENSE_NAMES:
+        author = project.get("author")
+        text = fill_copyright(text, author.strip() if isinstance(author, str) else "")
 
     (root / "LICENSE").write_text(text, encoding="utf-8")
     refresh_license_notices(root, project, identifier)
@@ -212,8 +238,12 @@ def run(args):
     set_project_license(root, identifier)
 
     print(f"Set project license to {identifier}")
+    hint = holder_hint(root, identifier)
+    if hint:
+        print(hint)
     created, modified = [], []
     for path, previous in before.items():
         if path.is_file() and path.read_bytes() != previous:
             (created if previous is None else modified).append(str(path))
-    return complete(args, created=created, modified=modified, data={"license": identifier})
+    return complete(args, created=created, modified=modified,
+                    next_steps=[hint] if hint else [], data={"license": identifier})

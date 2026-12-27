@@ -36,5 +36,15 @@ olemassa olevalle projektille.
 Käytä `quickly new --help` nähdäksesi nykyisessä järjestelmässä saatavilla olevat
 tunnisteet. Lisenssitekstit luetaan Debian-pohjaisissa järjestelmissä polusta
 `/usr/share/common-licenses`; MIT-, ISC- ja BSD-2-Clause-tekstit sisältyvät
-Quicklyyn. Tarkista tekijänoikeuden haltijan ja vuoden paikkamerkit ennen projektin
-jakelua.
+Quicklyyn. Näihin kolmeen Quickly täyttää kuluvan vuoden ja `quickly.json`-tiedoston
+`author`-arvon:
+
+```sh
+quickly new ubuntu-application my-app --license MIT --author "Oma Nimi"
+```
+
+Ilman tekijää paikkamerkki `[fullname]` jää `LICENSE`-tiedostoon ja Quickly
+muistuttaa siitä. Aseta `author` tiedostoon `quickly.json` ja aja
+`quickly license` uudelleen, tai muokkaa `LICENSE`-tiedostoa. Lisenssin valinta
+kirjoittaa koko `LICENSE`-tiedoston uudelleen. Tarkista tekijänoikeusrivi ennen
+projektin jakelua.

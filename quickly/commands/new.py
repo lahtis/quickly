@@ -10,7 +10,7 @@ from ..project import write_creation_metadata
 from ..render import NAME_PATTERN, check_metadata, check_name, copy_tree, make_variables  # noqa: F401
 from ..results import complete
 from ..templates import discover_templates, resolve_template
-from .license import LICENSE_FILES, license_text, mark_generated_files, set_project_license
+from .license import LICENSE_FILES, holder_hint, license_text, mark_generated_files, set_project_license
 
 GITIGNORE = "__pycache__/\n*.pyc\n*.egg-info/\nbuild/\ndist/\n.venv/\n"
 NO_LICENSE = "none"
@@ -120,6 +120,10 @@ def run(args):
     if args.template == "ubuntu-application":
         print("  quickly design   # edit the user interface in Cambalache")
         steps.append("quickly design")
+    hint = holder_hint(project_dir, args.license) if args.license != NO_LICENSE else None
+    if hint:
+        print(hint)
+        steps.append(hint)
     return complete(args, created=[str(project_dir.resolve())], next_steps=[
         *steps,
     ])

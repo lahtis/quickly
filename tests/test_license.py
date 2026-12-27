@@ -1,0 +1,59 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Check copyright details in generated license files."""
+
+import contextlib
+import io
+import json
+import tempfile
+import unittest
+from datetime import datetime
+from pathlib import Path
+from unittest import mock
+
+from quickly.cli import main
+from quickly.commands.license import BUILTIN_LICENSE_NAMES, set_project_license
+from quickly.commands.new import create_project
+
+
+class LicenseCopyrightTest(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+
+    def create(self, **options):
+        return create_project("ubuntu-application", "my-app", self.temp.name, use_git=False, **options)
+
+    def run_cli(self, *arguments):
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            self.assertEqual(main(list(arguments)), 0)
+        return output.getvalue()
+
+    def test_year_and_author_are_filled(self):
+        root = self.create(author="Matti Meikäläinen")
+        for identifier in sorted(BUILTIN_LICENSE_NAMES):
+            with self.subTest(identifier):
+                set_project_license(root, identifier)
+                text = (root / "LICENSE").read_text(encoding="utf-8")
+                self.assertRegex(text, rf"Copyright \(c\) {datetime.now().year},? Matti Meikäläinen\n")
+                self.assertNotIn("[", text)
+
+    def test_missing_author_is_reported_and_can_be_fixed(self):
+        arguments = ("new", "ubuntu-application", "my-app", "--dir", self.temp.name, "--no-git",
+                     "--license", "MIT")
+        self.assertIn("LICENSE has no copyright holder", self.run_cli(*arguments))
+        root = Path(self.temp.name) / "my-app"
+        self.assertIn("[fullname]", (root / "LICENSE").read_text(encoding="utf-8"))
+        with mock.patch("quickly.commands.license.find_project_root", return_value=root):
+            result = json.loads(self.run_cli("license", "MIT", "--json"))
+            self.assertIn("LICENSE has no copyright holder", result["next_steps"][0])
+            metadata = json.loads((root / "quickly.json").read_text(encoding="utf-8"))
+            metadata["author"] = "Matti"
+            (root / "quickly.json").write_text(json.dumps(metadata), encoding="utf-8")
+            result = json.loads(self.run_cli("license", "MIT", "--json"))
+        self.assertEqual(result["next_steps"], [])
+        self.assertIn(" Matti\n", (root / "LICENSE").read_text(encoding="utf-8"))
+
+
+if __name__ == "__main__":
+    unittest.main()

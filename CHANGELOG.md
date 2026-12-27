@@ -22,6 +22,8 @@ All notable changes to Quickly are recorded here.
 - Escape project metadata in generated Python, JSON, TOML, and XML files so quotes
   and `&` in `--author`, `--website`, or `--description` no longer break projects,
   and reject control characters before creating files.
+- Fill in the year and project author in generated MIT, ISC, and BSD-2-Clause
+  `LICENSE` files, and print a reminder when no author is set.
 
 ## 1.0.1 - 2026-12-27
 

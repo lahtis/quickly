@@ -36,5 +36,14 @@ project.
 
 Use `quickly new --help` to see IDs available on the current system. License
 texts are read from `/usr/share/common-licenses` on Debian-based systems; MIT,
-ISC, and BSD-2-Clause texts are included in Quickly. Review copyright holder
-and year placeholders before distributing a project.
+ISC, and BSD-2-Clause texts are included in Quickly. For these three, Quickly
+fills in the current year and the `author` value from `quickly.json`:
+
+```sh
+quickly new ubuntu-application my-app --license MIT --author "Your Name"
+```
+
+Without an author, the `[fullname]` placeholder stays in `LICENSE` and Quickly
+prints a reminder. Set `author` in `quickly.json` and run `quickly license`
+again, or edit `LICENSE`. Selecting a license rewrites the whole `LICENSE` file.
+Review the copyright line before distributing a project.
