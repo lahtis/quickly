@@ -118,6 +118,12 @@ Quickly 从模板创建项目，并提供用于编辑、运行、打包和发布
 .B \-\-maintainer 名称
 设置维护者。
 .TP
+.B i18n update [\-\-lang CODE] [\-\-dry\-run]
+将
+.B po/POTFILES.in
+所列文件中的可翻译文本收集到每种语言的翻译文件中。已完成的翻译会保留。
+需要 gettext 工具。
+.TP
 .B i18n compile [\-\-lang CODE] [\-\-dry\-run]
 将翻译目录从
 .B po/<语言>.po

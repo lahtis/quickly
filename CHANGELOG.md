@@ -77,6 +77,8 @@ All notable changes to Quickly are recorded here.
   test checks that the manual page and command guides cover all of them.
 - Describe PPA installation in the installation guide and the new features in the README.
 - Add the `quickly i18n update` plan.
+- Add `quickly i18n update`, which collects the translatable texts of the sources into the
+  existing translation files.
 
 ### Fixed
 

@@ -102,6 +102,8 @@ Run these commands from inside a Quickly project or one of its subdirectories:
   `--distribution` accepts one or more comma-separated Ubuntu series. `--signing-key` and
   `--package-version` override the configured key and version. See the
   [PPA guide](ppa.md) for configuration, signing, and recovery.
+- `quickly i18n update [--lang LANG] [--dry-run]` collects the texts of the files in
+  `po/POTFILES.in` into the `.po` file of each language and keeps finished translations.
 - `quickly i18n compile [--lang LANG] [--dry-run]` compiles `po/<lang>.po` files
   into `po/locale/<lang>/LC_MESSAGES/<domain>.mo`. See the
   [localization guide](localization.md).

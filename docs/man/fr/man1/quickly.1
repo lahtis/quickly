@@ -116,6 +116,12 @@ définit la version complète du paquet et
 .B \-\-maintainer NOM
 définit le mainteneur.
 .TP
+.B i18n update [\-\-lang CODE] [\-\-dry\-run]
+Collecter les textes à traduire des fichiers listés dans
+.B po/POTFILES.in
+vers les fichiers de traduction de chaque langue. Les traductions terminées sont conservées.
+Nécessite les outils gettext.
+.TP
 .B i18n compile [\-\-lang CODE] [\-\-dry\-run]
 Compiler les catalogues de traduction de
 .B po/<langue>.po

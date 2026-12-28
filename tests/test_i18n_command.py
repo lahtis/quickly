@@ -135,7 +135,7 @@ class I18nCommandNoMsgfmtTest(unittest.TestCase):
     def test_usage_without_subcommand(self):
         result = self.cli("i18n")
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("usage: quickly i18n compile", result.stderr)
+        self.assertIn("usage: quickly i18n update", result.stderr)
 
     def test_no_po_directory(self):
         shutil.rmtree(self.root / "po")
@@ -176,31 +176,32 @@ class I18nInProcessTest(unittest.TestCase):
         (self.root / "po" / "LINGUAS").write_text(lang + "\n", encoding="utf-8")
 
     def test_read_lines_missing_file(self):
-        from quickly.commands.i18n import _read_lines
-        self.assertEqual(_read_lines(self.root / "po" / "NOPE"), [])
+        from quickly.i18n_core import read_lines
+        self.assertEqual(read_lines(self.root / "po" / "NOPE"), [])
 
     def test_read_lines_skips_comments_and_blanks(self):
-        from quickly.commands.i18n import _read_lines
+        from quickly.i18n_core import read_lines
         p = self.root / "po" / "LINGUAS"
         p.write_text("# comment\n\nfi\n  \nsv\n", encoding="utf-8")
-        self.assertEqual(_read_lines(p), ["fi", "sv"])
+        self.assertEqual(read_lines(p), ["fi", "sv"])
 
-    def test_languages_requested(self):
-        from quickly.commands.i18n import _languages
-        self.assertEqual(_languages(self.root, "sv"), ["sv"])
+    def test_languages_may_share_a_line(self):
+        from quickly.i18n_core import project_languages
+        (self.root / "po" / "LINGUAS").write_text("fi sv\nfi\n")
+        self.assertEqual(project_languages(self.root), ["fi", "sv"])
 
     def test_languages_from_po_glob_when_no_linguas(self):
-        from quickly.commands.i18n import _languages
+        from quickly.i18n_core import project_languages
         (self.root / "po" / "fi.po").write_text("x", encoding="utf-8")
         linguas = self.root / "po" / "LINGUAS"
         if linguas.exists():
             linguas.unlink()
-        self.assertEqual(_languages(self.root), ["fi"])
+        self.assertEqual(project_languages(self.root), ["fi"])
 
     def test_languages_no_po_dir(self):
-        from quickly.commands.i18n import _languages
+        from quickly.i18n_core import project_languages
         shutil.rmtree(self.root / "po")
-        self.assertEqual(_languages(self.root), [])
+        self.assertEqual(project_languages(self.root), [])
 
     def test_compile_no_po_dir(self):
         from quickly.commands.i18n import compile_catalogs
@@ -288,7 +289,7 @@ class I18nRunInProcessTest(unittest.TestCase):
         from types import SimpleNamespace
         from quickly.commands.i18n import run
         args = SimpleNamespace(i18n_command=None)
-        with self.assertRaisesRegex(Exception, "usage: quickly i18n compile"):
+        with self.assertRaisesRegex(Exception, "usage: quickly i18n update"):
             run(args)
 
 

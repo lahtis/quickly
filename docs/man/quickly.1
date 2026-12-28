@@ -120,6 +120,12 @@ sets the full package version, and
 .B \-\-maintainer NAME
 sets the maintainer.
 .TP
+.B i18n update [\-\-lang CODE] [\-\-dry\-run]
+Collect translatable texts from the files in
+.B po/POTFILES.in
+into the translation files of each language. Finished translations are kept.
+Requires the gettext tools.
+.TP
 .B i18n compile [\-\-lang CODE] [\-\-dry\-run]
 Compile translation catalogs from
 .B po/<lang>.po

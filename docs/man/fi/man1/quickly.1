@@ -122,6 +122,12 @@ asettaa paketin koko version ja
 .B \-\-maintainer NIMI
 asettaa ylläpitäjän.
 .TP
+.B i18n update [\-\-lang KOODI] [\-\-dry\-run]
+Poimi käännettävät tekstit luettelon
+.B po/POTFILES.in
+tiedostoista jokaisen kielen käännöstiedostoon. Valmiit käännökset säilyvät.
+Vaatii gettext-työkalut.
+.TP
 .B i18n compile [\-\-lang KOODI] [\-\-dry\-run]
 Käännä käännösluettelot
 .BR po/<kieli>.po \-tiedostoista

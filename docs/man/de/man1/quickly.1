@@ -117,6 +117,12 @@ legt die vollständige Paketversion fest und
 .B \-\-maintainer NAME
 legt den Maintainer fest.
 .TP
+.B i18n update [\-\-lang CODE] [\-\-dry\-run]
+Übersetzbare Texte aus den in
+.B po/POTFILES.in
+aufgeführten Dateien in die Übersetzungsdateien jeder Sprache übernehmen. Fertige Übersetzungen bleiben erhalten.
+Erfordert die gettext-Werkzeuge.
+.TP
 .B i18n compile [\-\-lang CODE] [\-\-dry\-run]
 Übersetzungskataloge aus
 .B po/<sprache>.po
