@@ -128,6 +128,8 @@ All notable changes to Quickly are recorded here.
 - Run the upgrade check in CI before adding snippets, since connected snippets change the
   same lines as the simulated upgrade, and mark Phase 22 complete.
 - Drop the optional SHL localization phase from the development plans.
+- Add Linux Mint and LMDE to the installation instructions, including Linux Mint 21 with
+  the Debian package.
 
 ## 1.0.1 - 2026-12-27
 

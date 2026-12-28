@@ -10,7 +10,11 @@ dialogs, tables, preferences, help pages, a panel icon, start at login, commands
 and tests. `quickly upgrade` brings later template fixes into a project, and `quickly i18n`
 keeps its translations up to date.
 
-## Install on Ubuntu from the PPA
+## Install
+
+### Ubuntu and Linux Mint 22 (recommended)
+
+The Launchpad PPA also provides automatic updates
 
 ```bash
 sudo add-apt-repository ppa:lahtis/quickly
@@ -20,11 +24,12 @@ quickly --version
 man quickly
 ```
 
-## Install from a Debian package
+### Debian, LMDE, and Linux Mint 21
 
 Download the `quickly_<version>-1_all.deb` asset from
-[Codeberg Releases](https://codeberg.org/lahtis/quickly/releases). On Debian
-or Ubuntu, open a terminal in the download directory and run
+[Codeberg Releases](https://codeberg.org/lahtis/quickly/releases). The same file is for
+Debian 12 and 13, LMDE 6 and 7, and Linux Mint 21. Open a terminal in the download
+directory and run
 
 ```bash
 sudo apt install ./quickly_<version>-1_all.deb

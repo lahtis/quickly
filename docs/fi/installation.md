@@ -1,6 +1,9 @@
 # Asennus
 
-## Asenna Ubuntuun PPA:sta
+## Ubuntu ja Linux Mint 22 (suositeltu)
+
+Jos käytät Ubuntua tai Ubuntu-pohjaista Linux Mint 22:ta (Cinnamon, MATE tai Xfce),
+asenna Quickly Launchpad PPA:sta. Saat päivitykset muiden järjestelmäpäivitysten mukana.
 
 ```bash
 sudo add-apt-repository ppa:lahtis/quickly
@@ -8,18 +11,32 @@ sudo apt update
 sudo apt install quickly
 ```
 
-## Asenna Debian-paketista
+Linux Mint valitsee pohjana olevan Ubuntu-version paketit automaattisesti. PPA:ssa ei ole
+paketteja Linux Mint 21:lle, jonka pohjana on Ubuntu 22.04. Käytä siinä Debian-pakettia.
+
+## Debian, LMDE ja Linux Mint 21
 
 Lataa `_all.deb`-paketti
-[Codeberg-julkaisuista](https://codeberg.org/lahtis/quickly/releases), kun se
-on saatavilla. Avaa pääte lataushakemistossa ja asenna se APT:lla.
-Korvaa `<versio>` lataamallasi versiolla.
+[Codeberg-julkaisuista](https://codeberg.org/lahtis/quickly/releases). Kaikille näille
+järjestelmille on yksi yhteinen paketti, joten tiedostoa ei tarvitse valita version mukaan:
+
+| Järjestelmä | Pohja |
+| --- | --- |
+| Debian 13, LMDE 7 | Debian 13 (Trixie) |
+| Debian 12, LMDE 6 | Debian 12 (Bookworm) |
+| Linux Mint 21, 21.1, 21.2 ja 21.3 | Ubuntu 22.04 (Jammy) |
+
+Avaa tiedosto kaksoisnapsauttamalla, tai avaa pääte lataushakemistossa ja asenna paketti
+APT:lla. Korvaa `<versio>` lataamallasi versiolla.
 
 ```bash
 sudo apt install ./quickly_<versio>-1_all.deb
 quickly --version
 man quickly
 ```
+
+Näin asennettu paketti ei päivity automaattisesti. Lataa ja asenna uusi paketti, kun uusi
+versio julkaistaan.
 
 APT asentaa paketin vaatimat riippuvuudet. Katso lisätiedot
 [julkaisutiedoista](release-notes.md).
