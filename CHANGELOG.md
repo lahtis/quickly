@@ -133,6 +133,7 @@ All notable changes to Quickly are recorded here.
   A small `setup.py` passes the `pyproject.toml` metadata to its older setuptools, and CI
   builds and installs the package there.
 - Hide gettext's warning about its own copy of the GTK rules in `quickly i18n update`.
+- List all four PPA series, `jammy`, `noble`, `resolute`, and `stonking`, in the release guide.
 
 ## 1.0.1 - 2026-12-27
 

@@ -58,13 +58,13 @@ Se kirjoittaa artefaktit hakemistoon `dist/ppa/<versio>/`.
 
 ```bash
 # Esikatselu
-./scripts/publish-ppa.sh --ppa ppa:OWNER/NAME --series jammy,noble,resolute --dry-run
+./scripts/publish-ppa.sh --ppa ppa:OWNER/NAME --series jammy,noble,resolute,stonking --dry-run
 
 # Rakenna allekirjoitetut lähdepaketit
-./scripts/publish-ppa.sh --ppa ppa:OWNER/NAME --series jammy,noble,resolute
+./scripts/publish-ppa.sh --ppa ppa:OWNER/NAME --series jammy,noble,resolute,stonking
 
 # Rakenna ja lähetä
-./scripts/publish-ppa.sh --ppa ppa:OWNER/NAME --series jammy,noble,resolute --upload
+./scripts/publish-ppa.sh --ppa ppa:OWNER/NAME --series jammy,noble,resolute,stonking --upload
 ```
 
 Valitsimet:
