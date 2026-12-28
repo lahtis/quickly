@@ -72,49 +72,58 @@ the C library's gettext, which needs the second one to find catalogs in
 
 ## Translation workflow
 
-`quickly i18n compile` compiles the catalogs. For the other steps, use the standard
-gettext tools; Quickly has no commands for them.
+Both commands need the gettext tools, for example from the `gettext` package in Ubuntu.
+In the examples, `fi` is the language code of Finnish.
 
-Replace `<pkg>` with your package name and `<lang>` with a language code.
-
-### 1. Update the POT template
+### 1. Start a language
 
 ```sh
-xgettext --from-code=UTF-8 --keyword=_ --files-from=po/POTFILES.in -o po/<pkg>.pot
+quickly i18n update --lang fi
 ```
 
-The command reads every file listed in `po/POTFILES.in`. `quickly add` lists the
-files it creates there. Add your own source files to the list by hand.
+This collects the texts of the files listed in `po/POTFILES.in` into `po/<pkg>.pot`,
+creates `po/fi.po`, and adds the language to `po/LINGUAS`.
 
-### 2. Start a new language
+### 2. Translate the texts
 
-```sh
-msginit --locale=<lang> --input=po/<pkg>.pot --output-file=po/<lang>.po
-```
-
-Add the language code to `po/LINGUAS`:
+Write the translations into `po/fi.po` with a text editor or a program such as Poedit:
 
 ```text
-fi
+msgid "Button clicked!"
+msgstr "Painiketta painettiin!"
 ```
 
-### 3. Update an existing language
+### 3. Compile and try it
 
 ```sh
-msgmerge --update po/<lang>.po po/<pkg>.pot
+quickly i18n compile
+LANGUAGE=fi quickly run
 ```
 
-### 4. Compile a catalog for local runs
-
-With Quickly:
+### 4. Update after changing the application
 
 ```sh
-quickly i18n compile --lang <lang>
+quickly i18n update
 ```
 
-Or with gettext tools directly:
+This adds new texts to every language and keeps the finished translations. It also shows
+how much of each language is translated. When a text has changed a little, its old
+translation is kept but marked `fuzzy`. The application does not use it until you check it
+and remove the mark. Files whose texts did not change are left alone. `--dry-run` shows
+what would change.
+
+`quickly add` lists the files it creates in `po/POTFILES.in`. Add your own source files to
+the list by hand. The command warns about files that contain translatable texts but are not
+listed. Help pages and the `.desktop` file are not included.
+
+### Use the gettext tools directly
+
+The files are ordinary gettext files, so the standard tools work too:
 
 ```sh
+xgettext --from-code=UTF-8 --keyword=_ --add-location=file --files-from=po/POTFILES.in -o po/<pkg>.pot
+msginit --locale=<lang> --input=po/<pkg>.pot --output-file=po/<lang>.po    # new language
+msgmerge --update --add-location=file po/<lang>.po po/<pkg>.pot            # existing language
 mkdir -p po/locale/<lang>/LC_MESSAGES
 msgfmt po/<lang>.po -o po/locale/<lang>/LC_MESSAGES/<pkg>.mo
 ```

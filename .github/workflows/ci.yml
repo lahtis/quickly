@@ -84,14 +84,12 @@ jobs:
           done
           test -f src/deb_app/help/C/index.page
           python3 -m unittest discover -s tests
-          printf 'en\n' > po/LINGUAS
-          cat > po/en.po <<'PO'
-          msgid ""
-          msgstr "Content-Type: text/plain; charset=UTF-8\n"
-          msgid "Button clicked!"
-          msgstr "Button clicked!"
-          PO
-          quickly i18n compile --lang en
+          quickly i18n update --lang en
+          quickly i18n update --lang fi
+          quickly i18n update | grep "up to date"
+          grep -A1 'msgid "Button clicked!"' po/en.po | grep 'msgstr "Button clicked!"'
+          quickly i18n compile
+          test -f po/locale/fi/LC_MESSAGES/deb_app.mo
           test -f po/locale/en/LC_MESSAGES/deb_app.mo
           cd "$(mktemp -d)"
           quickly new ubuntu-cli deb-tool --no-git

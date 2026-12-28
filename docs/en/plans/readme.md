@@ -2,7 +2,8 @@
 
 This plan prioritizes improvements to Quickly, a GTK 4 and Python project
 generator. Start with the phase marked **Next** and update its status when the
-work is completed or reprioritized. Phase 23 is **Next**.
+work is completed or reprioritized. Phase 23 is complete, and no phase is marked **Next**.
+No planned phases are left.
 Smaller items postponed in completed phases are listed under
 [Deferred items](#deferred-items).
 
@@ -595,7 +596,7 @@ Completion criteria
 
 ## Phase 16: i18n helper commands
 
-**Status: Complete (compile; update remains documented-only)**
+**Status: Complete (compile; update was added in Phase 23)**
 
 Add optional helper commands for the generated project's gettext workflow.
 Keep the workflow usable without these commands; the commands should wrap the
@@ -1045,7 +1046,15 @@ Completion criteria for Phase 22:
 
 ## Phase 23: Update translations with one command
 
-**Status: Next**
+**Status: Complete**
+
+Decisions made during implementation:
+
+- A malformed language code is an error. An unknown one, such as `xx`, is only a warning,
+  because Python's list of languages is not complete.
+- The files refer to sources without line numbers, so moving code causes no changes.
+- When the first language is written to an empty `po/LINGUAS`, languages that already have
+  a `.po` file are added too. Otherwise `compile` would stop using them.
 
 `quickly i18n update [--lang LANG] [--dry-run]` replaces three gettext commands and manual
 editing of `po/LINGUAS`. Phase 16.2 left it as documented steps only.

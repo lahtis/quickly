@@ -9,7 +9,7 @@ Python-jobi testaa tuetut Python-versiot. Se ajaa `ruff`-tarkistuksen (Pyflakes
 ja syntaksivirheet) ja `unittest`-testit `coverage`n alla. Debian-jobi rakentaa
 Quicklyn Debian-paketin commitatusta snapshotista ja asentaa sen konttiin. Se
 tarkistaa projektin luonnin ja snippetit asennuksesta, ja ajaa oikean (ei-
-simuloidun) `msgfmt`/`quickly i18n compile` - ja Git `quickly save` -savupolun.
+simuloidun) `quickly i18n update`/`compile` - ja Git `quickly save` -savupolun.
 Jobi rakentaa myös lähdejakelun ja wheelin ja tarkistaa eristetyn wheel-asennuksen
 checkoutin ulkopuolella.
 

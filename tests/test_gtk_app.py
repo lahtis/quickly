@@ -12,6 +12,7 @@ from pathlib import Path
 
 from quickly.commands.i18n import compile_catalogs
 from quickly.commands.new import create_project
+from quickly.i18n_core import apply_update, plan_update
 from quickly.project import load_project
 from quickly.snippets_core import add_piece
 
@@ -19,17 +20,8 @@ from quickly.snippets_core import add_piece
 REQUIRED = os.environ.get("QUICKLY_REQUIRE_GTK") == "1"
 METADATA = {"author": "Matti \"Masa\" O'Neil", "website": "https://example.com/?a=1&b=2",
             "description": "Notes & <lists>"}
-CATALOG = """msgid ""
-msgstr "Content-Type: text/plain; charset=UTF-8\\n"
-msgid "Click me"
-msgstr "Paina"
-msgid "Button clicked!"
-msgstr "Painettu!"
-msgid "Settings"
-msgstr "Asetukset"
-msgid "Project website"
-msgstr "Projektin sivusto"
-"""
+TRANSLATIONS = {"Click me": "Paina", "Button clicked!": "Painettu!", "Settings": "Asetukset",
+                "Project website": "Projektin sivusto"}
 # Python imports sitecustomize at startup, so the application itself runs unchanged.
 PROBE = '''
 import sys
@@ -421,7 +413,13 @@ class GtkApplicationTest(unittest.TestCase):
         project = load_project(root)
         for kind, item in WIRED:
             add_piece(root, project, kind, item)
-        (root / "po" / "fi.po").write_text(CATALOG, encoding="utf-8")
+        apply_update(plan_update(root, project, "fi"))
+        catalog = root / "po" / "fi.po"
+        text = catalog.read_text(encoding="utf-8")
+        for source, translation in TRANSLATIONS.items():
+            self.assertIn(f'msgid "{source}"\nmsgstr ""\n', text)
+            text = text.replace(f'msgid "{source}"\nmsgstr ""\n', f'msgid "{source}"\nmsgstr "{translation}"\n')
+        catalog.write_text(text, encoding="utf-8")
         compile_catalogs(root, project, language="fi")
         probe = self.tmp / "probe"
         probe.mkdir()

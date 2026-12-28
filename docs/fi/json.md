@@ -58,6 +58,9 @@ jotta virheistä olisi mahdollista toipua.
 - `upgrade` palauttaa kentät `template`, `old_revision`, `new_revision`, `dry_run` ja
   `changes`. Jokaisella muutoksella on `path`, `action` (`update`, `merge`, `add`,
   `conflict`, `deleted` tai `exists`) ja `reason`. `--diff` lisää kentän `diff`.
+- `i18n update` palauttaa kentät `domain`, `languages`, `statistics`, `warnings` ja `dry_run`.
+  `statistics` sisältää kielittäin määrät `translated`, `needs_review` ja `untranslated`.
+  Dry-run palauttaa lisäksi kentät `planned_outputs` ja `planned_updates`.
 - `license` palauttaa valitun `license`-arvon.
 - `save` palauttaa `saved` ja `commit`. Kun commitoitavaa ei ole, `saved` on
   false ja `commit` on null.

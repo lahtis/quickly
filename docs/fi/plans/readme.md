@@ -3,7 +3,7 @@
 Tämä suunnitelma priorisoi Quicklyn, GTK 4- ja Python-projektigeneraattorin,
 parannukset. Aloita vaiheesta, joka on merkitty **Seuraava** (**Next**), ja
 päivitä sen tila, kun työ on valmis tai prioriteetit muuttuvat. Vaihe 23 on
-**Seuraava**.
+valmis, eikä mikään vaihe ole nyt **Seuraava**. Suunniteltuja vaiheita ei ole jäljellä.
 Valmiista vaiheista lykätyt pienemmät asiat ovat kohdassa [Lykätyt asiat](#lykätyt-asiat).
 
 ## Vaihe 1: ohjattu tutoriaali
@@ -462,7 +462,7 @@ olemassa olevat projektit toimivat ilman migraatiota.
 
 ## Vaihe 16: i18n-apukomennot
 
-**Tila: Valmis (compile; update jää dokumentoiduksi)**
+**Tila: Valmis (compile; update lisättiin vaiheessa 23)**
 
 Lisää valinnaiset apukomennot generoidun projektin gettext-työnkululle.
 Työnkulun pitää toimia ilman näitä komentoja; komentojen tulee kääriä
@@ -765,7 +765,15 @@ Vaiheen 22 valmistumiskriteerit:
 
 ## Vaihe 23: Käännösten päivitys yhdellä komennolla
 
-**Tila: Seuraava**
+**Tila: Valmis**
+
+Toteutuksen aikana tehdyt päätökset:
+
+- Virheellisen muotoinen kielikoodi on virhe. Tuntematon koodi, kuten `xx`, on vain varoitus,
+  koska Pythonin kieliluettelo ei ole täydellinen.
+- Tiedostot viittaavat lähteisiin ilman rivinumeroita, joten koodin siirtäminen ei muuta niitä.
+- Kun ensimmäinen kieli kirjoitetaan tyhjään `po/LINGUAS`-tiedostoon, siihen lisätään myös
+  kielet, joilla on jo `.po`-tiedosto. Muuten `compile` lakkaisi käyttämästä niitä.
 
 `quickly i18n update [--lang KIELI] [--dry-run]` korvaa kolme gettext-komentoa ja
 `po/LINGUAS`-tiedoston muokkaamisen käsin. Vaiheessa 16.2 se jäi vain ohjeeksi.

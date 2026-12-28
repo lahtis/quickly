@@ -21,7 +21,7 @@ Depends:
  ${misc:Depends},
  ${python3:Depends},
  python3 (>= 3.11) | python3-tomli
-Recommends: git, dpkg-dev, python3-gi, gir1.2-gtk-4.0
+Recommends: git, dpkg-dev, gettext, python3-gi, gir1.2-gtk-4.0
 Description: GTK 4 Python application project generator
  Quickly creates Python application projects from templates and can add
  features, run applications, prepare Debian packages and local releases,

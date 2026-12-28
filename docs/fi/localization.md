@@ -75,50 +75,58 @@ tiedostoon `i18n.py`.
 
 ## Käännöstyönkulku
 
-`quickly i18n compile` kääntää kieliluettelot. Käytä muihin vaiheisiin tavallisia
-gettext-työkaluja; Quicklyssä ei ole niille omia komentoja.
+Molemmat komennot tarvitsevat gettext-työkalut, esimerkiksi Ubuntun paketista `gettext`.
+Esimerkeissä `fi` on suomen kielikoodi.
 
-Korvaa `<pkg>` paketin nimellä ja `<lang>` kielikoodilla.
-
-### 1. Päivitä POT-malli
+### 1. Aloita kieli
 
 ```sh
-xgettext --from-code=UTF-8 --keyword=_ --files-from=po/POTFILES.in -o po/<pkg>.pot
+quickly i18n update --lang fi
 ```
 
-Komento lukee kaikki `po/POTFILES.in`-tiedostossa luetellut tiedostot.
-`quickly add` lisää luomansa tiedostot luetteloon. Lisää omat lähdetiedostosi
-siihen käsin.
+Komento poimii `po/POTFILES.in`-luettelon tiedostojen tekstit tiedostoon `po/<pkg>.pot`, luo
+tiedoston `po/fi.po` ja lisää kielen tiedostoon `po/LINGUAS`.
 
-### 2. Aloita uusi kieli
+### 2. Käännä tekstit
 
-```sh
-msginit --locale=<lang> --input=po/<pkg>.pot --output-file=po/<lang>.po
-```
-
-Lisää kielikoodi tiedostoon `po/LINGUAS`:
+Kirjoita käännökset tiedostoon `po/fi.po` tekstieditorilla tai esimerkiksi Poeditilla:
 
 ```text
-fi
+msgid "Button clicked!"
+msgstr "Painiketta painettiin!"
 ```
 
-### 3. Päivitä olemassa oleva kieli
+### 3. Koosta ja kokeile
 
 ```sh
-msgmerge --update po/<lang>.po po/<pkg>.pot
+quickly i18n compile
+LANGUAGE=fi quickly run
 ```
 
-### 4. Käännä luettelo paikallisia ajoja varten
-
-Quicklylla:
+### 4. Päivitä, kun sovellus muuttuu
 
 ```sh
-quickly i18n compile --lang <lang>
+quickly i18n update
 ```
 
-Tai suoraan gettext-työkaluilla:
+Komento lisää uudet tekstit jokaiseen kieleen ja säilyttää valmiit käännökset. Se kertoo
+myös, kuinka suuri osa kustakin kielestä on käännetty. Jos teksti on muuttunut vähän, vanha
+käännös säilyy mutta saa merkinnän `fuzzy`. Sovellus ei käytä sitä, ennen kuin tarkistat sen
+ja poistat merkinnän. Tiedostoihin, joiden tekstit eivät muuttuneet, ei kosketa. `--dry-run`
+näyttää, mitä muuttuisi.
+
+`quickly add` lisää luomansa tiedostot luetteloon `po/POTFILES.in`. Lisää omat
+lähdetiedostosi siihen käsin. Komento varoittaa tiedostoista, joissa on käännettäviä tekstejä
+mutta jotka puuttuvat luettelosta. Ohjesivut ja `.desktop`-tiedosto eivät ole mukana.
+
+### Käytä gettext-työkaluja suoraan
+
+Tiedostot ovat tavallisia gettext-tiedostoja, joten myös tavalliset työkalut toimivat:
 
 ```sh
+xgettext --from-code=UTF-8 --keyword=_ --add-location=file --files-from=po/POTFILES.in -o po/<pkg>.pot
+msginit --locale=<lang> --input=po/<pkg>.pot --output-file=po/<lang>.po    # uusi kieli
+msgmerge --update --add-location=file po/<lang>.po po/<pkg>.pot            # olemassa oleva kieli
 mkdir -p po/locale/<lang>/LC_MESSAGES
 msgfmt po/<lang>.po -o po/locale/<lang>/LC_MESSAGES/<pkg>.mo
 ```

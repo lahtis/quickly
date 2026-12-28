@@ -56,6 +56,9 @@ Error messages may include details reported by external tools (for example
 - `upgrade` returns `template`, `old_revision`, `new_revision`, `dry_run`, and `changes`.
   Each change has a `path`, an `action` (`update`, `merge`, `add`, `conflict`, `deleted`,
   or `exists`), and a `reason`. `--diff` adds `diff`.
+- `i18n update` returns `domain`, `languages`, `statistics`, `warnings`, and `dry_run`.
+  `statistics` has the `translated`, `needs_review`, and `untranslated` counts of each
+  language. A dry run also returns `planned_outputs` and `planned_updates`.
 - `license` returns the selected `license`.
 - `save` returns `saved` and `commit`. When there is nothing to commit,
   `saved` is false and `commit` is null.

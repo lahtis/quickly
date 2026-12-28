@@ -8,7 +8,7 @@ The Python job tests the supported Python versions. It runs `ruff` (Pyflakes
 and syntax checks) and `unittest` under `coverage`. The Debian job builds
 Quickly's Debian package from the committed snapshot and installs it in the
 container. It checks project generation and snippets from that installation,
-and runs a real (non-simulated) `msgfmt`/`quickly i18n compile` and Git
+and runs a real (non-simulated) `quickly i18n update`/`compile` and Git
 `quickly save` smoke path. The job also builds a source distribution and wheel
 and checks an isolated wheel installation outside the checkout.
 

@@ -7,7 +7,8 @@ publish source packages to Launchpad PPAs.
 
 `quickly add` adds ready-made pieces and connects them to the application: windows,
 dialogs, tables, preferences, help pages, a panel icon, start at login, commands, modules,
-and tests. `quickly upgrade` brings later template fixes into a project.
+and tests. `quickly upgrade` brings later template fixes into a project, and `quickly i18n`
+keeps its translations up to date.
 
 ## Install on Ubuntu from the PPA
 
@@ -106,8 +107,8 @@ Run `quickly tutorial` for a guided introduction that creates a sample project.
 ## Project status
 
 Implemented commands: `new`, `tutorial`, `run`, `design`, `edit`, `add`,
-`snippet list`, `i18n compile`, `save`, `package`, `release`, `share`,
-`license`, and `upgrade`. The bundled templates are `ubuntu-application`
+`snippet list`, `i18n update`, `i18n compile`, `save`, `package`, `release`,
+`share`, `license`, and `upgrade`. The bundled templates are `ubuntu-application`
 (GTK 4), `ubuntu-cli` (command line), and `python-library`.
 
 ## Licensing
