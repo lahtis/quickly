@@ -5,7 +5,7 @@ programs, and libraries in Python.
 
 - [Installation and requirements](installation.md)
 - [Releasing Quickly](quickly-release.md)
-- [Release notes](release-notes.md)
+- [Changelog](../../CHANGELOG.md)
 - [Command reference](commands.md)
 - [Guided tutorial](tutorial.md)
 - [Templates and generated project layout](templates.md)

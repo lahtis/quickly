@@ -5,7 +5,7 @@ luomiseen Pythonilla.
 
 - [Asennus ja vaatimukset](installation.md)
 - [Quicklyn julkaisu](quickly-release.md)
-- [Julkaisutiedot](release-notes.md)
+- [Muutosloki](../../CHANGELOG.md)
 - [Komentoviite](commands.md)
 - [Ohjattu tutoriaali](tutorial.md)
 - [Mallipohjat ja generoidun projektin rakenne](templates.md)

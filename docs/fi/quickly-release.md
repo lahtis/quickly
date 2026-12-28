@@ -13,7 +13,7 @@ sudo apt install build-essential debhelper dh-python pybuild-plugin-pyproject \
 ```
 
 Aseta upstream-versio tiedostoon `quickly/_versio.py`, päivitä
-`debian/changelog` ja julkaisutiedot, siirrä valmiit merkinnät
+`debian/changelog`, siirrä valmiit merkinnät
 `CHANGELOG.md`-tiedostosta päivättyyn versio-osioon ja commitoi muutokset.
 Debian-version upstream-osan pitää vastata Python-versiota. Aja sitten
 
@@ -25,6 +25,10 @@ Skripti rakentaa commitatusta Git-snapshotista. Se kirjoittaa binäärisen
 `.deb`-paketin, upstream-tarballin, Debian-lähdepaketin ja build-metadatan
 hakemistoon `dist/debian/DEBIAN_VERSION/`. Se kieltäytyy ylikirjoittamasta
 olemassa olevaa tulostehakemistoa. Paketit ovat allekirjoittamattomia.
+
+Kirjoita Codebergin julkaisuteksti pakettien viereen tiedostoihin
+`dist/debian/DEBIAN_VERSION/release-notes.md` ja `release-notes.fi.md`. Käytä linkeissä
+täysiä verkko-osoitteita. Älä säilytä julkaisutekstejä `docs/`-kansiossa.
 
 ## Varmista ja julkaise
 

@@ -352,7 +352,7 @@ checkoutin ulkopuolella, mukaan lukien projektin luonti ja valinnaiset snippetit
 Dokumentoi toistettava Codeberg-julkaisuprosessi ja asennus julkaisuassetista.
 
 Debian-paketointi ja commit-lähteestä rakentava skripti on toteutettu.
-[Julkaisuohje](../quickly-release.md) ja [julkaisutiedot](../release-notes.md)
+[Julkaisuohje](../quickly-release.md) ja julkaisutiedot
 kuvaavat alkuperäisen paketin. Puhdas Debian/Ubuntu-asennus verifioitiin ja
 `quickly_0.1.2-1_all.deb` julkaistiin Codebergissa.
 

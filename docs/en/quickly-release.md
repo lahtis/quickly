@@ -16,7 +16,7 @@ If a bundled template changed, check that `scripts/record_template.py` reports i
 recorded; `quickly upgrade` needs every released content.
 
 Set the upstream version in `quickly/_versio.py`, update
-`debian/changelog` and the release notes, move completed entries from
+`debian/changelog`, move completed entries from
 `CHANGELOG.md` into a dated version section, and commit the changes. The upstream
 part of the Debian version must match the Python version. Then run
 
@@ -28,6 +28,10 @@ The script builds from the committed Git snapshot. It writes the binary
 `.deb`, upstream tarball, Debian source package and build metadata to
 `dist/debian/DEBIAN_VERSION/`. It refuses to overwrite an existing output
 directory. The packages are unsigned.
+
+Write the release text for Codeberg next to the packages, in
+`dist/debian/DEBIAN_VERSION/release-notes.md` and `release-notes.fi.md`. Use full web
+addresses in its links. Do not keep release texts under `docs/`.
 
 ## Verify and publish
 

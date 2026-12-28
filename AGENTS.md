@@ -30,7 +30,8 @@
 
 - Do not guess. Check the files and Git history first. If something is still unclear, ask one short question before changing anything.
 - When asked to raise the version, use the number the user gives. Without a number, raise the minor version if there are new features (1.0.1 to 1.1.0) and the patch version if there are only fixes (1.1.0 to 1.1.1). Raise the major version only when the user asks. State the chosen number and the reason.
-- Change the version everywhere in one commit: `quickly/_versio.py`, `debian/changelog`, `CHANGELOG.md`, and the release notes in `docs/en/` and `docs/fi/`.
+- Change the version everywhere in one commit: `quickly/_versio.py`, `debian/changelog`, and `CHANGELOG.md`.
+- Write the release text to `dist/debian/<version>-1/release-notes.md` (English) and `release-notes.fi.md` (Finnish), next to the built packages. Never put release texts under `docs/`.
 - Write version headings in `CHANGELOG.md` as `## 1.1.0 - 2026-12-28`, without brackets, newest first. Leave no empty `## Unreleased` heading.
 - Until `origin/main` contains a version, add further changes to that version's section. After that, add them under a new `## Unreleased` heading at the top.
 - After raising the version and merging to `main`, always create an annotated tag on `main` named `v.` and the version: `git tag -a v.1.1.0 -m "Quickly 1.1.0" main`. Do not push it.

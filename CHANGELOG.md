@@ -84,6 +84,7 @@ All notable changes to Quickly are recorded here.
   `gettext` package in Quickly's Debian package.
 - Describe version numbers, changelog headings, release tags, PPA series, and merging in the
   contributor instructions.
+- Move the release texts from `docs/` to the release directories in `dist/debian/`.
 
 ### Fixed
 

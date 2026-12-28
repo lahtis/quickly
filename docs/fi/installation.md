@@ -37,8 +37,8 @@ man quickly
 Näin asennettu paketti ei päivity automaattisesti. Lataa ja asenna uusi paketti, kun uusi
 versio julkaistaan.
 
-APT asentaa paketin vaatimat riippuvuudet. Katso lisätiedot
-[julkaisutiedoista](release-notes.md).
+APT asentaa paketin vaatimat riippuvuudet. Versioiden muutokset ovat
+[muutoslokissa](../../CHANGELOG.md).
 [Julkaisuohje](quickly-release.md) kertoo paketin rakentamisesta paikallisesti.
 
 ## Asenna lähdekoodista

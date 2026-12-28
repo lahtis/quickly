@@ -434,7 +434,7 @@ Document a repeatable Codeberg release process and installation from the
 release asset.
 
 Debian packaging and the committed-source build script are implemented.
-The [release guide](../quickly-release.md) and [release notes](../release-notes.md)
+The [release guide](../quickly-release.md) and the release notes
 describe the initial package. A clean Debian/Ubuntu installation was verified
 and the `quickly_0.1.2-1_all.deb` release asset was published on Codeberg.
 

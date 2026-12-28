@@ -38,7 +38,7 @@ A package installed this way is not updated automatically. Download and install 
 package when a new version is released.
 
 APT installs the package's required dependencies. See the
-[release notes](release-notes.md) for details. The
+[changelog](../../CHANGELOG.md) for the changes in each version. The
 [release guide](quickly-release.md) covers building the package locally.
 
 ## Install from source

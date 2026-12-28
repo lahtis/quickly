@@ -90,7 +90,7 @@ Run `quickly tutorial` for a guided introduction that creates a sample project.
 ## Documentation
 
 - [Installation](docs/en/installation.md)
-- [Quickly release notes](docs/en/release-notes.md)
+- [Changelog](CHANGELOG.md)
 - [Maintainer release guide](docs/en/quickly-release.md)
 - Manual page available with `man quickly` after installation.
 - [Commands](docs/en/commands.md)
