@@ -33,6 +33,7 @@
 - Change the version everywhere in one commit: `quickly/_versio.py`, `debian/changelog`, `CHANGELOG.md`, and the release notes in `docs/en/` and `docs/fi/`.
 - Write version headings in `CHANGELOG.md` as `## 1.1.0 - 2026-12-28`, without brackets, newest first. Leave no empty `## Unreleased` heading.
 - Until `origin/main` contains a version, add further changes to that version's section. After that, add them under a new `## Unreleased` heading at the top.
+- After raising the version and merging to `main`, always create an annotated tag on `main` named `v.` and the version: `git tag -a v.1.1.0 -m "Quickly 1.1.0" main`. Do not push it.
 - Publish to all four PPA series: `jammy` (Linux Mint 21), `noble` (Linux Mint 22), `resolute`, and `stonking`.
 
 ## Changes and commits
