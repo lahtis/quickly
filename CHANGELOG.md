@@ -2,6 +2,12 @@
 
 All notable changes to Quickly are recorded here.
 
+## Unreleased
+
+### Fixed
+
+- Skip the test of gettext's warnings when gettext is not installed, as in the Python CI jobs.
+
 ## 1.1.0 - 2026-12-28
 
 ### Added
