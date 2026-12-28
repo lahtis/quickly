@@ -3,7 +3,7 @@
 This plan prioritizes improvements to Quickly, a GTK 4 and Python project
 generator. Start with the phase marked **Next** and update its status when the
 work is completed or reprioritized. Phase 22 is complete, and no phase is marked **Next**.
-Phase 17 is the only planned phase left.
+No planned phases are left.
 Smaller items postponed in completed phases are listed under
 [Deferred items](#deferred-items).
 
@@ -639,99 +639,10 @@ Completion criteria
 
 ## Phase 17: optional SHL localization engine
 
-**Status: Planned**
+**Status: Dropped**
 
-Evaluate and, if approved, integrate SHL (Self-Healing Localization) as an
-optional localization engine for generated projects. SHL is a separate project
-by the same author as Quickly.
-
-### Disclosure and defaults (required)
-
-- Gettext remains the default localization model for generated projects.
-- SHL is opt-in later, never the default. The planned interface is an explicit
-  `--engine=shl` selection (for example `quickly add localization --engine=shl`
-  or an explicit template option). It must never be selected silently.
-- Documentation must state clearly that SHL is a separate project by the same
-  author as Quickly, and link to the SHL repository.
-- The CLI/docs must explain what SHL is for (automatic machine-translation of
-  missing keys, no manual `.po` workflow), who it fits, and its limits.
-- State SHL's beta status and risks/limits (provider quality, API keys/cost,
-  network use, no user-content translation, API changes before 1.0).
-- Any command that adds SHL must show that it adds an external dependency and
-  where that dependency comes from.
-- Changelog/release notes must describe it as "Optional SHL localization engine
-  (separate project by the same author)".
-
-### Technical plan (if implemented)
-
-- Keep gettext scaffold intact; do not replace it.
-- Define integration shape: snippet/add command and/or template option.
-- Map SHL JSON locale model to Quickly project layout and runtime.
-- Avoid coupling Quickly core to SHL runtime; prefer generated-project
-  dependency/config only.
-- Add tests/docs for opt-in behavior, disclosure text, and generated project
-  behavior.
-
-### SHL is a library (integration constraints)
-
-- **No `quickly i18n` commands for SHL.** `quickly i18n compile` is
-  gettext-specific (`.po` -> `.mo` build step). SHL stores translations in
-  `locales/<lang>.json` at runtime; there is no equivalent compile step. For
-  `engine=shl`, i18n commands are not applicable (or should report that
-  clearly).
-- **Integration is code-level, not a new CLI workflow.** `quickly add
-  localization --engine=shl` should add:
-  - `self-healing-localization` to generated project `pyproject.toml`
-    dependencies
-  - a small `i18n.py` wrapper that calls `LocalizationEngine`
-  - a `locales/` directory
-  - `localization.engine: "shl"` in `quickly.json`
-  It must not add new build commands or `.po` files.
-- **Packaging is simpler but different.** `quickly package` and `quickly share`
-  must include `locales/*.json` as application data (no `msgfmt`, no
-  `/usr/share/locale` catalog path).
-- **Runtime dependency.** SHL is a normal Python dependency of the generated
-  project (installed/vendored by the project), not a Quickly runtime
-  dependency.
-- **Scanning belongs to SHL.** SHL's own scanner recognizes `_()`, `gettext()`,
-  `ngettext()` etc. Quickly only wires the library in; it does not implement
-  scanning.
-- **Validate before publishing snippet:** test end-to-end with a real generated
-  GTK app (source run + packaged run), especially string extraction/translation
-  behavior for Python and UI files. Shared SHL/Quickly authorship is an
-  advantage here: if needed, SHL's scanner can be extended to support
-  Cambalache/GtkBuilder `.ui` files directly, but that belongs in SHL (not
-  Quickly core) and must remain explicit in docs.
-
-### Friction list (kitkalista)
-
-- **GtkBuilder strings:** current UI uses `.ui` `translatable="yes"` strings
-  loaded by GtkBuilder; SHL does not translate GtkBuilder XML automatically.
-  Decide scope: code-only SHL strings, UI extraction, or a bridge.
-- **Two string sources:** Python `_()`/`ui_text()` can align with SHL, but UI
-  strings and Python strings must not diverge silently.
-- **Dependency/config visibility:** generated project must show the added SHL
-  dependency and config (`pyproject.toml`, README, command output). Default
-  must not enable network translation or require API keys.
-- **Packaging/data:** SHL JSON locale files/config must be included in package
-  data and source archives; current packaging assumes package/UI files and
-  compiled `.mo` catalogs.
-- **Runtime path:** local locale/config paths must work in `quickly run`
-  (source) and installed mode.
-- **API stability:** SHL is beta; pin/wrap behind a small generated wrapper so
-  upstream API changes do not leak through templates.
-- **Disclosure/licensing:** SHL is MIT and same-author; integration must still
-  be explicit and opt-in.
-- **Bridge option:** SHL JSON catalogs can be exported to gettext `.po`/`.mo`
-  files (and/or imported) to interoperate with the gettext workflow. Define this
-  mapping before implementation (key/id format, plural/forms, context, domain).
-
-Completion criteria
-
-- SHL is opt-in and clearly disclosed as a same-author separate project.
-- Gettext remains default and unchanged.
-- Docs/changelog/release notes include the disclosure.
-- Tests cover opt-in selection and generated output.
+SHL (Self-Healing Localization) will not be integrated into Quickly. Generated projects use
+gettext. The earlier plan for this phase is in the Git history of this file.
 
 ## Phase 18: 1.0 readiness hardening
 
@@ -1153,6 +1064,7 @@ item into a phase of its own before starting it.
 - Restoring the historical Ubuntu Software Center upload workflow.
 - Publishing targets beyond Launchpad PPA in Phase 6.
 - An `ubuntu-touch` template. See Phase 22.2.
+- SHL localization. See Phase 17.
 
 ## License boundary for contributors
 

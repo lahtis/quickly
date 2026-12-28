@@ -3,7 +3,7 @@
 Tämä suunnitelma priorisoi Quicklyn, GTK 4- ja Python-projektigeneraattorin,
 parannukset. Aloita vaiheesta, joka on merkitty **Seuraava** (**Next**), ja
 päivitä sen tila, kun työ on valmis tai prioriteetit muuttuvat. Vaihe 22 on
-valmis, eikä mikään vaihe ole nyt **Seuraava**. Vain vaihe 17 on enää suunniteltuna.
+valmis, eikä mikään vaihe ole nyt **Seuraava**. Suunniteltuja vaiheita ei ole jäljellä.
 Valmiista vaiheista lykätyt pienemmät asiat ovat kohdassa [Lykätyt asiat](#lykätyt-asiat).
 
 ## Vaihe 1: ohjattu tutoriaali
@@ -488,74 +488,10 @@ Työnkulun pitää toimia ilman näitä komentoja; komentojen tulee kääriä
 
 ## Vaihe 17: valinnainen SHL-lokalisointimoottori
 
-**Tila: Suunniteltu**
+**Tila: Jätetty pois**
 
-Arvioi ja tarvittaessa integroi SHL (Self-Healing Localization) valinnaisena
-lokalisointimoottorina generoiduille projekteille. SHL on erillinen, saman tekijän
-projekti.
-
-### Julkistus ja oletukset (pakollinen)
-
-- Gettext pysyy generoitujen projektien oletuksena.
-- SHL on opt-in myöhemmin, ei koskaan oletus. Suunniteltu rajapinta on eksplisiittinen
-  `--engine=shl` (esim. `quickly add localization --engine=shl` tai eksplisiittinen
-  template-optio). Ei koskaan hiljaista valintaa.
-- Dokumentaation pitää kertoa selvästi, että SHL on erillinen saman tekijän projekti,
-  ja linkittää SHL-repositorioon.
-- CLI/dokumentaatio selittää mitä SHL tekee (automaattinen konekäännös puuttuville
-  avaimille, ei manuaalista `.po`-työtä), kenelle sopii ja rajat.
-- Kerro SHL:n beta-tila ja riskit/rajat (provider-laatu, API-avaimet/kustannukset,
-  verkkokäyttö, ei käyttäjäsisällön käännöstä, API-muutokset ennen 1.0:aa).
-- Mikä tahansa SHL:n lisäävä komento näyttää, että se lisää ulkoisen riippuvuuden
-  ja mistä se tulee.
-- Changelog/release notes kuvaa muodossa "Optional SHL localization engine
-  (separate project by the same author)".
-
-### Tekninen suunnitelma (jos toteutetaan)
-
-- Pidä gettext-runko ennallaan; älä korvaa.
-- Määritä integraatiomuoto: snippet/add-komento ja/tai template-optio.
-- Map SHL JSON -lokalemalli Quickly-projektin rakenteeseen ja ajoon.
-- Vältä Quickly-ytimen kytkentää SHL-ajoaikaan; mieluummin generoidun projektin
-  riippuvuus/asetus.
-- Testit/dokumentaatio opt-in-käyttäytymiselle, julkistustekstille ja generoidulle
-  projektille.
-
-### SHL on kirjasto (integraatiorajoitteet)
-
-- **Ei `quickly i18n` -komentoja SHL:lle.** `quickly i18n compile` on gettext-
-  spesifinen. SHL käyttää `locales/<lang>.json`-tiedostoja; ei compile-vaihetta.
-- **Integraatio on kooditasoa, ei uusi CLI-työnkulku.** `quickly add localization --engine=shl`
-  lisää: `self-healing-localization` riippuvuuden `pyproject.toml`iin, pienen
-  `i18n.py`-wrapperin joka kutsuu `LocalizationEngine`ä, `locales/`-hakemiston,
-  `localization.engine: "shl"` `quickly.json`iin. Ei uusia build-komentoja eikä
-  `.po`-tiedostoja.
-- **Paketointi yksinkertaisempi mutta erilainen.** `quickly package` ja
-  `quickly share` sisällyttävät `locales/*.json` sovellusdatana (ei msgfmt, ei
-  `/usr/share/locale`).
-- **Ajonaikainen riippuvuus.** SHL on generoidun projektin normaali Python-riippuvuus,
-  ei Quicklyn ajonaikainen riippuvuus.
-- **Skannaus kuuluu SHL:lle.** Quickly vain kytkee kirjaston; ei toteuta skannausta.
-- **Validoi ennen julkaisua:** testaa end-to-end aidolla generoidulla GTK-sovelluksella
-  (source run + packaged run).
-
-### Kitkalista
-
-- GtkBuilder-merkkijonot (`.ui` `translatable="yes"`) vs. SHL.
-- Kaksi merkkijonolähdettä (Python `_()` ja UI) eivät saa erkaantua hiljaa.
-- Riippuvuus/konfiguraation näkyvyys generoidussa projektissa.
-- Paketointi/data: JSON-lokaalit mukaan.
-- Ajonaikainen polku: toimii `quickly run`issa ja asennettuna.
-- API-vakaus: SHL on beta; kääri pienen wrapperin taakse.
-- Julkistus/lisenssi: SHL on MIT ja saman tekijän; silti eksplisiittinen ja opt-in.
-- Siltavaihtoehto: SHL JSON <-> gettext `.po`/`.mo` -vienti/tuonti.
-
-Valmistumiskriteerit
-
-- SHL on opt-in ja selvästi julkistettu saman tekijän erillisenä projektina.
-- Gettext pysyy oletuksena eikä muutu.
-- Dokumentaatio/changelog/release notes sisältävät julkistuksen.
-- Testit kattavat opt-in-valinnan ja generoidun tuloksen.
+SHL:ää (Self-Healing Localization) ei liitetä Quicklyyn. Generoidut projektit käyttävät
+gettextiä. Vaiheen aiempi suunnitelma löytyy tämän tiedoston Git-historiasta.
 
 ## Vaihe 18: 1.0-valmiuden koventaminen
 
@@ -847,6 +783,7 @@ aikataulutettu; tee asiasta oma vaihe ennen sen aloittamista.
 - Historiallisen Ubuntu Software Center -lähetystyönkulun palauttaminen.
 - Muut julkaisukohteet kuin Launchpad PPA vaiheessa 6.
 - `ubuntu-touch`-mallipohja. Katso vaihe 22.2.
+- SHL-lokalisointi. Katso vaihe 17.
 
 ## Lisenssiraja kontribuuttoreille
 

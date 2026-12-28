@@ -122,6 +122,7 @@ All notable changes to Quickly are recorded here.
   `quickly add` in JSON mode too.
 - Run the upgrade check in CI before adding snippets, since connected snippets change the
   same lines as the simulated upgrade, and mark Phase 22 complete.
+- Drop the optional SHL localization phase from the development plans.
 
 ## 1.0.1 - 2026-12-27
 
