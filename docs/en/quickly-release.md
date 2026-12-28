@@ -61,13 +61,13 @@ the working tree. It writes artifacts to `dist/ppa/<version>/`.
 
 ```bash
 # Preview
-./scripts/publish-ppa.sh --ppa ppa:OWNER/NAME --series noble,resolute --dry-run
+./scripts/publish-ppa.sh --ppa ppa:OWNER/NAME --series jammy,noble,resolute --dry-run
 
 # Build signed source packages
-./scripts/publish-ppa.sh --ppa ppa:OWNER/NAME --series noble,resolute
+./scripts/publish-ppa.sh --ppa ppa:OWNER/NAME --series jammy,noble,resolute
 
 # Build and upload
-./scripts/publish-ppa.sh --ppa ppa:OWNER/NAME --series noble,resolute --upload
+./scripts/publish-ppa.sh --ppa ppa:OWNER/NAME --series jammy,noble,resolute --upload
 ```
 
 Options:

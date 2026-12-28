@@ -128,8 +128,11 @@ All notable changes to Quickly are recorded here.
 - Run the upgrade check in CI before adding snippets, since connected snippets change the
   same lines as the simulated upgrade, and mark Phase 22 complete.
 - Drop the optional SHL localization phase from the development plans.
-- Add Linux Mint and LMDE to the installation instructions, including Linux Mint 21 with
-  the Debian package.
+- Add Linux Mint and LMDE to the installation instructions.
+- Support building Quickly for Ubuntu 22.04 (Jammy), so that the PPA can serve Linux Mint 21.
+  A small `setup.py` passes the `pyproject.toml` metadata to its older setuptools, and CI
+  builds and installs the package there.
+- Hide gettext's warning about its own copy of the GTK rules in `quickly i18n update`.
 
 ## 1.0.1 - 2026-12-27
 

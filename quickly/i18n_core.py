@@ -96,7 +96,9 @@ def extract(root: Path, project: dict, directory: Path) -> bytes:
         f"--package-name={project['name']}", f"--package-version={read_pyproject(root)[0]}",
         f"--files-from={potfiles}", "-o", target,
     ], root)
-    if warnings:
+    # Without GTK's own rules, gettext uses its copy and says so. The user cannot act on that.
+    warnings = "\n".join(line for line in warnings.splitlines() if "a fallback ITS rule file" not in line)
+    if warnings.strip():
         print(warnings.strip(), file=sys.stderr)
     # Without this, a template with only ASCII texts would give languages an ASCII file.
     return target.read_bytes().replace(b"charset=CHARSET", b"charset=UTF-8", 1)

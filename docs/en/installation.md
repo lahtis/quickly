@@ -1,9 +1,9 @@
 # Installation
 
-## Ubuntu and Linux Mint 22 (recommended)
+## Ubuntu and Linux Mint (recommended)
 
-On Ubuntu and the Ubuntu-based Linux Mint 22 editions (Cinnamon, MATE, and Xfce),
-install Quickly from the Launchpad PPA. Updates then arrive with other system updates.
+On Ubuntu and the Ubuntu-based Linux Mint 21 and 22 editions (Cinnamon, MATE, and
+Xfce), install Quickly from the Launchpad PPA. Updates then arrive with other system updates.
 
 ```bash
 sudo add-apt-repository ppa:lahtis/quickly
@@ -11,10 +11,10 @@ sudo apt update
 sudo apt install quickly
 ```
 
-Linux Mint selects the packages of its Ubuntu base version automatically. The PPA has no
-packages for Linux Mint 21, which is based on Ubuntu 22.04. Use the Debian package there.
+Linux Mint selects the packages of its Ubuntu base version automatically: Ubuntu
+22.04 (Jammy) for Linux Mint 21 and Ubuntu 24.04 (Noble) for Linux Mint 22.
 
-## Debian, LMDE, and Linux Mint 21
+## Debian and LMDE
 
 Download the `_all.deb` asset from
 [Codeberg Releases](https://codeberg.org/lahtis/quickly/releases). There is one package
@@ -24,7 +24,6 @@ for all of these systems, so you do not need to choose a file by version:
 | --- | --- |
 | Debian 13, LMDE 7 | Debian 13 (Trixie) |
 | Debian 12, LMDE 6 | Debian 12 (Bookworm) |
-| Linux Mint 21, 21.1, 21.2, and 21.3 | Ubuntu 22.04 (Jammy) |
 
 Open the file with a double-click, or open a terminal in the download directory and
 install it with APT. Replace `<version>` with the version you downloaded.

@@ -43,6 +43,29 @@ jobs:
           QUICKLY_REQUIRE_GTK: "1"
         run: /usr/bin/python3 -m unittest -v tests.test_gtk_app
 
+  jammy:
+    name: Ubuntu 22.04 package
+    runs-on: ubuntu-latest
+    container: ubuntu:22.04
+    steps:
+      - name: Install Debian build tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates git build-essential debhelper dh-python pybuild-plugin-pyproject python3-all python3-setuptools python3-wheel
+      - uses: actions/checkout@v7
+      - name: Mark workspace as safe for Git
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: Build, test, and install Quickly Debian package
+        run: |
+          ./scripts/build-debian.sh
+          apt-get install -y --no-install-recommends ./dist/debian/*/*.deb
+          cd "$(mktemp -d)"
+          quickly --version
+          quickly new ubuntu-application jammy-app --no-git
+          cd jammy-app
+          quickly add window notes
+          test -f src/jammy_app/ui/notes.ui
+
   debian:
     name: Debian packages and installed wheel
     runs-on: ubuntu-latest

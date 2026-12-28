@@ -12,7 +12,7 @@ keeps its translations up to date.
 
 ## Install
 
-### Ubuntu and Linux Mint 22 (recommended)
+### Ubuntu and Linux Mint (recommended)
 
 The Launchpad PPA also provides automatic updates
 
@@ -24,12 +24,11 @@ quickly --version
 man quickly
 ```
 
-### Debian, LMDE, and Linux Mint 21
+### Debian and LMDE
 
 Download the `quickly_<version>-1_all.deb` asset from
 [Codeberg Releases](https://codeberg.org/lahtis/quickly/releases). The same file is for
-Debian 12 and 13, LMDE 6 and 7, and Linux Mint 21. Open a terminal in the download
-directory and run
+Debian 12 and 13 and LMDE 6 and 7. Open a terminal in the download directory and run
 
 ```bash
 sudo apt install ./quickly_<version>-1_all.deb

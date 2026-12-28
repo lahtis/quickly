@@ -18,6 +18,9 @@ siellä ilman GTK:ta. `python-library`-projekti tuodaan Pythoniin sekä `.deb`-p
 pip-asennuksen jälkeen. Asennettu Quickly päivittää lisäksi projektin aiemmasta
 mallipohjan revisiosta.
 
+Erillinen jobi rakentaa Quicklyn paketin Ubuntu 22.04:ssä, joka on Linux Mint 21:n pohja
+ja jossa on vanhempi setuptools, ja luo projektin asennetulla paketilla.
+
 GTK-jobi käynnistää luodun sovelluksen virtuaalinäytöllä suomeksi. Se tarkistaa,
 että pääikkuna, lisätty ikkuna ja Tietoja-ikkuna avautuvat ja näyttävät
 käännetyn tekstin.

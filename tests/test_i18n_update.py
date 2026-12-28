@@ -35,6 +35,20 @@ class UpdateCase(unittest.TestCase):
                 code = main(["i18n", *args])
         return code, out.getvalue(), err.getvalue()
 
+    def test_only_useful_gettext_warnings_are_shown(self):
+        run = i18n_core.run_gettext
+
+        def noisy(tool, arguments, cwd):
+            messages = run(tool, arguments, cwd)
+            if tool != "xgettext":
+                return messages
+            return ("xgettext: warning: a fallback ITS rule file 'gtkbuilder.its' is used; it may not be in sync\n"
+                    "xgettext: warning: useful\n")
+
+        with mock.patch.object(i18n_core, "run_gettext", noisy):
+            code, _, err = self.cli("update", "--lang", "fi")
+        self.assertEqual((code, err), (0, "xgettext: warning: useful\n"))
+
     @staticmethod
     def report(output):
         """Return the output from the statistics on."""

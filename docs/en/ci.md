@@ -17,6 +17,9 @@ and runs it there without GTK. A `python-library` project is imported after inst
 its `.deb` package and again after installing it with pip. The installed Quickly also
 upgrades a project from an earlier template revision.
 
+A separate job builds Quickly's package on Ubuntu 22.04, the base of Linux Mint 21, with
+its older setuptools, and creates a project with the installed package.
+
 The GTK job starts a generated application on a virtual display in Finnish. It
 checks that the main window, every connected snippet, and the About dialog open and show
 translated text.
