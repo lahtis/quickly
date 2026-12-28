@@ -1,3 +1,40 @@
+# Quickly 1.1.0
+
+Luo GTK-sovellusten lisäksi komentoriviohjelmia ja kirjastoja, pidä projektit ajan
+tasalla mallipohjiensa kanssa ja päivitä käännökset yhdellä komennolla.
+
+## Kohokohdat
+
+- Uudet mallipohjat: `ubuntu-cli` komentoriviohjelmille ja `python-library` kirjastoille.
+- `quickly upgrade` tuo mallipohjan myöhemmät korjaukset projektiin ja säilyttää omat
+  muutoksesi. Esikatsele niitä valinnoilla `--dry-run` ja `--diff`.
+- `quickly add` kytkee uudet osat sovellukseen. Uusia snippettejä ovat muun muassa `dialog`,
+  `preferences`, `treeview`, `help-guide`, `desktop-entry`, `autostart`, `indicator`,
+  `open-link`, `command`, `module` ja `test`.
+- `quickly add --dry-run` esikatselee lisäyksen, ja `quickly add KIND --help` kuvaa sen.
+- `quickly i18n update` kerää tekstit, aloittaa uudet kielet ja näyttää käännösten tilanteen.
+- `quickly new --app-id` valitsee sovelluksen tunnisteen.
+- PPA:han tulevat paketit Ubuntu 22.04:lle, jota Linux Mint 21 käyttää.
+
+## Korjaukset
+
+- Lainausmerkit ja `&` tekijässä, verkkosivussa tai kuvauksessa eivät enää riko uusia projekteja.
+- Toimimattomat projektien ja pakettien nimet hylätään ennen tiedostojen luontia.
+- `quickly share ppa` jatkaa ajoa, joka epäonnistui osalle Ubuntu-sarjoista.
+- `quickly add` -komennon ikkunat ja Tietoja-ikkunat voi kääntää.
+
+Kaikki muutokset ovat [muutoslokissa](../../CHANGELOG.md).
+
+## Asennus
+
+Asenna PPA:sta [asennusohjeen](installation.md) mukaan, tai lataa
+`quickly_1.1.0-1_all.deb` julkaisun asseteista ja aja
+
+```bash
+sudo apt install ./quickly_1.1.0-1_all.deb
+quickly --version
+```
+
 # Quickly 1.0.1
 
 Korjaa pakkaustestin, joka riippui globaalista Git-maintainer-asetuksesta ja

@@ -1,3 +1,40 @@
+# Quickly 1.1.0
+
+Create command-line programs and libraries as well as GTK applications, keep projects
+up to date with their templates, and update translations with one command.
+
+## Highlights
+
+- New templates: `ubuntu-cli` for command-line programs and `python-library` for libraries.
+- `quickly upgrade` merges later template fixes into a project and keeps your changes.
+  Preview them with `--dry-run` and `--diff`.
+- `quickly add` connects new pieces to the application. New snippets include `dialog`,
+  `preferences`, `treeview`, `help-guide`, `desktop-entry`, `autostart`, `indicator`,
+  `open-link`, `command`, `module`, and `test`.
+- `quickly add --dry-run` previews an addition, and `quickly add KIND --help` describes it.
+- `quickly i18n update` collects texts, starts new languages, and shows translation progress.
+- `quickly new --app-id` chooses the application ID.
+- The PPA adds packages for Ubuntu 22.04, which Linux Mint 21 uses.
+
+## Fixes
+
+- Quotes and `&` in the author, website, or description no longer break new projects.
+- Project and package names that cannot work are rejected before files are created.
+- `quickly share ppa` continues a run that failed for some Ubuntu series.
+- Windows and About dialogs from `quickly add` can be translated.
+
+The [changelog](../../CHANGELOG.md) lists every change.
+
+## Installation
+
+Install from the PPA as described in the [installation guide](installation.md), or
+download `quickly_1.1.0-1_all.deb` from the release assets and run
+
+```bash
+sudo apt install ./quickly_1.1.0-1_all.deb
+quickly --version
+```
+
 # Quickly 1.0.1
 
 Fix a packaging test that depended on global Git maintainer configuration and

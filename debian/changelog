@@ -1,3 +1,14 @@
+quickly (1.1.0-1) unstable; urgency=medium
+
+  * Add the ubuntu-cli and python-library templates.
+  * Add quickly upgrade to bring template fixes into existing projects.
+  * Connect quickly add snippets to the application automatically, and add
+    new snippets, previews, and per-snippet help.
+  * Add quickly i18n update to update translations with one command.
+  * Support building for Ubuntu 22.04 (Jammy).
+
+ -- Tuomas Lähteenmäki <lahtis@gmail.com>  Mon, 28 Dec 2026 06:30:06 +0200
+
 quickly (1.0.1-1) unstable; urgency=medium
 
   * Fix package JSON tests to not depend on global Git maintainer config.

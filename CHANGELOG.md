@@ -4,6 +4,8 @@ All notable changes to Quickly are recorded here.
 
 ## Unreleased
 
+## 1.1.0 - 2026-12-28
+
 ### Added
 - Add Phase 22 plan for expanded snippet/template catalog and `quickly upgrade`.
 - Add `quickly snippet list` and `quickly add --list` for snippet discovery, backed by manifest-driven snippet metadata.
