@@ -26,6 +26,15 @@
 - Verify `dead_code` findings with a text search before removing anything.
 - Do not run `doctracker start` or `doctracker init` in this repository. They install hooks that block editing.
 
+## Versions and changelog
+
+- Do not guess. Check the files and Git history first. If something is still unclear, ask one short question before changing anything.
+- When asked to raise the version, use the number the user gives. Without a number, raise the minor version if there are new features (1.0.1 to 1.1.0) and the patch version if there are only fixes (1.1.0 to 1.1.1). Raise the major version only when the user asks. State the chosen number and the reason.
+- Change the version everywhere in one commit: `quickly/_versio.py`, `debian/changelog`, `CHANGELOG.md`, and the release notes in `docs/en/` and `docs/fi/`.
+- Write version headings in `CHANGELOG.md` as `## 1.1.0 - 2026-12-28`, without brackets, newest first. Leave no empty `## Unreleased` heading.
+- Until `origin/main` contains a version, add further changes to that version's section. After that, add them under a new `## Unreleased` heading at the top.
+- Publish to all four PPA series: `jammy` (Linux Mint 21), `noble` (Linux Mint 22), `resolute`, and `stonking`.
+
 ## Changes and commits
 
 - Before starting planned feature work, read `docs/en/plans/readme.md` and continue with the phase marked **Next**.
@@ -37,4 +46,5 @@
 - Add an entry to `CHANGELOG.md` for every change.
 - Create a Git commit for each completed change, using a clear English commit message.
 - Before committing, inspect the diff and run only checks requested by the user or required by the change.
+- After committing on another branch, fast-forward the local `main` to it at once. Do not leave finished work on a branch or ask about merging.
 - Never push to any remote. Do not run `git push`; the user pushes manually.

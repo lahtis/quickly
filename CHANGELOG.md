@@ -82,6 +82,8 @@ All notable changes to Quickly are recorded here.
   translation files, starts new languages with `--lang`, and shows how much is translated.
 - Describe `quickly i18n update` in the guides, manual pages, and CI, and recommend the
   `gettext` package in Quickly's Debian package.
+- Describe version numbers, changelog headings, PPA series, and merging in the contributor
+  instructions.
 
 ### Fixed
 
