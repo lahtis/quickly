@@ -2,11 +2,10 @@
 
 All notable changes to Quickly are recorded here.
 
-## Unreleased
-
 ## 1.1.0 - 2026-12-28
 
 ### Added
+
 - Add Phase 22 plan for expanded snippet/template catalog and `quickly upgrade`.
 - Add `quickly snippet list` and `quickly add --list` for snippet discovery, backed by manifest-driven snippet metadata.
 - Improve the built-in About dialog template/snippet with useful GTK4 defaults and safe metadata placeholders.
@@ -207,7 +206,7 @@ All notable changes to Quickly are recorded here.
 - Reject template symlinks and template files that escape the template root
   during project generation.
 
-## [0.3.0] - 2026-12-25
+## 0.3.0 - 2026-12-25
 
 ### Fixed
 
@@ -238,7 +237,7 @@ All notable changes to Quickly are recorded here.
 - Make generated i18n locale lookup prefer the active language catalog and
   document `LANGUAGE=... quickly run` for translation testing.
 
-## [0.2.0] - 2026-12-25 (interim tag)
+## 0.2.0 - 2026-12-25 (interim tag)
 
 ### Fixed
 
