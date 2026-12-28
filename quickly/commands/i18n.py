@@ -3,6 +3,7 @@
 
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 from ..errors import QuicklyError
@@ -19,7 +20,7 @@ def register(subparsers):
     compile_parser.add_argument("--dry-run", action="store_true", help="preview without writing files")
     compile_parser.set_defaults(func=run)
     update = subs.add_parser("update", help="collect texts from the sources into the .po files")
-    update.add_argument("--lang", help="update only this language code")
+    update.add_argument("--lang", help="update only this language, or start it, for example fi")
     update.add_argument("--dry-run", action="store_true", help="preview without writing files")
     update.set_defaults(func=run_update)
     parser.set_defaults(func=run)
@@ -76,12 +77,24 @@ def run_update(args):
             print(f"{f'Would {planned}' if args.dry_run else verb} {path.relative_to(root)}")
     if not plan.writes:
         print("The translation files are up to date.")
+    for code, numbers in plan.statistics.items():
+        print(f"{code}: {numbers['translated']} translated, {numbers['needs_review']} to review, "
+              f"{numbers['untranslated']} untranslated")
+    for warning in plan.warnings:
+        print(f"Warning: {warning}", file=sys.stderr)
     created, updated = [str(path) for path in plan.created], [str(path) for path in plan.updated]
-    data = {"domain": plan.domain, "languages": plan.languages, "dry_run": args.dry_run}
+    data = {"domain": plan.domain, "languages": plan.languages,
+            "statistics": plan.statistics, "warnings": plan.warnings, "dry_run": args.dry_run}
     if args.dry_run:
         return complete(args, data={**data, "planned_outputs": created, "planned_updates": updated})
-    steps = [f"Translate the texts in po/{code}.po" for code in plan.languages] + ["quickly i18n compile"]
-    return complete(args, created=created, modified=updated, data=data, next_steps=steps if plan.languages else [])
+    if not plan.languages:
+        steps = ["quickly i18n update --lang CODE    # start a language, for example fi"]
+    else:
+        steps = [f"Translate the texts in po/{code}.po" for code, numbers in plan.statistics.items()
+                 if numbers["needs_review"] or numbers["untranslated"]]
+        steps.append("quickly i18n compile")
+    print("Next steps:", *steps, sep="\n  ")
+    return complete(args, created=created, modified=updated, data=data, next_steps=steps)
 
 
 def run(args):

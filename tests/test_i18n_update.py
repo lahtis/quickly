@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Update translation files of generated projects with the real gettext tools."""
 
+import gettext
 import json
 import shutil
 import tempfile
@@ -34,6 +35,11 @@ class UpdateCase(unittest.TestCase):
                 code = main(["i18n", *args])
         return code, out.getvalue(), err.getvalue()
 
+    @staticmethod
+    def report(output):
+        """Return the output from the statistics on."""
+        return output[output.index("fi: "):]
+
     def files(self):
         return {path: (path.read_bytes(), path.stat().st_mtime_ns) for path in self.po.rglob("*") if path.is_file()}
 
@@ -47,12 +53,13 @@ class UpdateTest(UpdateCase):
     def test_new_texts_are_merged_and_translations_kept(self):
         self.write_finnish('msgid "Click me"\nmsgstr "Napsauta ääntä"\n')
         code, out, _ = self.cli("update")
-        self.assertEqual((code, out), (0, "Created po/my_app.pot\nUpdated po/fi.po\n"))
+        self.assertEqual((code, out), (0, "Created po/my_app.pot\nUpdated po/fi.po\n" + self.report(out)))
+        self.assertIn("fi: 1 translated, 0 to review, ", out)
         text = (self.po / "fi.po").read_text(encoding="utf-8")
         self.assertIn('msgid "Click me"\nmsgstr "Napsauta ääntä"\n', text)
         self.assertIn('msgid "Button clicked!"\nmsgstr ""\n', text)
         add_piece(self.root, load_project(self.root), "window", "note")
-        self.assertEqual(self.cli("update")[1], "Updated po/my_app.pot\nUpdated po/fi.po\n")
+        self.assertTrue(self.cli("update")[1].startswith("Updated po/my_app.pot\nUpdated po/fi.po\nfi: 1 translated"))
         text = (self.po / "fi.po").read_text(encoding="utf-8")
         self.assertIn('msgstr "Napsauta ääntä"\n', text)
         self.assertIn('msgid "Note"\n', text)
@@ -68,7 +75,8 @@ class UpdateTest(UpdateCase):
         pyproject = self.root / "pyproject.toml"
         pyproject.write_text(pyproject.read_text().replace('version = "0.1.0"', 'version = "0.2.0"'))
         before = self.files()
-        self.assertEqual(self.cli("update")[:2], (0, "The translation files are up to date.\n"))
+        code, out, _ = self.cli("update")
+        self.assertEqual((code, out.splitlines()[0]), (0, "The translation files are up to date."))
         self.assertEqual(self.files(), before)
 
     def test_template_header(self):
@@ -86,7 +94,7 @@ class UpdateTest(UpdateCase):
         self.write_finnish()
         before = self.files()
         code, out, _ = self.cli("update", "--dry-run")
-        self.assertEqual((code, out), (0, "Would create po/my_app.pot\nWould update po/fi.po\n"))
+        self.assertEqual((code, out), (0, "Would create po/my_app.pot\nWould update po/fi.po\n" + self.report(out)))
         result = json.loads(self.cli("update", "--dry-run", "--json")[1])
         self.assertEqual((result["created"], result["modified"]), ([], []))
         self.assertEqual(result["data"]["planned_outputs"], [str(self.po / "my_app.pot")])
@@ -96,6 +104,60 @@ class UpdateTest(UpdateCase):
         self.assertEqual(result["created"], [str(self.po / "my_app.pot")])
         self.assertEqual(result["modified"], [str(self.po / "fi.po")])
         self.assertEqual((result["data"]["domain"], result["data"]["languages"]), ("my_app", ["fi"]))
+
+    def test_new_language_can_be_translated_and_compiled(self):
+        self.assertIn("quickly i18n update --lang CODE", self.cli("update")[1])
+        code, out, err = self.cli("update", "--lang", "fi")
+        self.assertEqual((code, err), (0, ""))
+        self.assertTrue(out.startswith("Created po/fi.po\nUpdated po/LINGUAS\nfi: 0 translated, 0 to review, "), out)
+        self.assertTrue((self.po / "LINGUAS").read_text().endswith("\nfi\n"))
+        text = (self.po / "fi.po").read_text(encoding="utf-8")
+        self.assertIn('"Project-Id-Version: my-app 0.1.0\\n"', text)
+        self.assertIn('"Plural-Forms: nplurals=2; plural=(n != 1);\\n"', text)
+        self.assertIn("for my-app package", text.splitlines()[0])
+        old = 'msgid "Button clicked!"\nmsgstr ""'
+        self.assertIn(old, text)
+        (self.po / "fi.po").write_text(text.replace(old, 'msgid "Button clicked!"\nmsgstr "Painettu!"'))
+        self.assertEqual(self.cli("compile")[0], 0)
+        with (self.po / "locale/fi/LC_MESSAGES/my_app.mo").open("rb") as stream:
+            self.assertEqual(gettext.GNUTranslations(stream).gettext("Button clicked!"), "Painettu!")
+        before = self.files()
+        for arguments in ((), ("--lang", "fi")):
+            code, out, _ = self.cli("update", *arguments)
+            self.assertTrue(out.startswith("The translation files are up to date.\nfi: 1 translated, "), out)
+        self.assertEqual(self.files(), before)
+
+    def test_new_language_keeps_the_others_in_use(self):
+        self.write_finnish()
+        (self.po / "LINGUAS").write_text("# languages")
+        self.cli("update", "--lang", "sv")
+        self.assertEqual((self.po / "LINGUAS").read_text(), "# languages\nfi\nsv\n")
+        self.assertNotIn("Button", (self.po / "fi.po").read_text())  # --lang leaves the other languages alone.
+        # A listed language without a file is started.
+        (self.po / "LINGUAS").write_text("fi sv pt_BR\n")
+        self.assertIn("Created po/pt_BR.po\n", self.cli("update")[1])
+
+    def test_warnings(self):
+        package = self.root / "src/my_app"
+        (package / "extra.py").write_text('def label():\n    return _(\n        "Extra")\n')
+        (package / "plain.py").write_text('def __init__(name="x"):\n    my_(\'no\')\n')
+        (package / "ui/extra.ui").write_text('<interface><property translatable="yes">A</property></interface>')
+        code, out, err = self.cli("update", "--lang", "xx", "--json")
+        data = json.loads(out)["data"]
+        self.assertEqual(code, 0)
+        self.assertEqual(err, "".join(f"Warning: {warning}\n" for warning in data["warnings"]))
+        self.assertEqual([warning.split()[0] for warning in data["warnings"]],
+                         ["'xx'", "src/my_app/extra.py", "src/my_app/ui/extra.ui"])
+        self.assertEqual(list(data["statistics"]), ["xx"])
+        self.assertEqual(data["statistics"]["xx"]["translated"], 0)
+        for language in ("fi", "pt_BR", "sr@latin", "zh_CN"):
+            self.assertTrue(i18n_core.known_language(language), language)
+
+    def test_new_projects_list_every_source_with_texts(self):
+        project = load_project(self.root)
+        for kind, item in (("window", "note"), ("preferences", None), ("treeview", "fruit"), ("help-guide", None)):
+            add_piece(self.root, project, kind, item)
+        self.assertEqual(i18n_core.unlisted(self.root, project), [])
 
     def test_errors_change_nothing(self):
         self.write_finnish()
@@ -107,6 +169,7 @@ class UpdateTest(UpdateCase):
         self.assertIn("msgmerge failed", err)
         (self.po / "LINGUAS").write_text("../fi\n")
         self.assertIn("invalid language code '../fi'", self.cli("update")[2])
+        self.assertIn("invalid language code 'Suomi'", self.cli("update", "--lang", "Suomi")[2])
         (self.po / "LINGUAS").write_text("fi\n")
         (self.po / "POTFILES.in").write_text("src/my_app/gone.py\n")
         self.assertIn("lists missing files: src/my_app/gone.py", self.cli("update")[2])

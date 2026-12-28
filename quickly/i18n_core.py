@@ -2,6 +2,7 @@
 """Update the translation files of a project with the gettext tools."""
 
 import contextlib
+import locale
 import os
 import re
 import shutil
@@ -13,10 +14,16 @@ from pathlib import Path
 
 from .commands.package import read_pyproject
 from .errors import QuicklyError
+from .project import package_dir
 
 LANGUAGE = re.compile(r"[a-z]{2,3}(_[A-Z]{2})?(@[a-z]+)?")
 # These header lines change without any change in the texts.
 VOLATILE = re.compile(rb'^"(POT-Creation-Date|Project-Id-Version):.*\n', re.MULTILINE)
+
+MARKED = {
+    ".py": re.compile(r"""(?<!\w)(?:_|n?p?gettext)\(\s*[rRuU]?["']"""),
+    ".ui": re.compile(r"""\btranslatable=["'](?:yes|true|1)["']"""),
+}
 
 
 def read_lines(path: Path) -> list[str]:
@@ -41,6 +48,8 @@ class UpdatePlan:
     languages: list[str]
     writes: dict[Path, bytes] = field(default_factory=dict)
     originals: dict[Path, bytes | None] = field(default_factory=dict)
+    statistics: dict[str, dict[str, int]] = field(default_factory=dict)
+    warnings: list[str] = field(default_factory=list)
 
     @property
     def created(self) -> list[Path]:
@@ -100,6 +109,50 @@ def merge(source: Path, template: Path, directory: Path) -> bytes:
     return target.read_bytes()
 
 
+def start(code: str, template: Path, directory: Path) -> bytes:
+    """Return an empty translation file for a new language."""
+    target = directory / f"{code}.po"
+    run_gettext("msginit", ["--no-translator", f"--locale={code}", f"--input={template}", "-o", target], directory)
+    return target.read_bytes()
+
+
+def count(content: bytes, directory: Path) -> dict[str, int]:
+    """Return how many texts are translated, need review, and are untranslated."""
+    source = directory / "count.po"
+    source.write_bytes(content)
+    message = run_gettext("msgfmt", ["--statistics", "-o", os.devnull, source], directory)
+    numbers = {word: int(number) for number, word in re.findall(r"(\d+) (translated|fuzzy|untranslated)", message)}
+    return {"translated": numbers.get("translated", 0), "needs_review": numbers.get("fuzzy", 0),
+            "untranslated": numbers.get("untranslated", 0)}
+
+
+def unlisted(root: Path, project: dict) -> list[str]:
+    """Return source files with translatable texts that po/POTFILES.in does not list."""
+    listed = set(read_lines(root / "po" / "POTFILES.in"))
+    names = []
+    for path in sorted(package_dir(root, project).rglob("*")):
+        name = path.relative_to(root).as_posix()
+        if path.suffix in MARKED and name not in listed and path.is_file():
+            if MARKED[path.suffix].search(path.read_text(encoding="utf-8", errors="replace")):
+                names.append(name)
+    return names
+
+
+def known_language(code: str) -> bool:
+    """Return whether Python's locale data has the language, regardless of its country."""
+    return re.split("[_@]", code)[0] in {re.split("[_@.]", name)[0] for name in locale.locale_alias}
+
+
+def add_language(root: Path, code: str) -> bytes:
+    """Return po/LINGUAS with a new language. Languages that only have a .po file are added too."""
+    path = root / "po" / "LINGUAS"
+    content = path.read_bytes() if path.is_file() else b""
+    listed = {name for line in read_lines(path) for name in line.split()}
+    missing = sorted({code, *([] if listed else project_languages(root))} - listed)
+    separator = b"\n" if content and not content.endswith(b"\n") else b""
+    return content + separator + b"".join(name.encode() + b"\n" for name in missing)
+
+
 def plan_update(root: Path, project: dict, language: str | None = None) -> UpdatePlan:
     """Compute new translation files without changing the project."""
     po = root / "po"
@@ -111,15 +164,22 @@ def plan_update(root: Path, project: dict, language: str | None = None) -> Updat
     for code in languages:
         if not LANGUAGE.fullmatch(code):
             raise QuicklyError(f"invalid language code '{code}'. Use a code such as fi, pt_BR, or sr@latin.")
-        if not (po / f"{code}.po").is_file():
-            raise QuicklyError(f"translation file not found: {po / f'{code}.po'}")
     plan = UpdatePlan(project["pkg"], languages)
     with tempfile.TemporaryDirectory(prefix="quickly-i18n-") as temporary:
         directory = Path(temporary)
         template = directory / f"{plan.domain}.pot"
         template.write_bytes(plan.set(po / template.name, extract(root, project, directory)))
         for code in languages:
-            plan.set(po / f"{code}.po", merge(po / f"{code}.po", template, directory))
+            path = po / f"{code}.po"
+            content = merge(path, template, directory) if path.is_file() else start(code, template, directory)
+            plan.statistics[code] = count(plan.set(path, content), directory)
+            if plan.originals[path] is None and not known_language(code):
+                plan.warnings.append(f"'{code}' is not a known language code. If it is wrong, remove it from "
+                                     f"po/LINGUAS and delete po/{code}.po.")
+    if language:
+        plan.set(po / "LINGUAS", add_language(root, language))
+    for name in unlisted(root, project):
+        plan.warnings.append(f"{name} has translatable texts but is not listed in po/POTFILES.in.")
     return plan
 
 

@@ -107,6 +107,7 @@ Aja nämä komennot Quickly-projektin sisältä tai sen alihakemistosta:
   Katso [PPA-ohje](ppa.md) asetuksista, allekirjoituksesta ja palautumisesta.
 - `quickly i18n update [--lang KIELI] [--dry-run]` poimii `po/POTFILES.in`-luettelon
   tiedostojen tekstit jokaisen kielen `.po`-tiedostoon ja säilyttää valmiit käännökset.
+  `--lang` päivittää yhden kielen tai aloittaa uuden.
 - `quickly i18n compile [--lang KIELI] [--dry-run]` kääntää `po/<kieli>.po`
   -tiedostot muotoon `po/locale/<kieli>/LC_MESSAGES/<domain>.mo`. Katso
   [lokalisointiohje](localization.md).
