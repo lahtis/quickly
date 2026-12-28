@@ -76,6 +76,7 @@ All notable changes to Quickly are recorded here.
 - List the snippets of each template in the manual pages and document every command option. A
   test checks that the manual page and command guides cover all of them.
 - Describe PPA installation in the installation guide and the new features in the README.
+- Add the `quickly i18n update` plan.
 
 ### Fixed
 

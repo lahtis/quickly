@@ -2,8 +2,7 @@
 
 This plan prioritizes improvements to Quickly, a GTK 4 and Python project
 generator. Start with the phase marked **Next** and update its status when the
-work is completed or reprioritized. Phase 22 is complete, and no phase is marked **Next**.
-No planned phases are left.
+work is completed or reprioritized. Phase 23 is **Next**.
 Smaller items postponed in completed phases are listed under
 [Deferred items](#deferred-items).
 
@@ -1044,13 +1043,47 @@ Completion criteria for Phase 22:
 - `quickly add` lists/selects the expanded snippet set.
 - `quickly upgrade` has a defined compatibility and safety contract.
 
+## Phase 23: Update translations with one command
+
+**Status: Next**
+
+`quickly i18n update [--lang LANG] [--dry-run]` replaces three gettext commands and manual
+editing of `po/LINGUAS`. Phase 16.2 left it as documented steps only.
+
+- It extracts the texts of the files in `po/POTFILES.in` into `po/<pkg>.pot` and merges them
+  into every language. Finished translations are kept.
+- `--lang` limits the update to one language. A new language gets its `.po` file and a line
+  in `po/LINGUAS`.
+- It prints how many texts of each language are translated, need review, or are missing.
+- Files are written only after every step has succeeded, and a failure restores them. A
+  file whose texts did not change is not touched, so a new date alone causes no Git change.
+- The project's name and version are given to gettext, which otherwise guesses them from
+  parent directories. The language code is checked.
+- It warns about source files that contain translatable texts but are missing from
+  `po/POTFILES.in`. It does not change that list.
+
+Not included: help pages and the `.desktop` file, which are translated in other ways, and
+machine translation. Projects without `po/` get an explanation. Templates do not change.
+
+Steps, one commit each:
+
+1. This plan.
+2. Extraction and update of existing languages.
+3. New languages, statistics, and warnings.
+4. Guides, manual pages, and CI.
+
+Completion criteria:
+
+- `update --lang fi`, translating, and `compile` give a new project a Finnish user interface.
+- A second `update` in a row changes nothing.
+- A finished translation is kept when a window is added to the application.
+- A failed command leaves every file as it was.
+
 ## Deferred items
 
 These were postponed or left optional in completed phases. None is scheduled; move an
 item into a phase of its own before starting it.
 
-- `quickly i18n update` for extracting and merging translations. The steps are
-  documented for manual use (Phase 16.2).
 - Translations of Quickly's own command-line messages (Phase 12).
 - PyPI and Flatpak distribution of Quickly (Phase 8).
 - `mypy` checks, once type annotations are maintained (Phase 18.5).

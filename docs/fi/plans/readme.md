@@ -2,8 +2,8 @@
 
 Tämä suunnitelma priorisoi Quicklyn, GTK 4- ja Python-projektigeneraattorin,
 parannukset. Aloita vaiheesta, joka on merkitty **Seuraava** (**Next**), ja
-päivitä sen tila, kun työ on valmis tai prioriteetit muuttuvat. Vaihe 22 on
-valmis, eikä mikään vaihe ole nyt **Seuraava**. Suunniteltuja vaiheita ei ole jäljellä.
+päivitä sen tila, kun työ on valmis tai prioriteetit muuttuvat. Vaihe 23 on
+**Seuraava**.
 Valmiista vaiheista lykätyt pienemmät asiat ovat kohdassa [Lykätyt asiat](#lykätyt-asiat).
 
 ## Vaihe 1: ohjattu tutoriaali
@@ -763,13 +763,48 @@ Vaiheen 22 valmistumiskriteerit:
 - `quickly add` listaa/valitsee laajennetun snippet-joukon.
 - `quickly upgrade` -komennolla on määritelty yhteensopivuus- ja turvallisuussopimus.
 
+## Vaihe 23: Käännösten päivitys yhdellä komennolla
+
+**Tila: Seuraava**
+
+`quickly i18n update [--lang KIELI] [--dry-run]` korvaa kolme gettext-komentoa ja
+`po/LINGUAS`-tiedoston muokkaamisen käsin. Vaiheessa 16.2 se jäi vain ohjeeksi.
+
+- Komento poimii `po/POTFILES.in`-luettelon tiedostojen tekstit tiedostoon `po/<pkg>.pot` ja
+  yhdistää ne jokaiseen kieleen. Valmiit käännökset säilyvät.
+- `--lang` rajaa päivityksen yhteen kieleen. Uusi kieli saa `.po`-tiedoston ja rivin
+  tiedostoon `po/LINGUAS`.
+- Komento kertoo kielittäin, montako tekstiä on käännetty, tarkistettava tai kääntämättä.
+- Tiedostot kirjoitetaan vasta, kun kaikki vaiheet ovat onnistuneet, ja virhe palauttaa ne.
+  Tiedostoon, jonka tekstit eivät muuttuneet, ei kosketa.
+- Projektin nimi ja versio annetaan gettextille, joka muuten arvaa ne ylähakemistoista.
+  Kielikoodi tarkistetaan.
+- Komento varoittaa lähdetiedostoista, joissa on käännettäviä tekstejä mutta jotka puuttuvat
+  `po/POTFILES.in`-luettelosta. Luetteloa se ei muuta.
+
+Mukana eivät ole ohjesivut ja `.desktop`-tiedosto, jotka käännetään muilla tavoilla, eikä
+konekäännös. Projekti, jossa ei ole `po/`-hakemistoa, saa selityksen. Mallipohjat eivät muutu.
+
+Vaiheet, oma commit jokaisesta:
+
+1. Tämä suunnitelma.
+2. Poiminta ja olemassa olevien kielten päivitys.
+3. Uudet kielet, tilasto ja varoitukset.
+4. Ohjeet, man-sivut ja CI.
+
+Valmistumiskriteerit:
+
+- `update --lang fi`, kääntäminen ja `compile` antavat uudelle projektille suomenkielisen
+  käyttöliittymän.
+- Toinen peräkkäinen `update` ei muuta mitään.
+- Valmis käännös säilyy, kun sovellukseen lisätään ikkuna.
+- Epäonnistunut komento jättää kaikki tiedostot ennalleen.
+
 ## Lykätyt asiat
 
 Nämä lykättiin tai jätettiin valinnaisiksi valmiissa vaiheissa. Mitään niistä ei ole
 aikataulutettu; tee asiasta oma vaihe ennen sen aloittamista.
 
-- `quickly i18n update` käännösten poimimiseen ja yhdistämiseen. Vaiheet on dokumentoitu
-  käsin tehtäviksi (vaihe 16.2).
 - Quicklyn omien komentoriviviestien käännökset (vaihe 12).
 - Quicklyn jakelu PyPI:ssä ja Flatpakina (vaihe 8).
 - `mypy`-tarkistukset, kun tyyppiannotaatioita ylläpidetään (vaihe 18.5).
