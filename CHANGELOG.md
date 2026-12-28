@@ -73,6 +73,9 @@ All notable changes to Quickly are recorded here.
   `indicator` snippet, a panel icon with a menu.
 - Document automatic connection and the new snippets in the guides and all manual pages, and
   run them in CI.
+- List the snippets of each template in the manual pages and document every command option. A
+  test checks that the manual page and command guides cover all of them.
+- Describe PPA installation in the installation guide and the new features in the README.
 
 ### Fixed
 

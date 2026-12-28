@@ -1,11 +1,25 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Check that translated manual pages cover the same commands as the English one."""
+"""Check that the manual pages and command guides cover every command, option, and snippet."""
 
+import argparse
 import re
 import unittest
 from pathlib import Path
 
-MAN_DIR = Path(__file__).resolve().parents[1] / "docs" / "man"
+from quickly.cli import build_parser
+
+ROOT = Path(__file__).resolve().parents[1]
+MAN_DIR = ROOT / "docs" / "man"
+
+
+def commands(parser, name=""):
+    """Return the options of each command."""
+    result = {name: {option for action in parser._actions for option in action.option_strings if option.startswith("--")}}
+    for action in parser._actions:
+        if isinstance(action, argparse._SubParsersAction):
+            for child, child_parser in action.choices.items():
+                result.update(commands(child_parser, f"{name} {child}".strip()))
+    return result
 
 
 def documented(path):
@@ -21,6 +35,23 @@ def documented(path):
 
 
 class ManPageTests(unittest.TestCase):
+    def test_every_command_option_and_snippet_is_documented(self):
+        snippets = {path.parent.name for path in (ROOT / "quickly" / "snippets").glob("*/*/snippet.json")}
+        templates = {path.parent.name for path in (ROOT / "quickly" / "templates").glob("*/quickly.json")}
+        self.assertTrue(snippets and templates)
+        page = documented(MAN_DIR / "quickly.1")
+        self.assertEqual(page["features"], snippets)
+        self.assertLessEqual(templates, page["templates"])
+        for path in (MAN_DIR / "quickly.1", ROOT / "docs/en/commands.md", ROOT / "docs/fi/commands.md"):
+            text = path.read_text(encoding="utf-8").replace("\\-", "-")
+            for command, options in commands(build_parser()).items():
+                for name in {command, *options}:
+                    with self.subTest(page=path.relative_to(ROOT), command=command, name=name):
+                        self.assertRegex(text, re.escape(name) + r"(?![\w-])")
+            for snippet in snippets:
+                with self.subTest(page=path.relative_to(ROOT), snippet=snippet):
+                    self.assertRegex(text, rf"\badd {re.escape(snippet)}(?![\w-])")
+
     def test_translations_match_the_english_page(self):
         english = documented(MAN_DIR / "quickly.1")
         self.assertIn("upgrade", english["entries"])

@@ -1,21 +1,28 @@
 # Installation
 
+## Install on Ubuntu from the PPA
+
+```bash
+sudo add-apt-repository ppa:lahtis/quickly
+sudo apt update
+sudo apt install quickly
+```
+
 ## Install from a Debian package
 
 Download the `_all.deb` asset from
 [Codeberg Releases](https://codeberg.org/lahtis/quickly/releases) when
 available. Open a terminal in the download directory and install it with APT.
-For version 0.1.2, use
+Replace `<version>` with the version you downloaded.
 
 ```bash
-sudo apt install ./quickly_0.1.2-1_all.deb
+sudo apt install ./quickly_<version>-1_all.deb
 quickly --version
 man quickly
 ```
 
-APT installs the package's required dependencies. For a newer release, use
-the downloaded filename. See the [release notes](release-notes.md) for details.
-A Launchpad PPA for Quickly is planned for later. The
+APT installs the package's required dependencies. See the
+[release notes](release-notes.md) for details. The
 [release guide](quickly-release.md) covers building the package locally.
 
 ## Install from source
@@ -32,7 +39,7 @@ python -m pip install .
 
 The [PyPI project named quickly](https://pypi.org/project/quickly/) is an
 unrelated LilyPond tool. Use the Debian package or Codeberg source checkout
-for this GTK application generator.
+for this project generator.
 
 The virtual environment uses system packages so that a distribution-provided
 Python can access `gi` when running generated applications. On Debian or Ubuntu,
@@ -63,13 +70,15 @@ package manager or pass `--no-git` to skip initialization. See the
 
 ## Generated application requirements
 
-The `ubuntu-cli` and `python-library` templates need only Python. The `ubuntu-application` template creates
-a GTK 4 application. On Ubuntu, its
-runtime dependencies are installed with:
+The `ubuntu-cli` and `python-library` templates need only Python. The
+`ubuntu-application` template creates a GTK 4 application. On Ubuntu, its runtime
+dependencies are installed with:
 
 ```sh
 sudo apt install python3-gi gir1.2-gtk-4.0
 ```
+
+Help pages added with `quickly add help-guide` open in Yelp, from the `yelp` package.
 
 The `quickly design` command also requires Cambalache. Install it through your
 distribution's package manager or with Flatpak:
@@ -89,5 +98,6 @@ For Launchpad publishing, install the additional tools listed in the
 ## Manual page
 
 After installing Quickly, run `man quickly` to read the command manual.
-The source is available in `docs/man/quickly.1` and can be previewed with
-`man ./docs/man/quickly.1` from the repository root.
+It is shown in your language when a translation exists. The page describes the installed
+version. To read the page of a source checkout, run `man ./docs/man/quickly.1` or, for
+example, `man ./docs/man/fi/man1/quickly.1` from the repository root.

@@ -99,7 +99,8 @@ Run these commands from inside a Quickly project or one of its subdirectories:
   See the [release guide](releases.md) for requirements and confirmation.
 - `quickly share ppa [--dry-run] [--yes]` prepares and uploads a source package
   to a configured Launchpad PPA. `quickly share --ppa` is equivalent.
-  `--distribution` accepts one or more comma-separated Ubuntu series. See the
+  `--distribution` accepts one or more comma-separated Ubuntu series. `--signing-key` and
+  `--package-version` override the configured key and version. See the
   [PPA guide](ppa.md) for configuration, signing, and recovery.
 - `quickly i18n compile [--lang LANG] [--dry-run]` compiles `po/<lang>.po` files
   into `po/locale/<lang>/LC_MESSAGES/<domain>.mo`. See the

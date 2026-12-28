@@ -103,6 +103,7 @@ Aja nämä komennot Quickly-projektin sisältä tai sen alihakemistosta:
 - `quickly share ppa [--dry-run] [--yes]` valmistelee ja lähettää lähdepaketin
   määritettyyn Launchpad PPA:han. `quickly share --ppa` on sama komento.
   `--distribution` hyväksyy yhden tai useamman pilkuilla erotetun Ubuntu-sarjan.
+  `--signing-key` ja `--package-version` korvaavat asetetun avaimen ja version.
   Katso [PPA-ohje](ppa.md) asetuksista, allekirjoituksesta ja palautumisesta.
 - `quickly i18n compile [--lang KIELI] [--dry-run]` kääntää `po/<kieli>.po`
   -tiedostot muotoon `po/locale/<kieli>/LC_MESSAGES/<domain>.mo`. Katso

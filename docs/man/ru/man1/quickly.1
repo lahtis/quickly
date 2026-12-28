@@ -1,7 +1,7 @@
 .\" SPDX-License-Identifier: GPL-3.0-or-later
 .TH QUICKLY 1 "" "Quickly" "Команды пользователя"
 .SH ИМЯ
-quickly \- создание и управление проектами приложений GTK 4 на Python
+quickly \- создание и сопровождение приложений, консольных программ и библиотек на Python
 .SH ОБЗОР
 .B quickly
 \fR[\fB\-\-version\fR | \fB\-\-about\fR] [\fB\-\-json\fR]
@@ -33,6 +33,11 @@ Quickly создаёт проекты из шаблонов и предоста�
 .B ubuntu-cli
 (командная строка) и
 .BR python-library .
+Автора, сайт и описание проекта задают параметры
+.BR "\-\-author ИМЯ" ,
+.B \-\-website URL
+и
+.BR "\-\-description ТЕКСТ" .
 .TP
 .B tutorial
 Запустить интерактивное руководство. Параметры:
@@ -65,24 +70,8 @@ Quickly создаёт проекты из шаблонов и предоста�
 задаёт значение функции.
 .B add KIND \-\-help
 показывает файлы и использование функции.
-Шаблоны из комплекта поддерживают
-.BR "add window ИМЯ" ,
-.BR "add dialog ИМЯ" ,
-.BR "add module ИМЯ" ,
-.BR "add command ИМЯ" ,
-.BR "add preferences" ,
-.BR "add treeview ИМЯ" ,
-.BR "add help\-guide" ,
-.BR "add autostart" ,
-.BR "add indicator" ,
-.BR "add desktop\-entry" ,
-.BR "add open\-link" ,
-.B add test
-и
-.BR "add about" .
-Новые проекты ubuntu-application уже содержат диалог «О программе»;
-.B add about
-в основном нужен для старых проектов, где его нет.
+Сниппеты из комплекта перечислены в разделе
+.BR СНИППЕТЫ .
 .TP
 .B snippet list
 Показывает доступные сниппеты для шаблона текущего проекта.
@@ -107,7 +96,7 @@ Quickly создаёт проекты из шаблонов и предоста�
 .B \-\-source
 также создаёт архив исходников. Сопровождающий указывается как "Имя <email>".
 .TP
-.B release [\-\-dry\-run] [\-\-yes] [\-\-tag NAME]
+.B release [\-\-dry\-run] [\-\-yes] [\-\-tag NAME] [\-\-maintainer ИМЯ]
 Подготовить локальные артефакты выпуска и аннотированный Git-тег из чистого закоммиченного проекта. Предпросмотр:
 .BR \-\-dry\-run .
 Параметр
@@ -117,7 +106,15 @@ Quickly создаёт проекты из шаблонов и предоста�
 .B share ppa [\-\-ppa OWNER/NAME] [\-\-dry\-run] [\-\-yes]
 Подготовить и загрузить исходный пакет в настроенный Launchpad PPA. Используйте
 .B \-\-dry\-run
-для предпросмотра без загрузки. Требуются чистое рабочее дерево и коммит. Дистрибутив может быть одной или несколькими сериями Ubuntu через запятую. См. справку команды для ключа подписи и версии.
+для предпросмотра без загрузки. Требуются чистое рабочее дерево и коммит.
+.B \-\-distribution СЕРИЯ
+выбирает одну или несколько серий Ubuntu через запятую,
+.B \-\-signing\-key ID
+задаёт ключ подписи пакета,
+.B \-\-package\-version VERSION
+задаёт полную версию пакета, а
+.B \-\-maintainer ИМЯ
+задаёт сопровождающего.
 .TP
 .B i18n compile [\-\-lang CODE] [\-\-dry\-run]
 Скомпилировать каталоги переводов из
@@ -126,6 +123,62 @@ Quickly создаёт проекты из шаблонов и предоста�
 .BR po/locale/<язык>/LC_MESSAGES/<домен>.mo .
 Требуется
 .BR msgfmt .
+.SH СНИППЕТЫ
+В каждый шаблон входят следующие сниппеты.
+Большинство вставляет код у комментариев-меток, например
+.BR "# quickly:startup" .
+Если метки нет, существующие исходные файлы не меняются, а код выводится на экран.
+.SS ubuntu\-application
+.TP
+.B add window ИМЯ
+Новое окно и пункт меню, который его открывает.
+.TP
+.B add dialog ИМЯ
+Диалог, запрашивающий строку текста, и пункт меню.
+.TP
+.B add treeview ИМЯ
+Окно с таблицей с сортировкой и поиском и пункт меню.
+.TP
+.B add module ИМЯ
+Модуль для логики приложения без GTK.
+.TP
+.B add preferences
+Окно настроек, которое запоминает параметры. Открывается из меню или по Ctrl+запятая.
+.TP
+.B add about
+Диалог «О программе». В новых проектах он уже есть, поэтому нужен в основном для старых проектов.
+.TP
+.B add help\-guide
+Страницы справки, которые открываются в Yelp из меню или по F1.
+.TP
+.B add autostart
+Пункт меню, включающий запуск установленного приложения при входе в систему.
+.TP
+.B add indicator [\-\-set icon=ИМЯ]
+Значок с меню на панели. Пока он виден, приложение продолжает работать.
+.TP
+.B add desktop\-entry [\-\-set keywords=ТЕКСТ]
+Описание, слова для поиска и сопоставление окон для файла .desktop.
+.TP
+.B add open\-link
+Функция, открывающая веб-ссылки и почтовые ссылки.
+.TP
+.B add test
+Первый тест для приложения.
+.SS ubuntu\-cli
+.TP
+.B add command ИМЯ
+Новая команда программы.
+.TP
+.B add module ИМЯ
+Модуль для логики программы.
+.SS python\-library
+.TP
+.B add module ИМЯ
+Новый общедоступный модуль.
+.TP
+.B add test ИМЯ
+Тест для модуля библиотеки.
 .SH ПАРАМЕТРЫ
 .TP
 .BR \-h , " " \-\-help
@@ -164,12 +217,19 @@ Quickly создаёт проекты из шаблонов и предоста�
 Метаданные приложения и конфигурация упаковки Debian.
 .SH ПРИМЕРЫ
 .nf
-quickly new ubuntu-application my-app
-cd my-app
+quickly new ubuntu\-application my\-app
+cd my\-app
 quickly run
+quickly add
 quickly add window settings
+quickly add indicator \-\-dry\-run
 quickly save "Add settings window"
-quickly release --dry-run
+quickly release \-\-dry\-run
+.PP
+quickly new ubuntu\-cli my\-tool
+cd my\-tool
+quickly add command say\-hello
+quickly run \-\- say\-hello
 .fi
 .SH КОД ЗАВЕРШЕНИЯ
 Ноль означает успех. Ненулевое значение означает ошибку или, для

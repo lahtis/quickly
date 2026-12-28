@@ -1,7 +1,7 @@
 .\" SPDX-License-Identifier: GPL-3.0-or-later
 .TH QUICKLY 1 "" "Quickly" "用户命令"
 .SH 名称
-quickly \- 创建和管理 GTK 4 Python 应用程序项目
+quickly \- 创建和管理 Python 应用程序、命令行程序和库
 .SH 概要
 .B quickly
 \fR[\fB\-\-version\fR | \fB\-\-about\fR] [\fB\-\-json\fR]
@@ -33,6 +33,11 @@ Quickly 从模板创建项目，并提供用于编辑、运行、打包和发布
 .B ubuntu-cli
 （命令行）和
 .BR python-library 。
+使用以下选项保存项目的作者、网站和描述：
+.BR "\-\-author 名称" 、
+.B \-\-website URL
+和
+.BR "\-\-description 文本" 。
 .TP
 .B tutorial
 启动交互式引导教程。选项包括
@@ -66,24 +71,9 @@ Quickly 从模板创建项目，并提供用于编辑、运行、打包和发布
 设置功能的值。
 .B add KIND \-\-help
 显示功能的文件和用法。
-内置模板支持
-.BR "add window 名称" 、
-.BR "add dialog 名称" 、
-.BR "add module 名称" 、
-.BR "add command 名称" 、
-.BR "add preferences" 、
-.BR "add treeview 名称" 、
-.BR "add help\-guide" 、
-.BR "add autostart" 、
-.BR "add indicator" 、
-.BR "add desktop\-entry" 、
-.BR "add open\-link" 、
-.B add test
-和
-.BR "add about" 。
-新的 ubuntu-application 项目已默认包含“关于”对话框；
-.B add about
-主要用于没有该对话框的旧项目。
+内置代码片段列于
+.B 代码片段
+一节。
 .TP
 .B snippet list
 列出当前项目模板可用的代码片段。
@@ -108,7 +98,7 @@ Quickly 从模板创建项目，并提供用于编辑、运行、打包和发布
 .B \-\-source
 还会创建源代码归档。维护者格式为 "Name <email>"。
 .TP
-.B release [\-\-dry\-run] [\-\-yes] [\-\-tag NAME]
+.B release [\-\-dry\-run] [\-\-yes] [\-\-tag NAME] [\-\-maintainer 名称]
 从干净且已提交的项目准备本地发布产物和带注释的 Git 标签。使用
 .BR \-\-dry\-run
 预览。选项
@@ -118,7 +108,15 @@ Quickly 从模板创建项目，并提供用于编辑、运行、打包和发布
 .B share ppa [\-\-ppa OWNER/NAME] [\-\-dry\-run] [\-\-yes]
 准备并将源代码包上传到已配置的 Launchpad PPA。使用
 .B \-\-dry\-run
-进行不上传的预览。需要干净的工作树和提交。发行版可以是一个或多个以逗号分隔的 Ubuntu 系列。有关签名密钥和版本覆盖，请参见命令帮助。
+进行不上传的预览。需要干净的工作树和提交。
+.B \-\-distribution 系列
+选择一个或多个以逗号分隔的 Ubuntu 系列，
+.B \-\-signing\-key ID
+设置软件包签名密钥，
+.B \-\-package\-version VERSION
+设置完整的软件包版本，
+.B \-\-maintainer 名称
+设置维护者。
 .TP
 .B i18n compile [\-\-lang CODE] [\-\-dry\-run]
 将翻译目录从
@@ -127,6 +125,62 @@ Quickly 从模板创建项目，并提供用于编辑、运行、打包和发布
 .BR po/locale/<语言>/LC_MESSAGES/<域>.mo 。
 需要
 .BR msgfmt 。
+.SH 代码片段
+每个模板都包含以下代码片段。
+大多数代码片段会在标记注释处插入代码，例如
+.BR "# quickly:startup" 。
+如果缺少标记，则不会更改现有源文件，而是显示代码。
+.SS ubuntu\-application
+.TP
+.B add window 名称
+新窗口以及打开它的菜单项。
+.TP
+.B add dialog 名称
+要求输入一行文本的对话框以及菜单项。
+.TP
+.B add treeview 名称
+带有可排序、可搜索表格的窗口以及菜单项。
+.TP
+.B add module 名称
+不依赖 GTK 的应用程序逻辑模块。
+.TP
+.B add preferences
+会记住设置的首选项窗口，可从菜单或按 Ctrl+逗号打开。
+.TP
+.B add about
+“关于”对话框。新项目已包含它，因此主要用于旧项目。
+.TP
+.B add help\-guide
+可从菜单或按 F1 在 Yelp 中打开的帮助页面。
+.TP
+.B add autostart
+在登录时启动已安装应用程序的菜单项。
+.TP
+.B add indicator [\-\-set icon=名称]
+带菜单的面板图标。图标可见时，应用程序会继续运行。
+.TP
+.B add desktop\-entry [\-\-set keywords=文本]
+\&.desktop 文件的描述、搜索词和窗口匹配。
+.TP
+.B add open\-link
+打开网页和电子邮件链接的辅助函数。
+.TP
+.B add test
+应用程序的第一个测试。
+.SS ubuntu\-cli
+.TP
+.B add command 名称
+程序的新命令。
+.TP
+.B add module 名称
+程序逻辑模块。
+.SS python\-library
+.TP
+.B add module 名称
+新的公共模块。
+.TP
+.B add test 名称
+库中某个模块的测试。
 .SH 选项
 .TP
 .BR \-h , " " \-\-help
@@ -166,12 +220,19 @@ Quickly 从模板创建项目，并提供用于编辑、运行、打包和发布
 应用程序元数据和 Debian 打包配置。
 .SH 示例
 .nf
-quickly new ubuntu-application my-app
-cd my-app
+quickly new ubuntu\-application my\-app
+cd my\-app
 quickly run
+quickly add
 quickly add window settings
+quickly add indicator \-\-dry\-run
 quickly save "Add settings window"
-quickly release --dry-run
+quickly release \-\-dry\-run
+.PP
+quickly new ubuntu\-cli my\-tool
+cd my\-tool
+quickly add command say\-hello
+quickly run \-\- say\-hello
 .fi
 .SH 退出状态
 零表示成功。非零表示错误；对于

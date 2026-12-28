@@ -44,6 +44,7 @@ copyright = "2026 Nimi"
 `depends` sisältää Debian-pakettisuhteet. Python-riippuvuudet
 `[project.dependencies]`-kentässä käyttävät eri nimeämisjärjestelmää eikä niitä
 muuteta automaattisesti. Lisää ajonaikaiset Debian-paketit `depends`-kenttään.
+`quickly add help-guide` lisää sinne itse paketin `yelp`.
 `desktop-file` ja `changelog` ovat valinnaisia polkuja projektin juuresta.
 `copyright`-kenttä voi kuvata projektin tekijänoikeuden haltijat. Jos se puuttuu,
 Quickly käyttää `project.authors`-nimiä tai ohjaa lukijan lähdetiedostoihin.

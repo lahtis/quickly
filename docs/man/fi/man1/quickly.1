@@ -1,7 +1,7 @@
 .\" SPDX-License-Identifier: GPL-3.0-or-later
 .TH QUICKLY 1 "" "Quickly" "Käyttäjän komennot"
 .SH NIMI
-quickly \- luo ja hallitse GTK 4 Python \-sovellusprojekteja
+quickly \- luo ja hallitse Python-sovelluksia, komentoriviohjelmia ja kirjastoja
 .SH YLEISKATSAUS
 .B quickly
 \fR[\fB\-\-version\fR | \fB\-\-about\fR] [\fB\-\-json\fR]
@@ -35,6 +35,11 @@ valitaksesi lisenssin. Oletuksena lisenssiä ei ole. Mukana tulevat mallipohjat 
 .B ubuntu-cli
 (komentorivi) ja
 .BR python-library .
+Tallenna projektin tekijä, verkkosivu ja kuvaus valitsimilla
+.BR "\-\-author NIMI" ,
+.B \-\-website URL
+ja
+.BR "\-\-description TEKSTI" .
 .TP
 .B tutorial
 Käynnistä vuorovaikutteinen opastettu tutoriaali. Valitsimia ovat
@@ -68,24 +73,8 @@ näyttää koodin sen sijaan.
 asettaa ominaisuuden arvon.
 .B add TYYPPI \-\-help
 näyttää ominaisuuden tiedostot ja käytön.
-Mukana tulevat mallipohjat tukevat komentoja
-.BR "add window NIMI" ,
-.BR "add dialog NIMI" ,
-.BR "add module NIMI" ,
-.BR "add command NIMI" ,
-.BR "add preferences" ,
-.BR "add treeview NIMI" ,
-.BR "add help\-guide" ,
-.BR "add autostart" ,
-.BR "add indicator" ,
-.BR "add desktop\-entry" ,
-.BR "add open\-link" ,
-.B add test
-ja
-.BR "add about" .
-Uusissa ubuntu-application-projekteissa About-ikkuna on jo mukana;
-.B add about
-on pääasiassa vanhemmille projekteille, joissa sitä ei ole.
+Mukana tulevat snippetit luetellaan kohdassa
+.BR SNIPPETIT .
 .TP
 .B snippet list
 Listaa nykyisen projektin mallipohjan saatavilla olevat snippetit.
@@ -111,7 +100,7 @@ Rakenna Debian-paketti. Valitsin
 .B \-\-source
 luo myös lähdearkiston. Ylläpitäjä annetaan muodossa "Nimi <sähköposti>".
 .TP
-.B release [\-\-dry\-run] [\-\-yes] [\-\-tag NIMI]
+.B release [\-\-dry\-run] [\-\-yes] [\-\-tag NIMI] [\-\-maintainer NIMI]
 Valmistele paikalliset julkaisuartefaktit ja merkitty Git-tagi puhtaasta,
 commitoidusta projektista. Esikatsele komennolla
 .BR \-\-dry\-run .
@@ -124,7 +113,14 @@ Valmistele ja lähetä lähdepaketti määritettyyn Launchpad-PPA:han.
 Käytä
 .B \-\-dry\-run
 esikatseluun ilman lähetystä. Puhdas työpuu ja commit vaaditaan.
-Jakelu voi olla yksi tai useampi pilkuilla erotettu Ubuntu-sarja. Katso komennon ohjeesta allekirjoitusavaimen ja version ohitusvalitsimet.
+.B \-\-distribution SARJA
+valitsee yhden tai useamman pilkuilla erotetun Ubuntu-sarjan,
+.B \-\-signing\-key ID
+asettaa paketin allekirjoitusavaimen,
+.B \-\-package\-version VERSION
+asettaa paketin koko version ja
+.B \-\-maintainer NIMI
+asettaa ylläpitäjän.
 .TP
 .B i18n compile [\-\-lang KOODI] [\-\-dry\-run]
 Käännä käännösluettelot
@@ -133,6 +129,62 @@ muotoon
 .BR po/locale/<kieli>/LC_MESSAGES/<domain>.mo .
 Vaatii työkalun
 .BR msgfmt .
+.SH SNIPPETIT
+Kunkin mallipohjan mukana tulevat seuraavat snippetit.
+Useimmat lisäävät koodinsa merkkikommenttien kohdalle, esimerkiksi
+.BR "# quickly:startup" .
+Jos merkki puuttuu, olemassa olevia lähdetiedostoja ei muuteta ja koodi näytetään sen sijaan.
+.SS ubuntu\-application
+.TP
+.B add window NIMI
+Uusi ikkuna ja valikkokohta, joka avaa sen.
+.TP
+.B add dialog NIMI
+Dialogi, joka kysyy yhden tekstirivin, ja valikkokohta.
+.TP
+.B add treeview NIMI
+Ikkuna, jossa on järjestettävä ja haettava taulukko, sekä valikkokohta.
+.TP
+.B add module NIMI
+Moduuli sovelluslogiikalle ilman GTK:ta.
+.TP
+.B add preferences
+Asetusikkuna, joka muistaa valinnat. Avautuu valikosta tai näppäimillä Ctrl+pilkku.
+.TP
+.B add about
+Tietoja-ikkuna. Uusissa projekteissa se on jo mukana, joten tämä on pääasiassa vanhemmille projekteille.
+.TP
+.B add help\-guide
+Ohjesivut, jotka avautuvat Yelpissä valikosta tai F1-näppäimellä.
+.TP
+.B add autostart
+Valikkokohta, joka käynnistää asennetun sovelluksen kirjautuessa.
+.TP
+.B add indicator [\-\-set icon=NIMI]
+Paneelikuvake, jossa on valikko. Sovellus jää käyntiin, kun kuvake on näkyvissä.
+.TP
+.B add desktop\-entry [\-\-set keywords=TEKSTI]
+\&.desktop-tiedoston kuvaus, hakusanat ja ikkunoiden tunnistus.
+.TP
+.B add open\-link
+Apufunktio, joka avaa verkko- ja sähköpostilinkkejä.
+.TP
+.B add test
+Sovelluksen ensimmäinen testi.
+.SS ubuntu\-cli
+.TP
+.B add command NIMI
+Uusi komento ohjelmaan.
+.TP
+.B add module NIMI
+Moduuli ohjelman logiikalle.
+.SS python\-library
+.TP
+.B add module NIMI
+Uusi julkinen moduuli.
+.TP
+.B add test NIMI
+Testi kirjaston moduulille.
 .SH VALITSIMET
 .TP
 .BR \-h , " " \-\-help
@@ -175,12 +227,19 @@ Projektin metatiedot, mukaan lukien mallipohjan ja skeeman versiot.
 Sovelluksen metatiedot ja Debian-paketoinnin asetukset.
 .SH ESIMERKKEJÄ
 .nf
-quickly new ubuntu-application my-app
-cd my-app
+quickly new ubuntu\-application my\-app
+cd my\-app
 quickly run
+quickly add
 quickly add window settings
+quickly add indicator \-\-dry\-run
 quickly save "Add settings window"
-quickly release --dry-run
+quickly release \-\-dry\-run
+.PP
+quickly new ubuntu\-cli my\-tool
+cd my\-tool
+quickly add command say\-hello
+quickly run \-\- say\-hello
 .fi
 .SH POISTUMISTILA
 Nolla tarkoittaa onnistumista. Muu kuin nolla tarkoittaa virhettä tai komennolla

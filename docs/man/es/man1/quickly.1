@@ -1,7 +1,7 @@
 .\" SPDX-License-Identifier: GPL-3.0-or-later
 .TH QUICKLY 1 "" "Quickly" "Comandos de usuario"
 .SH NOMBRE
-quickly \- crear y gestionar proyectos de aplicaciones GTK 4 en Python
+quickly \- crear y gestionar aplicaciones, programas de línea de comandos y bibliotecas en Python
 .SH SINOPSIS
 .B quickly
 \fR[\fB\-\-version\fR | \fB\-\-about\fR] [\fB\-\-json\fR]
@@ -33,6 +33,11 @@ para seleccionar una licencia. El valor predeterminado es sin licencia. Las plan
 .B ubuntu-cli
 (línea de comandos) y
 .BR python-library .
+Guarde el autor, el sitio web y la descripción del proyecto con
+.BR "\-\-author NOMBRE" ,
+.B \-\-website URL
+y
+.BR "\-\-description TEXTO" .
 .TP
 .B tutorial
 Iniciar un tutorial interactivo guiado. Las opciones incluyen
@@ -65,24 +70,8 @@ muestra el código en su lugar.
 establece un valor de la función.
 .B add KIND \-\-help
 muestra los archivos y el uso de una función.
-Las plantillas incluidas admiten
-.BR "add window NOMBRE" ,
-.BR "add dialog NOMBRE" ,
-.BR "add module NOMBRE" ,
-.BR "add command NOMBRE" ,
-.BR "add preferences" ,
-.BR "add treeview NOMBRE" ,
-.BR "add help\-guide" ,
-.BR "add autostart" ,
-.BR "add indicator" ,
-.BR "add desktop\-entry" ,
-.BR "add open\-link" ,
-.B add test
-y
-.BR "add about" .
-Los proyectos ubuntu-application nuevos ya incluyen un diálogo Acerca de;
-.B add about
-es principalmente para proyectos antiguos que no lo tienen.
+Los snippets incluidos se enumeran en
+.BR SNIPPETS .
 .TP
 .B snippet list
 Lista los snippets disponibles para la plantilla del proyecto actual.
@@ -107,7 +96,7 @@ Construir un paquete Debian. La opción
 .B \-\-source
 también crea un archivo fuente. El mantenedor se indica como "Nombre <correo>".
 .TP
-.B release [\-\-dry\-run] [\-\-yes] [\-\-tag NAME]
+.B release [\-\-dry\-run] [\-\-yes] [\-\-tag NAME] [\-\-maintainer NOMBRE]
 Preparar artefactos de publicación locales y una etiqueta Git anotada desde un proyecto limpio y confirmado. Vista previa con
 .BR \-\-dry\-run .
 La opción
@@ -117,7 +106,15 @@ confirma sin preguntar. Las etiquetas no se envían.
 .B share ppa [\-\-ppa OWNER/NAME] [\-\-dry\-run] [\-\-yes]
 Preparar y subir un paquete fuente a un PPA configurado de Launchpad. Use
 .B \-\-dry\-run
-para previsualizar sin subir. Se requiere un árbol de trabajo limpio y un commit. La distribución puede ser una o varias series de Ubuntu separadas por comas. Consulte la ayuda del comando para clave de firma y versión.
+para previsualizar sin subir. Se requiere un árbol de trabajo limpio y un commit.
+.B \-\-distribution SERIE
+selecciona una o varias series de Ubuntu separadas por comas,
+.B \-\-signing\-key ID
+establece la clave de firma del paquete,
+.B \-\-package\-version VERSION
+establece la versión completa del paquete y
+.B \-\-maintainer NOMBRE
+establece el mantenedor.
 .TP
 .B i18n compile [\-\-lang CODE] [\-\-dry\-run]
 Compilar catálogos de traducción de
@@ -126,6 +123,62 @@ a
 .BR po/locale/<idioma>/LC_MESSAGES/<dominio>.mo .
 Requiere
 .BR msgfmt .
+.SH SNIPPETS
+Cada plantilla incluye los siguientes snippets.
+La mayoría inserta su código junto a comentarios marcadores como
+.BR "# quickly:startup" .
+Si falta un marcador, los archivos fuente existentes no se modifican y se muestra el código en su lugar.
+.SS ubuntu\-application
+.TP
+.B add window NOMBRE
+Una ventana nueva y una opción de menú que la abre.
+.TP
+.B add dialog NOMBRE
+Un diálogo que pide una línea de texto y una opción de menú.
+.TP
+.B add treeview NOMBRE
+Una ventana con una tabla que se puede ordenar y buscar, y una opción de menú.
+.TP
+.B add module NOMBRE
+Un módulo para la lógica de la aplicación sin GTK.
+.TP
+.B add preferences
+Una ventana de preferencias que recuerda sus ajustes. Se abre desde el menú o con Ctrl+coma.
+.TP
+.B add about
+Un diálogo Acerca de. Los proyectos nuevos ya lo incluyen, así que es principalmente para proyectos antiguos.
+.TP
+.B add help\-guide
+Páginas de ayuda que se abren en Yelp desde el menú o con F1.
+.TP
+.B add autostart
+Una opción de menú que inicia la aplicación instalada al iniciar sesión.
+.TP
+.B add indicator [\-\-set icon=NOMBRE]
+Un icono con menú en el panel. La aplicación sigue en ejecución mientras el icono es visible.
+.TP
+.B add desktop\-entry [\-\-set keywords=TEXTO]
+Descripción, palabras de búsqueda y asociación de ventanas para el archivo .desktop.
+.TP
+.B add open\-link
+Una función auxiliar que abre enlaces web y de correo.
+.TP
+.B add test
+Una primera prueba para la aplicación.
+.SS ubuntu\-cli
+.TP
+.B add command NOMBRE
+Un comando nuevo para el programa.
+.TP
+.B add module NOMBRE
+Un módulo para la lógica del programa.
+.SS python\-library
+.TP
+.B add module NOMBRE
+Un módulo público nuevo.
+.TP
+.B add test NOMBRE
+Una prueba para un módulo de la biblioteca.
 .SH OPCIONES
 .TP
 .BR \-h , " " \-\-help
@@ -164,12 +217,19 @@ Metadatos del proyecto, incluidas las versiones de plantilla y esquema.
 Metadatos de la aplicación y configuración de empaquetado Debian.
 .SH EJEMPLOS
 .nf
-quickly new ubuntu-application my-app
-cd my-app
+quickly new ubuntu\-application my\-app
+cd my\-app
 quickly run
+quickly add
 quickly add window settings
+quickly add indicator \-\-dry\-run
 quickly save "Add settings window"
-quickly release --dry-run
+quickly release \-\-dry\-run
+.PP
+quickly new ubuntu\-cli my\-tool
+cd my\-tool
+quickly add command say\-hello
+quickly run \-\- say\-hello
 .fi
 .SH ESTADO DE SALIDA
 Cero indica éxito. Un valor distinto de cero indica un error o, para

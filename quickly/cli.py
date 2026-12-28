@@ -16,7 +16,7 @@ from .results import CommandResult
 def build_parser():
     parser = argparse.ArgumentParser(
         prog="quickly",
-        description="Create GTK 4 Python apps quickly from templates.",
+        description="Create Python applications, command-line programs, and libraries from templates.",
         epilog="Quickly is GPLv3. Generated projects are your own and may be licensed under any terms.",
     )
     parser.add_argument("--version", action="store_true", help="show the Quickly version")

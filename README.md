@@ -1,9 +1,13 @@
 # Quickly
 
-Quickly creates GTK 4 applications, command-line programs, and libraries in Python from templates. It can run an
-application, open its UI in Cambalache, edit source files, add template-based
-windows, dialogs, preferences, and tests, save Git commits, select a project license, build Debian packages,
-prepare local releases, and publish source packages to Launchpad PPAs.
+Quickly creates GTK 4 applications, command-line programs, and libraries in Python from
+templates. It can run an application, open its UI in Cambalache, edit source files, save
+Git commits, select a project license, build Debian packages, prepare local releases, and
+publish source packages to Launchpad PPAs.
+
+`quickly add` adds ready-made pieces and connects them to the application: windows,
+dialogs, tables, preferences, help pages, a panel icon, start at login, commands, modules,
+and tests. `quickly upgrade` brings later template fixes into a project.
 
 ## Install on Ubuntu from the PPA
 
@@ -37,7 +41,19 @@ After installation, create and run a project
 ```bash
 quickly new ubuntu-application my-app
 cd my-app
+quickly add window notes
 quickly run
+```
+
+The new window is in the application's menu. Run `quickly add` to list the other pieces.
+
+A command-line program works the same way
+
+```bash
+quickly new ubuntu-cli my-tool
+cd my-tool
+quickly add command say-hello
+quickly run -- say-hello
 ```
 
 ## Install from source

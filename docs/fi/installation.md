@@ -1,21 +1,28 @@
 # Asennus
 
+## Asenna Ubuntuun PPA:sta
+
+```bash
+sudo add-apt-repository ppa:lahtis/quickly
+sudo apt update
+sudo apt install quickly
+```
+
 ## Asenna Debian-paketista
 
 Lataa `_all.deb`-paketti
 [Codeberg-julkaisuista](https://codeberg.org/lahtis/quickly/releases), kun se
 on saatavilla. Avaa pääte lataushakemistossa ja asenna se APT:lla.
-Versiolle 0.1.2:
+Korvaa `<versio>` lataamallasi versiolla.
 
 ```bash
-sudo apt install ./quickly_0.1.2-1_all.deb
+sudo apt install ./quickly_<versio>-1_all.deb
 quickly --version
 man quickly
 ```
 
-APT asentaa paketin vaatimat riippuvuudet. Käytä uudempaan julkaisuun ladattua
-tiedostonimeä. Katso lisätiedot [julkaisutiedoista](release-notes.md).
-Launchpad PPA Quicklylle on suunnitteilla myöhemmin.
+APT asentaa paketin vaatimat riippuvuudet. Katso lisätiedot
+[julkaisutiedoista](release-notes.md).
 [Julkaisuohje](quickly-release.md) kertoo paketin rakentamisesta paikallisesti.
 
 ## Asenna lähdekoodista
@@ -62,13 +69,16 @@ tai ohita alustus valitsimella `--no-git`. Katso lisätiedot
 
 ## Generoidun sovelluksen vaatimukset
 
-`ubuntu-cli`- ja `python-library`-mallipohjat tarvitsevat vain Pythonin. `ubuntu-application`-mallipohja luo
-GTK 4 -sovelluksen. Ubuntussa sen
-ajonaikaiset riippuvuudet asennetaan komennolla:
+`ubuntu-cli`- ja `python-library`-mallipohjat tarvitsevat vain Pythonin.
+`ubuntu-application`-mallipohja luo GTK 4 -sovelluksen. Ubuntussa sen ajonaikaiset
+riippuvuudet asennetaan komennolla:
 
 ```sh
 sudo apt install python3-gi gir1.2-gtk-4.0
 ```
+
+Komennolla `quickly add help-guide` lisätyt ohjesivut avautuvat Yelpissä, joka on paketissa
+`yelp`.
 
 `quickly design` -komento vaatii myös Cambalachen. Asenna se jakelusi
 paketinhallinnalla tai Flatpakilla:
@@ -87,5 +97,6 @@ Launchpad-julkaisua varten asenna [PPA-ohjeessa](ppa.md) luetellut lisätyökalu
 ## Man-sivu
 
 Quicklyn asennuksen jälkeen voit lukea komentomanuaalin komennolla
-`man quickly`. Lähde on tiedostossa `docs/man/quickly.1`, ja sitä voi esikatsella
-repositoriosta komennolla `man ./docs/man/quickly.1`.
+`man quickly`. Se näkyy omalla kielelläsi, jos käännös on olemassa. Sivu kuvaa asennettua
+versiota. Lähdekoodin sivun voit lukea repositorion juuressa komennolla
+`man ./docs/man/fi/man1/quickly.1`.

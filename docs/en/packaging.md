@@ -41,6 +41,7 @@ copyright = "2026 Name"
 `depends` contains Debian package relationships. Python dependencies in
 `[project.dependencies]` use a different naming system and are not converted
 automatically. Add the Debian packages required at runtime to `depends`.
+`quickly add help-guide` adds `yelp` there itself.
 `desktop-file` and `changelog` are optional paths relative to the project root.
 The copyright field can describe the project's copyright holders. If omitted,
 Quickly uses names from `project.authors`, or directs readers to the source files.
